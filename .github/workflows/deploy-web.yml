@@ -1,0 +1,39 @@
+name: deploy-web
+on:
+  push:
+    paths:
+      - 'web/**'
+      - '.github/workflows/deploy-web.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download APK release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v1.0.0.13 --repo wenli520777/hongying-app --pattern 'hongying-v1.0.0.13.apk' --dir /tmp/apk
+      - name: Assemble site
+        run: |
+          set -e
+          mkdir -p site/assets
+          unzip -q /tmp/apk/hongying-v1.0.0.13.apk 'assets/*' -d /tmp/unzipped
+          cp -r /tmp/unzipped/assets/assets/. site/assets/
+          cp /tmp/unzipped/assets/eagle-logo2c.webp site/
+          cp /tmp/unzipped/assets/icon.png site/icon.png
+          convert site/icon.png -resize 192x192 site/icon-192.png
+          convert site/icon.png -resize 512x512 site/icon-512.png
+          cat web/index.part* > site/index.html
+          cp web/manifest.json web/sw.js site/
+          touch site/.nojekyll
+          ls site | head -20
+          find site -type f | wc -l
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ github.token }}
+          publish_dir: ./site
+          publish_branch: gh-pages
