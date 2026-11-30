@@ -1,0 +1,1386 @@
+            how:&quot;累计打开 App 满 50 次点亮（勋章「常来常往」），常用常新。&quot; },
+          { key:&quot;clock&quot;, name:&quot;时长达人&quot;, lit:!!(m5 &amp;&amp; medalGot(m5)),
+            status: m6 ? (medalGot(m6) ? &quot;已点亮 · 累计使用 &quot; + medalCur(m6) + &quot; 小时&quot; : &quot;已点亮 · 累计使用 &quot; + medalCur(m6) + &quot; 小时，距 10 小时还差 &quot; + Math.max(0, m6.max - medalCur(m6)).toFixed(1) + &quot; 小时&quot;) : &quot;未获得&quot;,
+            how:&quot;累计使用满 1 小时点亮第一档，满 10 小时、100 小时在勋章墙继续进阶。&quot; },
+          { key:&quot;goldeagle&quot;, name:&quot;金鹰勋章&quot;, lit:isOwned(&quot;medalGold&quot;),
+            status: isOwned(&quot;medalGold&quot;) ? &quot;已兑换 · 已点亮勋章墙&quot; : &quot;未兑换&quot;,
+            how:&quot;在积分商城用 800 积分兑换，兑换后直接点亮勋章墙，还能选它当展示称号。&quot; }
+        ];
+      }
+      function renderIconStrip(){
+        /* 会员图标组：点亮彩色、未获得灰色，点图标看说明 */
+        var box = $(&quot;memberIcons&quot;); box.innerHTML = &quot;&quot;;
+        memberIconsData().forEach(function(it){
+          var b = document.createElement(&quot;button&quot;);
+          b.type = &quot;button&quot;;
+          b.className = &quot;micon&quot; + (it.lit ? &quot;&quot; : &quot; off&quot;);
+          b.innerHTML = MICON_SVGS[it.key];
+          b.setAttribute(&quot;aria-label&quot;, it.name + &quot;：&quot; + it.status + &quot;，点我看说明&quot;);
+          b.title = it.name;
+          (function(item){ b.addEventListener(&quot;click&quot;, function(){ showMemberIcon(item); }); })(it);
+          box.appendChild(b);
+        });
+      }
+      function showMemberIcon(it){
+        openSheet(
+          &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;&#x27;
+          + &#x27;&lt;div class=&quot;micon-pop&quot;&gt;&lt;span class=&quot;mp-art&#x27; + (it.lit ? &quot;&quot; : &quot; off&quot;) + &#x27;&quot;&gt;&#x27; + MICON_SVGS[it.key] + &quot;&lt;/span&gt;&quot;
+          + &quot;&lt;h3&gt;&quot; + it.name + &quot;&lt;/h3&gt;&quot;
+          + &#x27;&lt;p class=&quot;mp-status &#x27; + (it.lit ? &quot;on&quot; : &quot;off&quot;) + &#x27;&quot;&gt;&#x27; + (it.lit ? &quot;已点亮 · &quot; : &quot;&quot;) + it.status + &quot;&lt;/p&gt;&lt;/div&gt;&quot;
+          + &quot;&lt;p&gt;&lt;b style=&#x27;color:var(--ink)&#x27;&gt;怎么获得：&lt;/b&gt;&quot; + it.how + &quot;&lt;/p&gt;&quot;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;知道了&lt;/button&gt;&lt;/div&gt;&#x27;
+        );
+        bindClose();
+      }
+
+      /* ================= 渲染：资料 / 勋章 / 商城 ================= */
+      function renderProfile(){
+        refreshStats();
+        $(&quot;statPoints&quot;).textContent = fmt(state.points);
+        var sqd = $(&quot;statQuizDays&quot;); if (sqd) sqd.textContent = (Number(SAMPLE_STATS.quizDays)||0) + &quot; 天&quot;;
+        var sop = $(&quot;statOpens&quot;); if (sop) sop.textContent = (Number(SAMPLE_STATS.opens)||0) + &quot; 次&quot;;
+        $(&quot;shopPoints&quot;).textContent = fmt(state.points);
+        $(&quot;nickText&quot;).textContent = state.nickname;
+        var badgeTxt = $(&quot;titleBadgeText&quot;);
+        if (badgeTxt){ badgeTxt.textContent = state.displayTitle; var _tl = (state.displayTitle || &quot;&quot;).length; badgeTxt.style.fontSize = (_tl &gt;= 7 ? 10 : _tl === 6 ? 10.5 : _tl === 5 ? 11 : 12) + &quot;px&quot;; }
+        var badgeMedal = $(&quot;titleBadgeMedal&quot;); if (badgeMedal) badgeMedal.src = titleMedalImg(state.displayTitle);
+        var badge = $(&quot;titleBadge&quot;);
+        if (badge){
+          var tc = titleColor(state.displayTitle);
+          badge.style.background = tc + &quot;2b&quot;;
+          badge.style.borderColor = tc + &quot;80&quot;;
+          badge.style.color = &quot;var(--gold-soft)&quot;;
+          badge.setAttribute(&quot;aria-label&quot;, &quot;切换展示称号，当前为&quot; + state.displayTitle);
+        }
+        var ring = $(&quot;avatarRing&quot;);
+        if (state.avatarMode === &quot;photo&quot; &amp;&amp; state.avatarImg){
+          ring.style.background = &quot;#222&quot;;
+          ring.innerHTML = &#x27;&lt;img class=&quot;av-img&quot; alt=&quot;&quot; src=&quot;&#x27; + state.avatarImg + &#x27;&quot; /&gt;&#x27;;
+        } else if (state.avatarMode === &quot;qq&quot;){
+          ring.style.background = &quot;#22345c&quot;;
+          ring.innerHTML = &#x27;&lt;img class=&quot;av-img&quot; alt=&quot;&quot; src=&quot;&#x27; + state.equipped.charImg + &#x27;&quot; /&gt;&#x27;;
+        } else {
+          ring.style.background = AVATARS[state.avatar].bg;
+          ring.textContent = state.nickname ? state.nickname.charAt(0) : &quot;鹰&quot;;
+        }
+        var gt = state.gender === &quot;female&quot; ? &quot;女&quot; : &quot;男&quot;;
+        $(&quot;genderToggle&quot;).textContent = gt;
+        $(&quot;genderToggle2&quot;).textContent = gt;
+        $(&quot;genderToggle&quot;).setAttribute(&quot;aria-label&quot;, &quot;切换性别，当前为&quot; + gt);
+        $(&quot;genderToggle2&quot;).setAttribute(&quot;aria-label&quot;, &quot;切换形象性别，当前为&quot; + gt);
+        /* 昵称下方两行会员时间，红钻与 VIP 分开显示，各看各的到期日 */
+        var DIAMOND_ICON = &#x27;&lt;img class=&quot;diamond-img&#x27; + (redActive() ? &quot;&quot; : &quot; off&quot;) + &#x27;&quot; src=&quot;assets/red-diamond-v17c.webp&quot; alt=&quot;红钻&quot; /&gt;&#x27;;
+        var RED_EXTRA = &#x27;&lt;span class=&quot;ml-extra&quot;&gt;&lt;span class=&quot;ml-desc&quot;&gt;QQ秀会员&lt;/span&gt;&lt;/span&gt;&#x27;;
+        var memberLine = $(&quot;memberLine&quot;);
+        if (memberLine){
+          /* 第一行只显示红钻（QQ秀会员）到期日，未开通显示未开通；后面紧跟小字简介 */
+          memberLine.innerHTML = (redActive()
+            ? DIAMOND_ICON + &#x27;&lt;span class=&quot;ml-text&quot;&gt;：&lt;b&gt;&#x27; + fmtMemberDate(state.redUntil) + &quot;&lt;/b&gt;到期&lt;/span&gt;&quot;
+            : DIAMOND_ICON + &#x27;&lt;span class=&quot;ml-text&quot;&gt;：未开通&lt;/span&gt;&#x27;) + RED_EXTRA;
+        }
+        var vipLine = $(&quot;vipLine&quot;);
+        if (vipLine){
+          /* 第二行只显示 VIP（功能会员）：黄色V图标 + 到期日，与红钻行同款排版；过期显示已到期；后面紧跟小字简介 + 答题续VIP小按钮 */
+          var vipActive = vipDaysLeft() &gt; 0;
+          var VIP_ICON = &#x27;&lt;span class=&quot;vip-icon&#x27; + (vipActive ? &quot;&quot; : &quot; off&quot;) + &#x27;&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + MICON_SVGS.vip + &quot;&lt;/span&gt;&quot;;
+          var VIP_EXTRA = &#x27;&lt;span class=&quot;ml-extra&quot;&gt;&lt;span class=&quot;ml-desc&quot;&gt;功能会员&lt;/span&gt;&#x27;
+            + &#x27;&lt;button class=&quot;btn btn-gold btn-xs&quot; id=&quot;vipRenewBtn&quot; type=&quot;button&quot;&gt;&#x27; + (vipActive ? &quot;答题续VIP&quot; : &quot;答题恢复VIP&quot;) + &quot;&lt;/button&gt;&lt;/span&gt;&quot;;
+          vipLine.innerHTML = (vipActive
+            ? VIP_ICON + &#x27;&lt;span class=&quot;ml-text&quot;&gt;：&lt;b&gt;&#x27; + fmtMemberDate(state.vipUntil) + &quot;&lt;/b&gt;到期&lt;/span&gt;&quot;
+            : VIP_ICON + &#x27;&lt;span class=&quot;ml-text&quot;&gt;：&lt;b class=&quot;expired&quot;&gt;已到期&lt;/b&gt;&lt;/span&gt;&#x27;) + VIP_EXTRA;
+        }
+        /* VIP 等级标识（成长值详情点徽章看弹窗） */
+        var lv = vipLevel();
+        $(&quot;vipLvText&quot;).textContent = &quot;VIP&quot; + lv;
+        $(&quot;vipLvBadge&quot;).setAttribute(&quot;aria-label&quot;, &quot;当前 VIP&quot; + lv + &quot;，点我查看成长值&quot;);
+        renderIconStrip();
+      }
+      function renderMedals(){
+        var grid = $(&quot;medalGrid&quot;); grid.innerHTML = &quot;&quot;;
+        var gotCount = 0;
+        MEDAL_GROUPS.forEach(function(g){
+          var inGroup = MEDALS.filter(function(m){ return m.group === g.key; });
+          if (!inGroup.length) return;
+          var gGot = 0;
+          inGroup.forEach(function(m){ if (medalGot(m)) gGot++; });
+          gotCount += gGot;
+          var wrap = document.createElement(&quot;div&quot;);
+          wrap.className = &quot;medal-group&quot;;
+          var head = document.createElement(&quot;div&quot;);
+          head.className = &quot;medal-group-head&quot;;
+          head.innerHTML = &#x27;&lt;span class=&quot;medal-group-name&quot;&gt;&#x27; + g.label + &#x27;&lt;/span&gt;&#x27;
+            + &#x27;&lt;span class=&quot;medal-group-count&quot;&gt;已点亮 &#x27; + gGot + &quot; / &quot; + inGroup.length + &quot;&lt;/span&gt;&quot;;
+          wrap.appendChild(head);
+          var cells = document.createElement(&quot;div&quot;);
+          cells.className = &quot;medal-grid&quot;;
+          inGroup.forEach(function(m){
+            var got = medalGot(m);
+            var cell = document.createElement(&quot;button&quot;);
+            cell.type = &quot;button&quot;;
+            cell.className = &quot;medal-cell &quot; + (got ? &quot;got&quot; : &quot;not&quot;);
+            cell.innerHTML = medalArt(m)
+              + &#x27;&lt;span class=&quot;m-name&quot;&gt;&#x27; + m.name + &quot;&lt;/span&gt;&quot;
+              + &#x27;&lt;span class=&quot;m-state&quot;&gt;&#x27; + (got ? &quot;已获得&quot; : &quot;未获得&quot;) + &quot;&lt;/span&gt;&quot;;
+            cell.addEventListener(&quot;click&quot;, function(){ showMedal(m); });
+            cells.appendChild(cell);
+          });
+          wrap.appendChild(cells);
+          grid.appendChild(wrap);
+        });
+        $(&quot;medalCount&quot;).textContent = &quot;已获得 &quot; + gotCount + &quot; / &quot; + MEDALS.length + &quot; 枚&quot;;
+      }
+      function shopTypeName(g){
+        if (g.kind === &quot;medal&quot;) return &quot;勋章&quot;;
+        if (g.kind === &quot;reddiamond&quot;) return &quot;QQ秀会员&quot;;
+        var it = ITEMS[g.id];
+        var base = TAB_NAMES[it.tab];
+        if (it.g === &quot;m&quot;) return base + &quot; · 男&quot;;
+        if (it.g === &quot;f&quot;) return base + &quot; · 女&quot;;
+        return base;
+      }
+      function renderShop(){
+        var grid = $(&quot;shopGrid&quot;); grid.innerHTML = &quot;&quot;;
+        SHOP.forEach(function(g){
+          var card = document.createElement(&quot;div&quot;);
+          if (g.kind === &quot;reddiamond&quot;){
+            var active = redActive();
+            card.className = &quot;goods&quot; + (active ? &quot; owned&quot; : &quot;&quot;);
+            var rhtml = &#x27;&lt;div class=&quot;goods-art&quot;&gt;&#x27; + goodsArt(g) + &quot;&lt;/div&gt;&quot;
+              + &#x27;&lt;div class=&quot;goods-name&quot;&gt;&#x27; + g.name + &#x27;&lt;span class=&quot;tag&quot;&gt;&#x27; + shopTypeName(g) + &quot;&lt;/span&gt;&lt;/div&gt;&quot;
+              + &#x27;&lt;div class=&quot;goods-desc&quot;&gt;QQ秀会员 · 装扮随便穿&lt;/div&gt;&#x27;
+              + &#x27;&lt;div class=&quot;goods-price&quot;&gt;&#x27; + COIN + fmt(g.price) + &quot; 积分&lt;/div&gt;&quot;
+              + &#x27;&lt;div class=&quot;red-status&#x27; + (active ? &quot;&quot; : &quot; off&quot;) + &#x27;&quot;&gt;&#x27;
+              + (active ? &quot;生效中 · 剩余 &quot; + redDaysLeft() + &quot; 天，装扮随便穿&quot; : &quot;开通后 30 天装扮随便穿、保存不扣分&quot;)
+              + &quot;&lt;/div&gt;&quot;;
+            card.innerHTML = rhtml;
+            var rbtn = document.createElement(&quot;button&quot;);
+            rbtn.type = &quot;button&quot;;
+            rbtn.className = &quot;btn btn-red&quot;;
+            rbtn.textContent = active ? &quot;再续 30 天&quot; : &quot;开通&quot;;
+            rbtn.addEventListener(&quot;click&quot;, function(){ buyRedDiamond(g); });
+            card.appendChild(rbtn);
+            grid.appendChild(card);
+            return;
+          }
+          var owned = isOwned(g.id);
+          card.className = &quot;goods&quot; + (owned ? &quot; owned&quot; : &quot;&quot;);
+          var html = &#x27;&lt;div class=&quot;goods-art&quot;&gt;&#x27; + goodsArt(g) + &quot;&lt;/div&gt;&quot;
+            + &#x27;&lt;div class=&quot;goods-name&quot;&gt;&#x27; + g.name + &#x27;&lt;span class=&quot;tag&quot;&gt;&#x27; + shopTypeName(g) + &quot;&lt;/span&gt;&lt;/div&gt;&quot;
+            + &#x27;&lt;div class=&quot;goods-price&quot;&gt;&#x27; + COIN + fmt(g.price) + &quot; 积分&lt;/div&gt;&quot;;
+          if (owned){
+            html += &#x27;&lt;div class=&quot;owned-txt&quot;&gt;已点亮勋章墙&lt;/div&gt;&#x27;;
+          }
+          card.innerHTML = html;
+          if (!owned){
+            var btn = document.createElement(&quot;button&quot;);
+            btn.type = &quot;button&quot;;
+            btn.className = &quot;btn btn-gold&quot;;
+            btn.textContent = &quot;兑换&quot;;
+            btn.addEventListener(&quot;click&quot;, function(){ buy(g); });
+            card.appendChild(btn);
+          }
+          grid.appendChild(card);
+        });
+      }
+      function renderEntries(){
+        var shopSub = $(&quot;entryShopSub&quot;);
+        if (!shopSub) return;
+        if (redActive()){
+          shopSub.textContent = &quot;红钻生效中 · 剩余 &quot; + redDaysLeft() + &quot; 天 · 余额 &quot; + fmt(state.points) + &quot; 积分&quot;;
+        } else if (isOwned(&quot;medalGold&quot;)){
+          shopSub.textContent = &quot;金鹰勋章已兑换 · 余额 &quot; + fmt(state.points) + &quot; 积分&quot;;
+        } else {
+          shopSub.textContent = &quot;余额 &quot; + fmt(state.points) + &quot; 积分 · 红钻会员 1000 分开通 30 天&quot;;
+        }
+      }
+      /* 首页小预览：只显示已保存的形象（state.equipped），不跟试穿走 */
+      function renderMiniStage(){
+        var o = state.equipped;
+        $(&quot;mBg&quot;).src = ITEMS[o.scene].img;
+        var car = o.car ? ITEMS[o.car] : null;
+        $(&quot;mCar&quot;).hidden = !car;
+        if (car){ $(&quot;mCar&quot;).src = car.img; applySlotPos($(&quot;mCar&quot;), &quot;car&quot;, car); }
+        var wing = o.wing ? ITEMS[o.wing] : null;
+        $(&quot;mWings&quot;).hidden = !wing;
+        if (wing){ $(&quot;mWings&quot;).src = wing.img; applySlotPos($(&quot;mWings&quot;), &quot;wing&quot;, wing); }
+        $(&quot;mCharImg&quot;).src = o.charImg;
+        var gl = o.glasses ? ITEMS[o.glasses] : null;
+        var glEl = $(&quot;mGlasses&quot;);
+        glEl.hidden = !gl;
+        if (gl){
+          glEl.src = gl.img;
+          applySlotPos(glEl, &quot;glasses&quot;, gl);
+        }
+        var cat = o.pet ? ITEMS[o.pet] : null;
+        $(&quot;mCat&quot;).hidden = !cat;
+        if (cat){ $(&quot;mCat&quot;).src = cat.img; applySlotPos($(&quot;mCat&quot;), &quot;pet&quot;, cat); }
+        var head = o.head ? ITEMS[o.head] : null;
+        var headEl = $(&quot;mHead&quot;);
+        headEl.hidden = !head;
+        if (head){
+          headEl.src = head.img;
+          applySlotPos(headEl, &quot;head&quot;, head);
+        }
+        var side = o.side ? ITEMS[o.side] : null;
+        $(&quot;mSide&quot;).hidden = !side;
+        if (side){
+          var sideEl = $(&quot;mSide&quot;);
+          sideEl.src = side.img;
+          applySlotPos(sideEl, &quot;side&quot;, side);
+        }
+        var shoe = o.shoe ? ITEMS[o.shoe] : null;
+        var shoeEl = $(&quot;mShoe&quot;);
+        shoeEl.hidden = !shoe;
+        if (shoe){
+          shoeEl.src = shoe.img;
+          applySlotPos(shoeEl, &quot;shoe&quot;, shoe);
+        }
+        $(&quot;mFx&quot;).innerHTML = o.fx ? fxHTML(ITEMS[o.fx].fx, true) : &quot;&quot;;
+        var titleRow = $(&quot;miniTitleRow&quot;);
+        if (state.displayTitle){
+          titleRow.hidden = false;
+          titleRow.innerHTML = titlePillHTML(state.displayTitle, titleColor(state.displayTitle));
+        } else if (o.title){
+          var tit = ITEMS[o.title];
+          titleRow.hidden = false;
+          titleRow.innerHTML = titlePillHTML(tit.txt, tit.c1, tit.name || tit.txt);
+        } else {
+          titleRow.hidden = true;
+          titleRow.innerHTML = &quot;&quot;;
+        }
+        var sigEl = $(&quot;miniSig&quot;);
+        var sigTxt = (state.signature || &quot;&quot;).trim();
+        sigEl.textContent = sigTxt || &quot;点我写签名&quot;;
+        sigEl.style.fontSize = sigTxt.length &gt; 18 ? &quot;12px&quot; : &quot;&quot;;
+        sigEl.classList.toggle(&quot;empty&quot;, !sigTxt);
+      }
+      function renderMiniMedals(){
+        var row = $(&quot;miniMedalsRow&quot;); row.innerHTML = &quot;&quot;;
+        var got = 0;
+        MEDALS.forEach(function(m){
+          var has = medalGot(m);
+          if (has) got++;
+          var s = document.createElement(&quot;span&quot;);
+          s.className = &quot;mini-medal&quot; + (has ? &quot;&quot; : &quot; not&quot;);
+          s.title = m.name + (has ? &quot;（已获得）&quot; : &quot;（未获得）&quot;);
+          s.innerHTML = medalArt(m);
+          row.appendChild(s);
+        });
+        $(&quot;miniMedalHint&quot;).textContent = &quot;已获得 &quot; + got + &quot; / &quot; + MEDALS.length + &quot; 枚 ›&quot;;
+      }
+      bindAlignDrag();
+      function renderAll(){
+        renderProfile(); renderQQ(); renderMedals(); renderShop(); renderEntries();
+        renderMiniStage(); renderMiniMedals();
+      }
+
+      /* ================= 弹窗导航（QQ秀 / 勋章墙 / 商城） ================= */
+      var MODALS = { viewQQ:&quot;modalQQ&quot;, viewMedals:&quot;modalMedals&quot;, viewShop:&quot;modalShop&quot; };
+      function openModal(key){
+        closeModals();
+        var m = $(MODALS[key]);
+        if (!m) return;
+        m.hidden = false;
+        document.body.classList.add(&quot;modal-open&quot;);
+        var panel = m.querySelector(&quot;.modal-panel&quot;);
+        if (panel) panel.scrollTop = 0;
+      }
+      function closeModals(){
+        [&quot;modalQQ&quot;,&quot;modalMedals&quot;,&quot;modalShop&quot;].forEach(function(id){ $(id).hidden = true; });
+        document.body.classList.remove(&quot;modal-open&quot;);
+      }
+      (function bindNav(){
+        var entries = document.querySelectorAll(&quot;[data-go]&quot;);
+        for (var i=0;i&lt;entries.length;i++){
+          entries[i].addEventListener(&quot;click&quot;, function(){
+            var key = this.getAttribute(&quot;data-go&quot;);
+            /* VIP 到期：QQ 秀和积分商城锁定，弹到期提示；勋章墙照常可看 */
+            if ((key === &quot;viewQQ&quot; || key === &quot;viewShop&quot;) &amp;&amp; vipExpired()){ showVipExpired(); return; }
+            openModal(key);
+          });
+        }
+        var closers = document.querySelectorAll(&quot;[data-close-modal]&quot;);
+        for (var j=0;j&lt;closers.length;j++){
+          closers[j].addEventListener(&quot;click&quot;, closeModals);
+        }
+        [&quot;modalQQ&quot;,&quot;modalMedals&quot;,&quot;modalShop&quot;].forEach(function(id){
+          $(id).addEventListener(&quot;click&quot;, function(e){ if (e.target === this) closeModals(); });
+        });
+        document.addEventListener(&quot;keydown&quot;, function(e){
+          if (e.key !== &quot;Escape&quot;) return;
+          if ($(&quot;overlay&quot;).classList.contains(&quot;open&quot;)) closeSheet();
+          else closeModals();
+        });
+      })();
+
+      /* ================= VIP：答题续期 / 到期锁定 ================= */
+      function showVipRenew(){
+        var days = vipDaysLeft();
+        openSheet(
+          &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;VIP 续期&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;&lt;b style=&#x27;color:var(--ink)&#x27;&gt;方式一 · 答题：&lt;/b&gt;完成「入市第一课」每日 20 题模拟考试，1 题 10 分共 &lt;b style=&#x27;color:var(--gold-soft)&#x27;&gt;+200 积分&lt;/b&gt;，VIP &lt;b style=&#x27;color:var(--gold-soft)&#x27;&gt;+7 天&lt;/b&gt;、成长值 +30，可以累计叠加。&lt;/p&gt;&quot;
+          + &quot;&lt;p&gt;&lt;b style=&#x27;color:var(--ink)&#x27;&gt;方式二 · 积分续费：&lt;/b&gt;&lt;b style=&#x27;color:var(--gold-soft)&#x27;&gt;1000 积分续 30 天&lt;/b&gt;，成长值 +100。VIP 是功能会员，会员期间全部功能无限使用。&lt;/p&gt;&quot;
+          + &quot;&lt;p&gt;当前 VIP：&quot; + (days &gt; 0 ? &quot;剩余 &lt;b style=&#x27;color:var(--gold-soft)&#x27;&gt;&quot; + days + &quot; 天&lt;/b&gt;&quot; : &quot;&lt;b style=&#x27;color:#ff9a8f&#x27;&gt;已到期&lt;/b&gt;&quot;)
+          + &quot; · 当前等级 &lt;b style=&#x27;color:#ff9a8f&#x27;&gt;VIP&quot; + vipLevel() + &quot;&lt;/b&gt; · 余额 &quot; + fmt(state.points) + &quot; 积分&lt;/p&gt;&quot;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;再想想&lt;/button&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn btn-gold&quot; type=&quot;button&quot; id=&quot;goQuizBtn&quot;&gt;去答题&lt;/button&gt;&lt;/div&gt;&#x27;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn btn-red&quot; type=&quot;button&quot; id=&quot;pointsRenewBtn&quot; style=&quot;flex:1&quot;&gt;1000 积分续 30 天&lt;/button&gt;&lt;/div&gt;&#x27;
+        );
+        bindClose();
+        $(&quot;goQuizBtn&quot;).addEventListener(&quot;click&quot;, function(){
+          closeSheet();
+          try{ parent.postMessage({type:&quot;hy-go-quiz&quot;}, &quot;*&quot;); }catch(e){}
+        });
+        $(&quot;pointsRenewBtn&quot;).addEventListener(&quot;click&quot;, function(){
+          if (state.points &lt; 1000){
+            toast(&quot;积分不足，还差 &quot; + fmt(1000 - state.points) + &quot; 分，先去答题攒分&quot;);
+            return;
+          }
+          state.points -= 1000;
+          state.vipUntil = Math.max(Date.now(), state.vipUntil || 0) + 30 * 86400000;
+          state.growth = (state.growth || 0) + 100;
+          save(); renderAll();
+          closeSheet();
+          toast(&quot;续费成功！VIP +30 天 · 成长值 +100，VIP 剩余 &quot; + vipDaysLeft() + &quot; 天&quot;);
+        });
+      }
+      function showVipExpired(){
+        openSheet(
+          &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;VIP 已到期&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;你的 VIP 使用时间已用完，这个功能暂时用不了。完成「入市第一课」每日 20 题模拟考试，就能恢复 7 天 VIP，顺便练练防骗意识。&lt;/p&gt;&quot;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;稍后再说&lt;/button&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn btn-gold&quot; type=&quot;button&quot; id=&quot;goRenewBtn&quot;&gt;去答题续 VIP&lt;/button&gt;&lt;/div&gt;&#x27;
+        );
+        bindClose();
+        $(&quot;goRenewBtn&quot;).addEventListener(&quot;click&quot;, showVipRenew);
+      }
+      /* 续VIP按钮在 VIP 行内随渲染重建，用事件委托绑定，点开续VIP弹窗 */
+      $(&quot;vipLine&quot;).addEventListener(&quot;click&quot;, function(e){
+        var t = e.target;
+        while (t &amp;&amp; t !== this){ if (t.id === &quot;vipRenewBtn&quot;){ showVipRenew(); return; } t = t.parentNode; }
+      });
+
+      /* ================= VIP 等级说明 ================= */
+      function showVipLevels(){
+        var lv = vipLevel();
+        var g = state.growth || 0;
+        var progHtml;
+        if (lv &gt;= VIP_LEVELS.length){
+          progHtml = &#x27;&lt;div class=&quot;prog prog-growth&quot;&gt;&lt;i style=&quot;width:100%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&#x27;
+            + &#x27;&lt;p class=&quot;prog-txt&quot;&gt;已达最高等级 V&#x27; + VIP_LEVELS.length + &#x27;&lt;/p&gt;&#x27;;
+        } else {
+          var curL = VIP_LEVELS[lv - 1], nxtL = VIP_LEVELS[lv];
+          var pct = Math.min(100, Math.max(0, Math.round((g - curL.need) / (nxtL.need - curL.need) * 100)));
+          progHtml = &#x27;&lt;div class=&quot;prog prog-growth&quot;&gt;&lt;i style=&quot;width:&#x27; + pct + &#x27;%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&#x27;
+            + &#x27;&lt;p class=&quot;prog-txt&quot;&gt;距 V&#x27; + (lv + 1) + &quot; 还差 &quot; + fmt(nxtL.need - g) + &quot; 成长值&lt;/p&gt;&quot;;
+        }
+        var html = &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;VIP 等级 · 成长值&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;你现在是 &lt;b style=&#x27;color:#ff9a8f&#x27;&gt;VIP&quot; + lv + &quot;&lt;/b&gt;，成长值 &lt;b style=&#x27;color:var(--gold-soft)&#x27;&gt;&quot; + fmt(g) + &quot;&lt;/b&gt;。成长值靠答题（完成一次 +30）、积分续费（+100）、每日登录（+5）累积，只升不降，攒够门槛自动升级。&lt;/p&gt;&quot;
+          + progHtml
+          + &#x27;&lt;div class=&quot;title-list&quot;&gt;&#x27;;
+        VIP_LEVELS.forEach(function(L){
+          var reached = (state.growth || 0) &gt;= L.need;
+          var isCur = L.lv === lv;
+          html += &#x27;&lt;div class=&quot;lv-row&#x27; + (isCur ? &quot; on&quot; : &quot;&quot;) + (reached ? &quot;&quot; : &quot; locked&quot;) + &#x27;&quot;&gt;&#x27;
+            + &#x27;&lt;span class=&quot;lv-chip&quot;&gt;VIP&#x27; + L.lv + &quot;&lt;/span&gt;&quot;
+            + &#x27;&lt;span class=&quot;lv-main&quot;&gt;&lt;span class=&quot;lv-need&quot;&gt;&#x27; + L.name + &quot; · &quot; + fmt(L.need) + &#x27; 成长值&lt;/span&gt;&lt;br /&gt;&lt;span class=&quot;lv-perk&quot;&gt;&#x27; + L.perk + &quot;&lt;/span&gt;&lt;/span&gt;&quot;
+            + &#x27;&lt;span class=&quot;lv-state&quot;&gt;&#x27; + (isCur ? &quot;当前等级&quot; : (reached ? &quot;已达到&quot; : &quot;未达到&quot;)) + &quot;&lt;/span&gt;&quot;
+            + &quot;&lt;/div&gt;&quot;;
+        });
+        html += &quot;&lt;/div&gt;&quot;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;知道了&lt;/button&gt;&lt;/div&gt;&#x27;;
+        openSheet(html);
+        bindClose();
+      }
+      $(&quot;vipLvBadge&quot;).addEventListener(&quot;click&quot;, showVipLevels);
+
+      /* ================= QQ秀交互 ================= */
+      function applyItemToOutfit(o, it){
+        if (it.slot === &quot;char&quot;){ o.charImg = it.img; o.charItem = it.id; }
+        else o[it.slot] = it.id;
+      }
+      function clickItem(it){
+        if (it.slot === &quot;char&quot;){
+          if (tryon.charImg === it.img){
+            tryon.charItem = it.id;
+            toast(&quot;「&quot; + it.name + &quot;」正在使用中&quot;);
+            renderWorn(); renderGrid();
+            return;
+          }
+          tryon.charImg = it.img;
+          tryon.charItem = it.id;
+          toast(isOwned(it.id) ? &quot;已换上「&quot; + it.name + &quot;」&quot; : &quot;试穿中：「&quot; + it.name + &quot;」还没买，保存时一起结算&quot;);
+        } else if (tryon[it.slot] === it.id){
+          if (it.id === defaultSlot(it.slot, state.gender)){
+            toast(&quot;「&quot; + it.name + &quot;」是默认装扮，一直使用中&quot;);
+            return;
+          }
+          tryon[it.slot] = defaultSlot(it.slot, state.gender);
+          toast(&quot;已脱下「&quot; + it.name + &quot;」&quot; + (defaultSlot(it.slot, state.gender) ? &quot;，换回默认&quot; : &quot;&quot;));
+        } else {
+          tryon[it.slot] = it.id;
+          toast(isOwned(it.id) ? &quot;已用上「&quot; + it.name + &quot;」&quot; : &quot;试穿中：「&quot; + it.name + &quot;」还没买，保存时一起结算&quot;);
+        }
+        renderStage(); renderWorn(); renderGrid();
+      }
+      $(&quot;revertBtn&quot;).addEventListener(&quot;click&quot;, function(){
+        tryon = cloneOutfit(state.equipped);
+        renderStage(); renderWorn(); renderGrid();
+        toast(&quot;已撤销试穿，回到上次保存的形象&quot;);
+      });
+      function syncCharMemory(){
+        if (state.gender === &quot;female&quot;) state.charF = { img:state.equipped.charImg, item:state.equipped.charItem };
+        else state.charM = { img:state.equipped.charImg, item:state.equipped.charItem };
+      }
+      function commitLook(msg){
+        state.equipped = cloneOutfit(tryon);
+        state.savedLooks = (state.savedLooks || 0) + 1;
+        /* QQ秀里保存了新称号时，资料卡展示称号跟着同步 */
+        if (state.equipped.title &amp;&amp; ITEMS[state.equipped.title]) state.displayTitle = ITEMS[state.equipped.title].name;
+        syncCharMemory();
+        save(); renderAll();
+        toast(msg);
+      }
+      $(&quot;saveLookBtn&quot;).addEventListener(&quot;click&quot;, function(){
+        if (!isDirty()){ toast(&quot;形象没有改动，不用保存&quot;); return; }
+        var list = unboughtWorn();
+        if (!list.length){
+          commitLook(redActive() &amp;&amp; unboughtWornRaw().length ? &quot;形象已保存 · 红钻期间装扮免费穿，不扣积分&quot; : &quot;形象已保存&quot;);
+          return;
+        }
+        var total = 0;
+        list.forEach(function(id){ total += ITEMS[id].price; });
+        var enough = state.points &gt;= total;
+        var html = &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;保存形象&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;下面这些是试穿的、还没买的装扮，保存要先用积分买下来：&lt;/p&gt;&quot;;
+        list.forEach(function(id){
+          html += &#x27;&lt;div class=&quot;buy-row&quot;&gt;&lt;span&gt;&#x27; + ITEMS[id].name + &quot;（&quot; + TAB_NAMES[ITEMS[id].tab] + &#x27;）&lt;/span&gt;&lt;span class=&quot;bp&quot;&gt;&#x27; + fmt(ITEMS[id].price) + &quot; 积分&lt;/span&gt;&lt;/div&gt;&quot;;
+        });
+        html += &#x27;&lt;div class=&quot;buy-total&quot;&gt;&lt;span&gt;合计&lt;/span&gt;&lt;span class=&quot;bp&quot;&gt;&#x27; + fmt(total) + &quot; 积分&lt;/span&gt;&lt;/div&gt;&quot;
+          + &#x27;&lt;p style=&quot;margin-top:8px&quot;&gt;当前余额 &#x27; + fmt(state.points) + &quot; 积分&quot; + (enough ? &quot;，买完还剩 &quot; + fmt(state.points - total) + &quot; 积分&quot; : &quot;&quot;) + &quot;&lt;/p&gt;&quot;;
+        if (!enough){
+          html += &#x27;&lt;p class=&quot;shortfall&quot;&gt;积分不足，还差 &#x27; + fmt(total - state.points) + &quot; 分。可以先只保存已拥有的装扮。&lt;/p&gt;&quot;;
+        }
+        html += &#x27;&lt;div class=&quot;row-btns&quot;&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;再想想&lt;/button&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn&quot; type=&quot;button&quot; id=&quot;saveOwnedOnly&quot;&gt;只保存已拥有的&lt;/button&gt;&#x27;
+          + (enough ? &#x27;&lt;button class=&quot;btn btn-gold&quot; type=&quot;button&quot; id=&quot;buyAndSave&quot;&gt;购买并保存&lt;/button&gt;&#x27; : &quot;&quot;)
+          + &quot;&lt;/div&gt;&quot;;
+        openSheet(html);
+        bindClose();
+        $(&quot;saveOwnedOnly&quot;).addEventListener(&quot;click&quot;, function(){
+          list.forEach(function(id){
+            var it = ITEMS[id];
+            if (it.slot === &quot;char&quot;){
+              tryon.charImg = state.equipped.charImg;
+              tryon.charItem = state.equipped.charItem;
+            } else {
+              tryon[it.slot] = state.equipped[it.slot];
+            }
+          });
+          closeSheet();
+          commitLook(&quot;已保存，未购买的装扮先脱下了&quot;);
+        });
+        if (enough){
+          $(&quot;buyAndSave&quot;).addEventListener(&quot;click&quot;, function(){
+            state.points -= total;
+            list.forEach(function(id){ if (state.owned.indexOf(id) &lt; 0) state.owned.push(id); });
+            closeSheet();
+            commitLook(&quot;购买成功，形象已保存&quot;);
+          });
+        }
+      });
+
+      /* ================= 商城 / 勋章 ================= */
+      function buyRedDiamond(g){
+        if (state.points &lt; g.price){
+          toast(&quot;积分不足，还差 &quot; + fmt(g.price - state.points) + &quot; 分&quot;);
+          return;
+        }
+        state.points -= g.price;
+        /* 从当前到期时间往后叠加；已过期的从现在算起 */
+        state.redUntil = Math.max(Date.now(), state.redUntil || 0) + 30 * 86400000;
+        save(); renderAll();
+        toast(&quot;红钻会员已开通！30 天内装扮随便穿，剩余 &quot; + redDaysLeft() + &quot; 天&quot;);
+      }
+      function buy(g){
+        if (state.points &lt; g.price){
+          toast(&quot;积分不足，还差 &quot; + fmt(g.price - state.points) + &quot; 分&quot;);
+          return;
+        }
+        state.points -= g.price;
+        if (state.owned.indexOf(g.id) &lt; 0) state.owned.push(g.id);
+        save(); renderAll();
+        toast(&quot;兑换成功！「金鹰勋章」已点亮勋章墙&quot;);
+      }
+      function medalGroupLabel(key){
+        for (var i=0;i&lt;MEDAL_GROUPS.length;i++){ if (MEDAL_GROUPS[i].key === key) return MEDAL_GROUPS[i].label; }
+        return &quot;&quot;;
+      }
+      function showMedal(m){
+        var got = medalGot(m);
+        var cur = m.shop ? state.points : medalCur(m);
+        var pct = Math.min(100, Math.round(cur / m.max * 100));
+        var note = &quot;&quot;;
+        if (m.src === &quot;tool&quot; &amp;&amp; !got) note = &quot;&lt;p&gt;这枚属于投资工具组：正式版会和对应工具的使用记录联动点亮。&lt;/p&gt;&quot;;
+        if (m.shop &amp;&amp; !got) note = &quot;&lt;p&gt;去积分商城用 800 积分兑换后立即点亮，还能选它当展示称号。&lt;/p&gt;&quot;;
+        if (got &amp;&amp; !m.shop) note = &quot;&lt;p&gt;已点亮的勋章可以在资料卡点称号徽章，选它当展示称号。&lt;/p&gt;&quot;;
+        openSheet(
+          &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;&#x27;
+          + &#x27;&lt;div style=&quot;text-align:center;padding-top:2px&quot;&gt;&#x27; + medalArt(m) + &quot;&lt;/div&gt;&quot;
+          + &#x27;&lt;h3 style=&quot;text-align:center&quot;&gt;&#x27; + m.name + &quot;&lt;/h3&gt;&quot;
+          + &#x27;&lt;p style=&quot;text-align:center&quot;&gt;&#x27; + medalGroupLabel(m.group) + &quot; · &quot; + (got ? &quot;已获得这枚勋章&quot; : &quot;还没有获得，加油&quot;) + &quot;&lt;/p&gt;&quot;
+          + &quot;&lt;p&gt;&lt;b style=&#x27;color:var(--ink)&#x27;&gt;获得条件：&lt;/b&gt;&quot; + m.cond + &quot;&lt;/p&gt;&quot;
+          + &#x27;&lt;div class=&quot;prog&quot;&gt;&lt;i style=&quot;width:&#x27; + (got ? 100 : pct) + &#x27;%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&#x27;
+          + &#x27;&lt;div class=&quot;prog-txt&quot;&gt;当前进度：&#x27; + (got ? m.max : cur) + &quot; / &quot; + m.max + &quot; &quot; + m.unit + (got ? &quot;（已达成）&quot; : &quot;&quot;) + &quot;&lt;/div&gt;&quot;
+          + note
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;知道了&lt;/button&gt;&lt;/div&gt;&#x27;
+        );
+        bindClose();
+      }
+
+      /* ================= 资料卡 / 登录 ================= */
+      $(&quot;nickBtn&quot;).addEventListener(&quot;click&quot;, function(){
+        openSheet(
+          &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;修改昵称&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;改完点保存，首页和头像都会用新名字。&lt;/p&gt;&quot;
+          + &#x27;&lt;input class=&quot;edit-input&quot; id=&quot;nickInput&quot; type=&quot;text&quot; maxlength=&quot;12&quot; value=&quot;&quot; autocomplete=&quot;off&quot; /&gt;&#x27;
+          + &#x27;&lt;div class=&quot;edit-count&quot;&gt;&lt;span id=&quot;nickCount&quot;&gt;0&lt;/span&gt; / 12&lt;/div&gt;&#x27;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;取消&lt;/button&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn btn-red&quot; type=&quot;button&quot; id=&quot;saveNickBtn&quot;&gt;保存名字&lt;/button&gt;&lt;/div&gt;&#x27;
+        );
+        bindClose();
+        var input = $(&quot;nickInput&quot;);
+        input.value = state.nickname;
+        var count = $(&quot;nickCount&quot;);
+        count.textContent = input.value.length;
+        input.addEventListener(&quot;input&quot;, function(){ count.textContent = input.value.length; });
+        input.focus();
+        try{ input.setSelectionRange(input.value.length, input.value.length); }catch(e){}
+        function doSaveNick(){
+          var v = input.value.trim();
+          if (!v){ toast(&quot;名字不能为空&quot;); input.focus(); return; }
+          if (v.length &gt; 12){ toast(&quot;名字最多 12 个字&quot;); return; }
+          state.nickname = v;
+          save(); renderProfile(); renderMiniStage();
+          closeSheet();
+          toast(&quot;昵称已改成「&quot; + v + &quot;」&quot;);
+        }
+        $(&quot;saveNickBtn&quot;).addEventListener(&quot;click&quot;, doSaveNick);
+        input.addEventListener(&quot;keydown&quot;, function(e){ if (e.key === &quot;Enter&quot;){ e.preventDefault(); doSaveNick(); } });
+      });
+
+      /* 个性签名：QQ 秀预览下方点按编辑，存本地 */
+      $(&quot;miniSig&quot;).addEventListener(&quot;click&quot;, function(){
+        openSheet(
+          &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;个性签名&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;写一句挂在 QQ 秀预览下面，清空就是不显示签名。&lt;/p&gt;&quot;
+          + &#x27;&lt;input class=&quot;edit-input&quot; id=&quot;sigInput&quot; type=&quot;text&quot; maxlength=&quot;30&quot; value=&quot;&quot; autocomplete=&quot;off&quot; placeholder=&quot;点我写签名&quot; /&gt;&#x27;
+          + &#x27;&lt;div class=&quot;edit-count&quot;&gt;&lt;span id=&quot;sigCount&quot;&gt;0&lt;/span&gt; / 30&lt;/div&gt;&#x27;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;取消&lt;/button&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn btn-red&quot; type=&quot;button&quot; id=&quot;saveSigBtn&quot;&gt;保存签名&lt;/button&gt;&lt;/div&gt;&#x27;
+        );
+        bindClose();
+        var input = $(&quot;sigInput&quot;);
+        input.value = state.signature || &quot;&quot;;
+        var count = $(&quot;sigCount&quot;);
+        count.textContent = input.value.length;
+        input.addEventListener(&quot;input&quot;, function(){ count.textContent = input.value.length; });
+        input.focus();
+        try{ input.setSelectionRange(input.value.length, input.value.length); }catch(e){}
+        function doSaveSig(){
+          var v = input.value.trim().slice(0, 30);
+          state.signature = v;
+          save(); renderMiniStage();
+          closeSheet();
+          toast(v ? &quot;签名已保存&quot; : &quot;签名已清空&quot;);
+        }
+        $(&quot;saveSigBtn&quot;).addEventListener(&quot;click&quot;, doSaveSig);
+        input.addEventListener(&quot;keydown&quot;, function(e){ if (e.key === &quot;Enter&quot;){ e.preventDefault(); doSaveSig(); } });
+      });
+
+      $(&quot;titleBadge&quot;).addEventListener(&quot;click&quot;, function(){
+        var opts = displayTitleOptions();
+        /* 当前展示的若不在已获得列表里（旧存档），仍置顶展示为当前 */
+        var html = &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;切换展示称号&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;选一个已获得的称号展示在名字旁，QQ 秀头顶横幅也会同步。未获得的要先在答题、勋章墙或 QQ 秀称号里拿到。&lt;/p&gt;&quot;
+          + &#x27;&lt;div class=&quot;title-list&quot;&gt;&#x27;;
+        opts.forEach(function(o){
+          var isCur = o.name === state.displayTitle;
+          html += &#x27;&lt;button class=&quot;title-opt&#x27; + (isCur ? &quot; on&quot; : &quot;&quot;) + &#x27;&quot; type=&quot;button&quot; data-title-name=&quot;&#x27; + o.name + &#x27;&quot;&#x27; + (o.owned ? &quot;&quot; : &quot; disabled&quot;) + &#x27;&gt;&#x27;
+            + &#x27;&lt;img class=&quot;t-medal&quot; src=&quot;&#x27; + titleMedalImg(o.name) + &#x27;&quot; alt=&quot;&quot; loading=&quot;lazy&quot; /&gt;&#x27;
+            + &#x27;&lt;span class=&quot;t-name&quot;&gt;&#x27; + o.name + &quot;&lt;/span&gt;&quot;
+            + &#x27;&lt;span class=&quot;t-state&quot;&gt;&#x27; + (isCur ? &quot;当前展示&quot; : (o.owned ? &quot;已获得 · 点我展示&quot; : &quot;未获得&quot;)) + &quot;&lt;/span&gt;&quot;
+            + &quot;&lt;/button&gt;&quot;;
+        });
+        html += &quot;&lt;/div&gt;&quot;;
+        openSheet(html);
+        bindClose();
+        var btns = $(&quot;sheetBox&quot;).querySelectorAll(&quot;[data-title-name]&quot;);
+        for (var i=0;i&lt;btns.length;i++){
+          btns[i].addEventListener(&quot;click&quot;, function(){
+            var name = this.getAttribute(&quot;data-title-name&quot;);
+            state.displayTitle = name;
+            /* 有同名 QQ 秀称号商品时，把已保存形象和试穿的称号槽一起切过去，横幅立刻同步 */
+            var tid = titleItemIdByName(name);
+            if (tid &amp;&amp; isOwned(tid)){
+              state.equipped.title = tid;
+              tryon.title = tid;
+            }
+            save(); renderAll();
+            closeSheet();
+            toast(&quot;展示称号已换成「&quot; + name + &quot;」&quot;);
+          });
+        }
+      });
+
+      /* 自定义头像：照片裁方形压到 ≤200KB 存 dataURL；也可直接用当前 QQ 秀形象 */
+      function processAvatarFile(file){
+        var reader = new FileReader();
+        reader.onload = function(){
+          var img = new Image();
+          img.onload = function(){ openAvatarCrop(img); };
+          img.onerror = function(){ toast(&quot;这张图读不了，换一张试试&quot;); };
+          img.src = reader.result;
+        };
+        reader.onerror = function(){ toast(&quot;读取失败，再试一次&quot;); };
+        reader.readAsDataURL(file);
+      }
+      /* 头像裁剪：方框里拖动选位置、滑杆缩放，确认后才保存（不再整图直接当头像） */
+      function openAvatarCrop(img){
+        var html = &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;裁剪头像&lt;/h3&gt;&lt;p&gt;拖动图片选位置，拉滑杆缩放，方框里就是头像。&lt;/p&gt;&quot;
+          + &#x27;&lt;div class=&quot;crop-box&quot; id=&quot;cropBox&quot;&gt;&lt;img id=&quot;cropImg&quot; alt=&quot;&quot; /&gt;&lt;/div&gt;&#x27;
+          + &#x27;&lt;div class=&quot;crop-ctl&quot;&gt;&lt;span&gt;缩放&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;cropZoom&quot; min=&quot;100&quot; max=&quot;400&quot; step=&quot;1&quot; value=&quot;100&quot; /&gt;&lt;/div&gt;&#x27;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn btn-red&quot; type=&quot;button&quot; id=&quot;cropOk&quot;&gt;就用这个&lt;/button&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; id=&quot;cropCancel&quot;&gt;取消&lt;/button&gt;&lt;/div&gt;&#x27;;
+        openSheet(html);
+        bindClose();
+        var box = $(&quot;cropBox&quot;), im = $(&quot;cropImg&quot;);
+        im.src = img.src;
+        var BW = 260;
+        var scale0 = Math.max(BW / img.width, BW / img.height);
+        var zoom = 1, ox = (BW - img.width * scale0) / 2, oy = (BW - img.height * scale0) / 2;
+        function clampCrop(){
+          var sc = scale0 * zoom;
+          ox = Math.min(0, Math.max(BW - img.width * sc, ox));
+          oy = Math.min(0, Math.max(BW - img.height * sc, oy));
+        }
+        function applyCrop(){
+          var sc = scale0 * zoom;
+          im.style.width = (img.width * sc) + &quot;px&quot;;
+          im.style.height = (img.height * sc) + &quot;px&quot;;
+          im.style.left = ox + &quot;px&quot;;
+          im.style.top = oy + &quot;px&quot;;
+        }
+        clampCrop(); applyCrop();
+        var drag = null;
+        box.addEventListener(&quot;pointerdown&quot;, function(e){
+          drag = { x: e.clientX, y: e.clientY, ox0: ox, oy0: oy };
+          try{ box.setPointerCapture(e.pointerId); }catch(err){}
+          e.preventDefault();
+        });
+        box.addEventListener(&quot;pointermove&quot;, function(e){
+          if (!drag) return;
+          ox = drag.ox0 + (e.clientX - drag.x);
+          oy = drag.oy0 + (e.clientY - drag.y);
+          clampCrop(); applyCrop();
+        });
+        function endCropDrag(){ drag = null; }
+        box.addEventListener(&quot;pointerup&quot;, endCropDrag);
+        box.addEventListener(&quot;pointercancel&quot;, endCropDrag);
+        $(&quot;cropZoom&quot;).addEventListener(&quot;input&quot;, function(){
+          zoom = (parseInt(this.value, 10) || 100) / 100;
+          clampCrop(); applyCrop();
+        });
+        $(&quot;cropCancel&quot;).addEventListener(&quot;click&quot;, function(){ closeSheet(); });
+        $(&quot;cropOk&quot;).addEventListener(&quot;click&quot;, function(){
+          var sc = scale0 * zoom;
+          var sx = -ox / sc, sy = -oy / sc, side = BW / sc;
+          var size = 256, q = 0.85, url = &quot;&quot;;
+          for (var t=0;t&lt;6;t++){
+            var cv = document.createElement(&quot;canvas&quot;);
+            cv.width = size; cv.height = size;
+            var ctx = cv.getContext(&quot;2d&quot;);
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+            url = cv.toDataURL(&quot;image/jpeg&quot;, q);
+            if (url.length &lt;= 200*1024) break;
+            if (q &gt; 0.5) q -= 0.15; else size = Math.floor(size*0.75);
+          }
+          state.avatarImg = url;
+          state.avatarMode = &quot;photo&quot;;
+          save(); renderProfile(); closeSheet(); toast(&quot;头像已更换&quot;);
+        });
+      }
+      $(&quot;avatarFile&quot;).addEventListener(&quot;change&quot;, function(){
+        if (this.files &amp;&amp; this.files[0]) processAvatarFile(this.files[0]);
+        this.value = &quot;&quot;;
+      });
+      $(&quot;avatarBtn&quot;).addEventListener(&quot;click&quot;, function(){
+        var html = &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;更换头像&lt;/h3&gt;&lt;p&gt;可以上传照片、用当前 QQ 秀形象，或者用默认头像。&lt;/p&gt;&quot;
+          + &#x27;&lt;div class=&quot;row-btns&quot; style=&quot;margin-bottom:12px&quot;&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn btn-red&quot; type=&quot;button&quot; id=&quot;avUpload&quot;&gt;上传照片&lt;/button&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn&quot; type=&quot;button&quot; id=&quot;avUseQQ&quot;&gt;用QQ秀形象&lt;/button&gt;&#x27;
+          + &quot;&lt;/div&gt;&quot;
+          + &#x27;&lt;p style=&quot;margin:0 0 8px&quot;&gt;默认头像：&lt;/p&gt;&#x27;
+          + &#x27;&lt;div class=&quot;avatar-opts&quot;&gt;&#x27;;
+        AVATARS.forEach(function(a, i){
+          html += &#x27;&lt;button class=&quot;avatar-opt&#x27; + (state.avatarMode === &quot;preset&quot; &amp;&amp; state.avatar === i ? &quot; on&quot; : &quot;&quot;) + &#x27;&quot; type=&quot;button&quot; data-av=&quot;&#x27; + i + &#x27;&quot;&gt;&#x27;
+            + &#x27;&lt;span class=&quot;avatar-ring&quot; style=&quot;background:&#x27; + a.bg + &#x27;&quot;&gt;鹰&lt;/span&gt;&#x27; + a.name + &quot;&lt;/button&gt;&quot;;
+        });
+        html += &quot;&lt;/div&gt;&quot;;
+        openSheet(html);
+        bindClose();
+        $(&quot;avUpload&quot;).addEventListener(&quot;click&quot;, function(){ $(&quot;avatarFile&quot;).click(); });
+        $(&quot;avUseQQ&quot;).addEventListener(&quot;click&quot;, function(){
+          state.avatarMode = &quot;qq&quot;;
+          save(); renderProfile(); closeSheet(); toast(&quot;头像已换成 QQ 秀形象&quot;);
+        });
+        var opts = $(&quot;sheetBox&quot;).querySelectorAll(&quot;[data-av]&quot;);
+        for (var i=0;i&lt;opts.length;i++){
+          opts[i].addEventListener(&quot;click&quot;, function(){
+            state.avatar = parseInt(this.getAttribute(&quot;data-av&quot;), 10);
+            state.avatarMode = &quot;preset&quot;;
+            save(); renderProfile(); closeSheet(); toast(&quot;头像已更换&quot;);
+          });
+        }
+      });
+
+      function setGender(g){
+        if (state.gender === g) return;
+        /* 先把当前性别的造型记下来，再换上另一性别上次的造型 */
+        if (state.gender === &quot;female&quot;) state.charF = { img:tryon.charImg, item:tryon.charItem };
+        else state.charM = { img:tryon.charImg, item:tryon.charItem };
+        state.gender = g;
+        var c = g === &quot;female&quot; ? state.charF : state.charM;
+        tryon.charImg = c.img;
+        tryon.charItem = c.item;
+        state.equipped.charImg = c.img;
+        state.equipped.charItem = c.item;
+        var wantG = g === &quot;female&quot; ? &quot;f&quot; : &quot;m&quot;;
+        if (tryon.shoe &amp;&amp; ITEMS[tryon.shoe] &amp;&amp; ITEMS[tryon.shoe].g !== wantG) tryon.shoe = null;
+        if (state.equipped.shoe &amp;&amp; ITEMS[state.equipped.shoe] &amp;&amp; ITEMS[state.equipped.shoe].g !== wantG) state.equipped.shoe = null;
+        if (curTab === &quot;look&quot; || curTab === &quot;hair&quot;){ /* 造型/发型按性别过滤，留在原页签即可 */ }
+        save(); renderAll();
+        toast(g === &quot;female&quot; ? &quot;已切换为女生形象&quot; : &quot;已切换为男生形象&quot;);
+      }
+      function toggleGender(){ setGender(state.gender === &quot;male&quot; ? &quot;female&quot; : &quot;male&quot;); }
+      $(&quot;genderToggle&quot;).addEventListener(&quot;click&quot;, toggleGender);
+      $(&quot;genderToggle2&quot;).addEventListener(&quot;click&quot;, toggleGender);
+
+      $(&quot;logoutBtn&quot;).addEventListener(&quot;click&quot;, function(){
+        openSheet(
+          &quot;&lt;h3&gt;退出登录？&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;退出后要重新输入账号密码登录。你的积分、勋章和装扮都还在，不会丢。&lt;/p&gt;&quot;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;再想想&lt;/button&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn btn-red&quot; type=&quot;button&quot; id=&quot;confirmLogout&quot;&gt;确认退出&lt;/button&gt;&lt;/div&gt;&#x27;
+        );
+        bindClose();
+        $(&quot;confirmLogout&quot;).addEventListener(&quot;click&quot;, function(){
+          closeSheet();
+          closeModals();
+          $(&quot;appView&quot;).hidden = true;
+          $(&quot;loginView&quot;).hidden = false;
+          window.scrollTo(0, 0);
+          toast(&quot;已退出登录&quot;); try{ parent.postMessage({type:&quot;hy-logout&quot;}, &quot;*&quot;); }catch(e){}
+        });
+      });
+
+      $(&quot;loginForm&quot;).addEventListener(&quot;submit&quot;, function(e){
+        e.preventDefault();
+        var acc = $(&quot;accInput&quot;).value.trim();
+        var pwd = $(&quot;pwdInput&quot;).value.trim();
+        if (!acc || !pwd){ toast(&quot;请输入账号和密码&quot;); return; }
+        $(&quot;loginView&quot;).hidden = true;
+        $(&quot;appView&quot;).hidden = false;
+        closeModals();
+        window.scrollTo(0, 0);
+        /* 每日登录 +5 成长值：同一天只加一次 */
+        var today = new Date().toDateString();
+        if (state.lastLoginDay !== today){
+          state.lastLoginDay = today;
+          state.growth = (state.growth || 0) + 5;
+          save(); renderProfile();
+          toast(&quot;登录成功，欢迎回来 · 每日登录成长值 +5&quot;);
+        } else {
+          toast(&quot;登录成功，欢迎回来&quot;);
+        }
+      });
+
+      /* ================= 隐藏兑换：连点「我的积分」数字 5 次 ================= */
+      var ptsClicks = 0, ptsClickTimer = null;
+      $(&quot;statPoints&quot;).addEventListener(&quot;click&quot;, function(){
+        ptsClicks++;
+        clearTimeout(ptsClickTimer);
+        ptsClickTimer = setTimeout(function(){ ptsClicks = 0; }, 2000);
+        if (ptsClicks &gt;= 5){
+          ptsClicks = 0;
+          clearTimeout(ptsClickTimer);
+          showRedeem();
+        }
+      });
+      function showRedeem(){
+        openSheet(
+          &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;兑换码&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;输入兑换码，兑换会员时长。&lt;/p&gt;&quot;
+          + &#x27;&lt;input class=&quot;edit-input&quot; id=&quot;redeemInput&quot; type=&quot;text&quot; autocomplete=&quot;off&quot; placeholder=&quot;请输入兑换码&quot; /&gt;&#x27;
+          + &#x27;&lt;p class=&quot;shortfall&quot; id=&quot;redeemErr&quot; hidden&gt;兑换码不对&lt;/p&gt;&#x27;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;取消&lt;/button&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn btn-gold&quot; type=&quot;button&quot; id=&quot;redeemBtn&quot;&gt;兑换&lt;/button&gt;&lt;/div&gt;&#x27;
+        );
+        bindClose();
+        var input = $(&quot;redeemInput&quot;);
+        input.focus();
+        function doRedeem(){
+          if (input.value.trim() === REDEEM_CODE){
+            /* 从当前到期日往后叠加 365 天；已过期的从今天算起 */
+            state.vipUntil = Math.max(Date.now(), state.vipUntil || 0) + 365 * 86400000;
+            state.redUntil = Math.max(Date.now(), state.redUntil || 0) + 365 * 86400000;
+            save(); renderAll();
+            closeSheet();
+            toast(&quot;兑换成功！VIP 和红钻都延长了 1 年&quot;);
+          } else {
+            $(&quot;redeemErr&quot;).hidden = false;
+            input.focus();
+            try{ input.select(); }catch(e){}
+          }
+        }
+        $(&quot;redeemBtn&quot;).addEventListener(&quot;click&quot;, doRedeem);
+        input.addEventListener(&quot;keydown&quot;, function(e){ if (e.key === &quot;Enter&quot;){ e.preventDefault(); doRedeem(); } });
+        input.addEventListener(&quot;input&quot;, function(){ $(&quot;redeemErr&quot;).hidden = true; });
+      }
+
+      renderAll();
+    })();
+    &lt;/script&gt;
+  
+&lt;script&gt;
+/* v17 glue: sync member state with parent app (postMessage). */
+(function(){
+  var LS = &quot;wo-de-yang-ban-v4&quot;;
+  function readState(){ try{ return JSON.parse(localStorage.getItem(LS) || &quot;null&quot;); }catch(e){ return null; } }
+  var origSet = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(k, v){
+    origSet(k, v);
+    if (k === LS){
+      try{ var s = JSON.parse(v); parent.postMessage({type:&quot;hy-member&quot;, vipUntil:s.vipUntil||0, redUntil:s.redUntil||0, points:s.points||0, growth:s.growth||0, nickname:s.nickname||&quot;&quot;, avatarMode:s.avatarMode||&quot;preset&quot;, avatarImg:s.avatarImg||&quot;&quot;, avatarChar:(s.equipped&amp;&amp;s.equipped.charImg)||&quot;&quot;, displayTitle:s.displayTitle||&quot;&quot;}, &quot;*&quot;); }catch(e){}
+    }
+  };
+  function showApp(){ var lv = document.getElementById(&quot;loginView&quot;), av = document.getElementById(&quot;appView&quot;); if (lv) lv.hidden = true; if (av) av.hidden = false; }
+  window.addEventListener(&quot;message&quot;, function(e){
+    var d = e.data || {};
+    if (d.type === &quot;hy-theme&quot;){ document.documentElement.setAttribute(&quot;data-theme&quot;, d.dark ? &quot;dark&quot; : &quot;light&quot;); document.documentElement.style.colorScheme = d.dark ? &quot;dark&quot; : &quot;light&quot;; }
+    if (d.type === &quot;hy-show-app&quot;){ showApp(); }
+    if (d.type === &quot;hy-open-medals&quot;){ showApp(); var mb = document.querySelector(&quot;[data-go=\&quot;viewMedals\&quot;]&quot;); if (mb) mb.click(); }
+    if (d.type === &quot;hy-sync&quot;){
+      var s = readState() || {};
+      var changed = false;
+      [&quot;vipUntil&quot;,&quot;redUntil&quot;,&quot;points&quot;,&quot;growth&quot;].forEach(function(f){ if (typeof d[f] === &quot;number&quot; &amp;&amp; s[f] !== d[f]){ s[f] = d[f]; changed = true; } });
+      if (d.nickname &amp;&amp; (!s.nickname || s.nickname === &quot;鹰友小明&quot;) &amp;&amp; s.nickname !== d.nickname){ s.nickname = d.nickname; changed = true; }
+      try{ origSet(LS, JSON.stringify(s)); }catch(e){}
+      try{ origSet(&quot;hongying-stats-v1&quot;, JSON.stringify(d.stats || {})); }catch(e){}
+      try{ var qd=document.getElementById(&quot;statQuizDays&quot;), op=document.getElementById(&quot;statOpens&quot;); if(qd&amp;&amp;d.stats) qd.textContent=(Number(d.stats.quizDays)||0)+&quot; 天&quot;; if(op&amp;&amp;d.stats) op.textContent=(Number(d.stats.opens)||0)+&quot; 次&quot;; }catch(e){}
+      try{ origSet(&quot;hongying-founder&quot;, d.founder ? &quot;1&quot; : &quot;0&quot;); }catch(e){}
+      showApp();
+      if (changed) location.reload();
+    }
+  });
+  try{ parent.postMessage({type:&quot;hy-mine-ready&quot;}, &quot;*&quot;); }catch(e){}
+})();
+&lt;/script&gt;
+&lt;script&gt;
+(function(){
+  var CUR_CODE=32;
+  var VER_URL=&quot;https://wenzi520777.dpdns.org/hongying/version.json&quot;;
+  var APK_URL=&quot;https://wenzi520777.dpdns.org/hongying/hongying.apk&quot;;
+  var LS_LAST=&quot;hongying-ver-lastcheck&quot;;
+  var LS_LATEST=&quot;hongying-ver-latest&quot;;
+  var WEEK=7*86400000;
+  var badge=document.getElementById(&quot;verBadge&quot;), latest=document.getElementById(&quot;verLatest&quot;),
+      notes=document.getElementById(&quot;verNotes&quot;), btn=document.getElementById(&quot;verBtn&quot;);
+  if(!latest) return;
+  function showLatest(){ latest.textContent=&quot;已是最新版&quot;; badge.hidden=true; btn.hidden=true; }
+  function showOffline(){ latest.textContent=&quot;暂时连不上更新服务器&quot;; }
+  function apply(d){
+    if(!d || typeof d.versionCode!==&quot;number&quot;){ showLatest(); return; }
+    try{ localStorage.setItem(LS_LATEST, JSON.stringify(d)); }catch(e){}
+    if(d.versionCode&gt;CUR_CODE){
+      badge.hidden=false;
+      latest.textContent=&quot;最新版本 v&quot;+(d.versionName||&quot;&quot;)+&quot;（&quot;+d.versionCode+&quot;）&quot;;
+      if(d.notes){ notes.textContent=d.notes; notes.hidden=false; }
+      btn.textContent=&quot;下载更新&quot;+(d.sizeMB?&quot;（&quot;+d.sizeMB+&quot;MB）&quot;:&quot;&quot;);
+      btn.hidden=false;
+      btn.onclick=function(){ location.href=d.url||APK_URL; };
+    } else { showLatest(); }
+  }
+  function timeout(p,ms){ return Promise.race([p,new Promise(function(_,rej){ setTimeout(function(){ rej(new Error(&quot;timeout&quot;)); },ms); })]); }
+  function checkVer(manual){
+    try{ localStorage.setItem(LS_LAST, String(Date.now())); }catch(e){}
+    if(manual) latest.textContent=&quot;检查中…&quot;;
+    try{
+      var p;
+      if(window.parent &amp;&amp; window.parent!==window &amp;&amp; typeof window.parent.fetchJSON===&quot;function&quot;){
+        p=window.parent.fetchJSON(VER_URL, 8000);
+      } else {
+        p=fetch(VER_URL).then(function(r){ if(!r.ok) throw new Error(&quot;http&quot;); return r.json(); });
+      }
+      timeout(p,9000).then(apply).catch(function(){ if(manual) showOffline(); else showLatest(); });
+    }catch(e){ if(manual) showOffline(); else showLatest(); }
+  }
+  /* 启动时：先按上次结果显示徽章；距上次检查满 7 天才自动查（打开页面不查，点卡手动随时查） */
+  (function(){
+    try{
+      var d=JSON.parse(localStorage.getItem(LS_LATEST)||&quot;null&quot;);
+      if(d &amp;&amp; typeof d.versionCode===&quot;number&quot; &amp;&amp; d.versionCode&gt;CUR_CODE) apply(d);
+    }catch(e){}
+    var last=0;
+    try{ last=parseInt(localStorage.getItem(LS_LAST)||&quot;0&quot;,10)||0; }catch(e){}
+    if(Date.now()-last&gt;=WEEK) checkVer(false);
+  })();
+  var card=document.getElementById(&quot;verCard&quot;);
+  if(card) card.addEventListener(&quot;click&quot;, function(e){ if(e.target!==btn) checkVer(true); });
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe></section>
+
+  <section id="page-lesson" class="hidden"><iframe class="modframe" id="frame-lesson" title="入市第一课" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot; /&gt;
+    &lt;meta name=&quot;color-scheme&quot; content=&quot;light dark&quot; /&gt;
+    &lt;link rel=&quot;icon&quot; href=&quot;data:,&quot; /&gt;
+    &lt;title&gt;入市第一课&lt;/title&gt;
+    &lt;style&gt;
+      :root {
+        --bg: #0a0f1c;
+        --card: #131c31;
+        --card-border: #2a3a5c;
+        --inner: #0d1526;
+        --text: #f2f5fa;
+        --muted: #a8b6cf;
+        --red: #f4434f;
+        --red-soft: #ffb3b8;
+        --green: #2ee06f;
+        --green-bg: #0e2b1a;
+        --green-border: #27c25e;
+      }
+      html[data-theme=&quot;light&quot;] {
+        --bg: #f4f6fb;
+        --card: #ffffff;
+        --card-border: #d7deeb;
+        --inner: #eef1f7;
+        --text: #131a29;
+        --muted: #5b6a84;
+        --red: #d43a31;
+        --red-soft: #a02318;
+        --green: #0a8f5b;
+        --green-bg: #e6f6ee;
+        --green-border: #0a8f5b;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, system-ui, -apple-system, sans-serif;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      body.locked { overflow: hidden; }
+      .wrap {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+      }
+      header { margin-bottom: 8px; }
+      h1 {
+        font-size: 30px;
+        font-weight: 800;
+        margin: 0 0 6px;
+        letter-spacing: 0.5px;
+      }
+      .subtitle {
+        font-size: 19px;
+        color: var(--muted);
+        margin: 0 0 16px;
+      }
+      .rule {
+        height: 3px;
+        background: var(--red);
+        border-radius: 2px;
+        margin-bottom: 24px;
+      }
+      h2 {
+        font-size: 23px;
+        font-weight: 800;
+        color: var(--red);
+        margin: 0 0 6px;
+      }
+      .hint {
+        font-size: 15.5px;
+        color: var(--muted);
+        margin: 0 0 18px;
+      }
+      /* 大区块标题行：统一的卡片框 */
+      .sec-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 16px 18px;
+        min-height: 74px;
+        margin: 0;
+        cursor: pointer;
+        color: var(--text);
+        font: inherit;
+        text-align: left;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .sec-toggle:focus-visible {
+        outline: 2px solid var(--red);
+        outline-offset: 2px;
+      }
+      .sec-toggle .sec-title {
+        font-size: 23px;
+        font-weight: 800;
+        color: var(--red);
+      }
+      .sec-toggle .sec-count {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--muted);
+        background: var(--inner);
+        border: 1px solid var(--card-border);
+        border-radius: 999px;
+        padding: 3px 11px;
+        white-space: nowrap;
+      }
+      .sec-toggle .sec-chev {
+        margin-left: auto;
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--red-soft);
+        line-height: 1;
+        transition: transform 0.2s ease;
+      }
+      .sec-toggle.open .sec-chev { transform: rotate(90deg); }
+      .sec-body { margin-top: 12px; }
+      .modal-body h3.sub { font-size: 17px; font-weight: 800; margin: 16px 0 10px; }
+      .card {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-left: 8px solid var(--red);
+        border-radius: 10px;
+        margin-bottom: 16px;
+        padding: 16px 18px 14px;
+        cursor: pointer;
+        color: var(--text);
+        font: inherit;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .card:focus-visible {
+        outline: 2px solid var(--red);
+        outline-offset: 2px;
+      }
+      .card h3 {
+        font-size: 20px;
+        font-weight: 800;
+        margin: 0;
+      }
+      .card .brief {
+        font-size: 16.5px;
+        color: var(--muted);
+        margin: 5px 0 0;
+      }
+      .toggle {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 10px;
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--red-soft);
+      }
+      .detail-source { display: none; }
+      .block { margin-bottom: 18px; }
+      .block:last-child { margin-bottom: 0; }
+      .block h4 {
+        font-size: 16px;
+        font-weight: 800;
+        margin: 0 0 7px;
+        letter-spacing: 0.5px;
+      }
+      .block.case h4 { color: var(--red-soft); }
+      .block.logic h4 { color: var(--text); }
+      .block.flags h4 { color: var(--red-soft); }
+      .block.avoid h4 { color: var(--green); }
+      .block p {
+        font-size: 16px;
+        color: var(--muted);
+        margin: 0;
+      }
+      .block p strong { color: var(--text); font-weight: 700; }
+      .steps {
+        list-style: none;
+        margin: 0 0 10px;
+        padding: 0;
+      }
+      .steps li {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 0 0 12px;
+      }
+      .steps li:last-child { padding-bottom: 0; }
+      .steps li::before {
+        content: &quot;&quot;;
+        position: absolute;
+        left: 15px;
+        top: 36px;
+        bottom: 2px;
+        width: 2px;
+        background: var(--card-border);
+      }
+      .steps li:last-child::before { display: none; }
+      .steps .num {
+        flex: 0 0 auto;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--inner);
+        border: 1px solid var(--card-border);
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+      }
+      .steps .step-text {
+        flex: 1 1 auto;
+        background: var(--inner);
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-size: 15.5px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.5;
+      }
+      .steps li.bad .num {
+        background: var(--red);
+        border-color: var(--red);
+        color: #fff;
+      }
+      .steps li.bad .step-text {
+        border-color: var(--red);
+        color: var(--red-soft);
+      }
+      .flags ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .flags li {
+        position: relative;
+        font-size: 16px;
+        color: var(--muted);
+        padding-left: 22px;
+        margin-bottom: 5px;
+      }
+      .flags li:last-child { margin-bottom: 0; }
+      .flags li::before {
+        content: &quot;✕&quot;;
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: var(--red);
+        font-weight: 800;
+        font-size: 15px;
+      }
+      .avoid {
+        background: var(--green-bg);
+        border: 1px solid var(--green-border);
+        border-radius: 8px;
+        padding: 12px 14px 11px;
+      }
+      .avoid p { color: #c9d8c9; }
+      html[data-theme=&quot;light&quot;] .avoid p { color: var(--text); }
+      .motto {
+        background: var(--green-bg);
+        border: 2px solid var(--green-border);
+        border-radius: 12px;
+        padding: 22px 20px 20px;
+        margin-top: 28px;
+      }
+      .motto .label {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--green);
+        margin: 0 0 10px;
+      }
+      .motto .big {
+        font-size: 32px;
+        font-weight: 900;
+        line-height: 1.3;
+        margin: 0 0 10px;
+      }
+      .motto .detail-text {
+        font-size: 17px;
+        color: #c9d8c9;
+        margin: 0;
+      }
+      html[data-theme=&quot;light&quot;] .motto .detail-text { color: var(--text); }
+      /* 新人三不 */
+      .guard { margin-top: 30px; }
+      .guard-list {
+        list-style: none;
+        margin: 0 0 14px;
+        padding: 0;
+      }
+      .guard-list li {
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-left: 8px solid var(--red);
+        border-radius: 10px;
+        padding: 13px 16px 11px;
+        margin-bottom: 10px;
+      }
+      .guard-list li:last-child { margin-bottom: 0; }
+      .guard-list .g-title {
+        display: block;
+        font-size: 18px;
+        font-weight: 800;
+      }
+      .guard-list .g-desc {
+        display: block;
+        font-size: 15px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .check-note {
+        background: var(--inner);
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        padding: 14px 16px 12px;
+      }
+      .check-note h3 {
+        font-size: 17px;
+        font-weight: 800;
+        margin: 0 0 6px;
+      }
+      .check-note p {
+        font-size: 15.5px;
+        color: var(--muted);
+        margin: 0 0 6px;
+      }
+      .check-note p:last-child { margin-bottom: 0; }
+      .check-note p strong { color: var(--text); font-weight: 700; }
+      /* 问AI */
+      .askai {
+        margin-top: 30px;
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 20px 18px 18px;
+      }
+      .askai h2 { color: var(--text); margin-bottom: 8px; }
+      .askai .intro {
+        font-size: 16px;
+        color: var(--muted);
+        margin: 0 0 16px;
+      }
+      .askai .intro strong { color: var(--text); font-weight: 700; }
+      .ai-group { margin-bottom: 14px; }
+      .ai-group:last-of-type { margin-bottom: 0; }
+      .ai-group .g-label {
+        font-size: 14.5px;
+        font-weight: 800;
+        color: var(--red-soft);
+        letter-spacing: 0.5px;
+        margin: 0 0 8px;
+      }
+      .ai-names {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .ai-names span {
+        background: var(--inner);
+        border: 1px solid var(--card-border);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 15.5px;
+        font-weight: 700;
+      }
+      .template-box {
+        background: var(--inner);
+        border: 1px dashed var(--card-border);
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-top: 18px;
+      }
+      .template-box .t-label {
+        font-size: 14.5px;
+        font-weight: 800;
+        color: var(--muted);
+        margin: 0 0 6px;
+      }
+      .template-box .t-text {
+        font-size: 16.5px;
+        line-height: 1.65;
+        margin: 0 0 12px;
+      }
+      .copy-btn {
+        background: var(--red);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 9px 20px;
+        font-size: 15px;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .copy-btn:focus-visible {
+        outline: 2px solid var(--red);
+        outline-offset: 2px;
+      }
+      .askai .caution {
+        font-size: 14.5px;
+        color: var(--muted);
+        margin: 14px 0 0;
+      }
+      .askai .caution strong { color: var(--red-soft); font-weight: 700; }
+      /* 案例库 */
+      .case-lib { margin-top: 20px; border-top: 1px solid var(--card-border); padding-top: 16px; }
+      .case-lib h4 { font-size: 16px; font-weight: 800; margin: 0 0 4px; color: var(--text); letter-spacing: 0.5px; }
+      .case-lib .cl-sub { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
+      .case-box { background: var(--inner); border: 1px solid var(--card-border); border-radius: 10px; padding: 14px 16px 12px; }
+      .case-row { margin-bottom: 10px; }
+      .case-row:last-child { margin-bottom: 2px; }
+      .case-row .cr-label { display: block; font-size: 13.5px; font-weight: 800; color: var(--red-soft); margin-bottom: 2px; }
+      .case-row.flaw-row .cr-label { color: var(--green); }
+      .case-row p { font-size: 15.5px; color: var(--text); margin: 0; line-height: 1.6; }
+      .pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
