@@ -1,0 +1,1062 @@
+          { id: &quot;rise&quot;, start: 2041, end: 2053 },
+          { id: &quot;boom&quot;, start: 2053, end: 2061 }
+        ];
+        function pColor(p) { return document.documentElement.getAttribute(&quot;data-theme&quot;) === &quot;light&quot; ? (p.colorLight || p.color) : p.color; }
+        function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+        var PHASE_BY_ID = {};
+        PHASES.forEach(function (p) { PHASE_BY_ID[p.id] = p; });
+
+        function segmentOf(year) {
+          for (var i = 0; i < SEGMENTS.length; i++) {
+            if (year >= SEGMENTS[i].start &amp;&amp; year < SEGMENTS[i].end) return SEGMENTS[i];
+          }
+          return SEGMENTS[SEGMENTS.length - 1];
+        }
+        function phaseOf(year) {
+          return PHASE_BY_ID[segmentOf(year).id];
+        }
+
+        // Wave height 0..1 for a given year: low through the previous
+        // depression, rise to the 2025-26 peak, fall to the 2032 bottom,
+        // stay low, then climb again as the next cycle rises after 2041.
+        function waveV(t) {
+          if (t < 2000) {
+            var q = (t - Y0) / 20;
+            return 0.09 - 0.04 * q;
+          }
+          if (t <= PEAK) {
+            var u = (t - 2000) / (PEAK - 2000);
+            return 0.05 + 0.95 * (0.5 - 0.5 * Math.cos(Math.PI * u));
+          }
+          if (t <= BOTTOM) {
+            var w = (t - PEAK) / (BOTTOM - PEAK);
+            return 0.08 + 0.92 * (0.5 + 0.5 * Math.cos(Math.PI * w));
+          }
+          if (t <= 2041) {
+            var z = (t - BOTTOM) / 8;
+            return 0.08 + 0.05 * Math.sin(z * Math.PI * 0.5);
+          }
+          var n = (t - 2041) / (2066.5 - 2041);
+          return 0.13 + 0.87 * (0.5 - 0.5 * Math.cos(Math.PI * n));
+        }
+
+        // SVG geometry
+        var W = 360, PL = 10, PR = 350, PT = 40, PB = 176;
+        function X(year) { return PL + (year - Y0) / (Y1 - Y0) * (PR - PL); }
+        function Y(v) { return PB - v * (PB - PT); }
+
+        var svg = document.getElementById(&quot;waveSvg&quot;);
+        var NS = &quot;http://www.w3.org/2000/svg&quot;;
+        function el(tag, attrs) {
+          var n = document.createElementNS(NS, tag);
+          for (var k in attrs) n.setAttribute(k, attrs[k]);
+          return n;
+        }
+
+        // Bands (one per timeline segment; segments of the same phase share
+        // the phase color, and only the segment containing the selected
+        // year is highlighted)
+        var bandList = [];
+        SEGMENTS.forEach(function (s) {
+          var p = PHASE_BY_ID[s.id];
+          var x1 = X(Math.max(s.start, Y0)), x2 = X(Math.min(s.end, Y1 + 1));
+          var r = el(&quot;rect&quot;, {
+            x: x1, y: 14, width: Math.max(0, x2 - x1), height: PB - 14,
+            fill: p.band.replace(&quot;ALPHA&quot;, &quot;0.13&quot;)
+          });
+          r.dataset.phase = s.id;
+          svg.appendChild(r);
+          bandList.push({ seg: s, phase: p, el: r });
+          if (x2 - x1 >= 26) {
+            var t = el(&quot;text&quot;, {
+              x: (x1 + x2) / 2, y: 34, &quot;text-anchor&quot;: &quot;middle&quot;,
+              fill: pColor(p), &quot;font-size&quot;: x2 - x1 >= 44 ? 14 : 12, &quot;font-weight&quot;: 700
+            });
+            t.textContent = p.name;
+            svg.appendChild(t);
+            bandList[bandList.length - 1].lbl = t;
+          }
+        });
+
+        // Wave path
+        var d = &quot;&quot;;
+        for (var t = Y0; t <= Y1; t += 0.25) {
+          d += (d ? &quot; L&quot; : &quot;M&quot;) + X(t).toFixed(1) + &quot; &quot; + Y(waveV(t)).toFixed(1);
+        }
+        var wavePath = el(&quot;path&quot;, { d: d, fill: &quot;none&quot;, stroke: cssVar(&quot;--text&quot;) || &quot;#ffffff&quot;, &quot;stroke-width&quot;: 2.4, &quot;stroke-linejoin&quot;: &quot;round&quot; });
+        svg.appendChild(wavePath);
+
+        // Peak marker
+        var pkX = X(PEAK), pkY = Y(waveV(PEAK));
+        var pkLabel = el(&quot;text&quot;, { x: pkX, y: pkY - 16, &quot;text-anchor&quot;: &quot;middle&quot;, fill: cssVar(&quot;--red&quot;) || &quot;#f4536a&quot;, &quot;font-size&quot;: 13, &quot;font-weight&quot;: 700 });
+        pkLabel.textContent = &quot;顶 2025-26&quot;;
+        svg.appendChild(pkLabel);
+        var pkDot = el(&quot;circle&quot;, { cx: pkX, cy: pkY, r: 5.5, fill: cssVar(&quot;--red&quot;) || &quot;#f4536a&quot;, stroke: cssVar(&quot;--card&quot;) || &quot;#0d1626&quot;, &quot;stroke-width&quot;: 1.5 });
+        svg.appendChild(pkDot);
+
+        // Bottom marker
+        var btX = X(BOTTOM), btY = Y(waveV(BOTTOM));
+        var btDot = el(&quot;circle&quot;, { cx: btX, cy: btY, r: 5.5, fill: cssVar(&quot;--green&quot;) || &quot;#34d399&quot;, stroke: cssVar(&quot;--card&quot;) || &quot;#0d1626&quot;, &quot;stroke-width&quot;: 1.5 });
+        svg.appendChild(btDot);
+        var btLabel = el(&quot;text&quot;, { x: btX - 4, y: btY + 22, &quot;text-anchor&quot;: &quot;middle&quot;, fill: cssVar(&quot;--green&quot;) || &quot;#34d399&quot;, &quot;font-size&quot;: 13, &quot;font-weight&quot;: 700 });
+        btLabel.textContent = &quot;底 2032&quot;;
+        svg.appendChild(btLabel);
+
+        // Movable &quot;now&quot; line + dot + label
+        var nowLine = el(&quot;line&quot;, { y1: 14, y2: PB, stroke: cssVar(&quot;--orange&quot;) || &quot;#f5a623&quot;, &quot;stroke-width&quot;: 1.6 });
+        var nowDot = el(&quot;circle&quot;, { r: 5, fill: cssVar(&quot;--orange&quot;) || &quot;#f5a623&quot;, stroke: cssVar(&quot;--card&quot;) || &quot;#0d1626&quot;, &quot;stroke-width&quot;: 1.5 });
+        var nowLabel = el(&quot;text&quot;, { y: PB + 24, &quot;text-anchor&quot;: &quot;middle&quot;, fill: cssVar(&quot;--orange&quot;) || &quot;#f5a623&quot;, &quot;font-size&quot;: 13, &quot;font-weight&quot;: 700 });
+        svg.appendChild(nowLine);
+        svg.appendChild(nowDot);
+        svg.appendChild(nowLabel);
+
+        // Cards
+        var cardsBox = document.getElementById(&quot;cards&quot;);
+        var cardEls = {};
+        PHASES.forEach(function (p) {
+          var b = document.createElement(&quot;button&quot;);
+          b.type = &quot;button&quot;;
+          b.className = &quot;phase-card&quot;;
+          b.dataset.phase = p.id;
+          b.innerHTML = '<span class=&quot;bar&quot;></span><span><span class=&quot;pname&quot;></span><span class=&quot;pline&quot; style=&quot;display:block&quot;></span></span>';
+          b.querySelector(&quot;.bar&quot;).style.background = pColor(p);
+          b.querySelector(&quot;.pname&quot;).textContent = p.full;
+          b.querySelector(&quot;.pname&quot;).style.color = pColor(p);
+          b.querySelector(&quot;.pline&quot;).textContent = p.line;
+          b.addEventListener(&quot;click&quot;, function () { setYear(p.rep); });
+          cardsBox.appendChild(b);
+          cardEls[p.id] = b;
+        });
+
+        var yearNum = document.getElementById(&quot;yearNum&quot;);
+        var phaseChip = document.getElementById(&quot;phaseChip&quot;);
+        var detailBox = document.getElementById(&quot;detailBox&quot;);
+        var range = document.getElementById(&quot;yearRange&quot;);
+        var currentYear = NOW;
+
+        function setYear(y) {
+          y = Math.max(Y0, Math.min(Y1, Math.round(y)));
+          currentYear = y;
+          var p = phaseOf(y);
+          var x = X(y);
+          nowLine.setAttribute(&quot;x1&quot;, x); nowLine.setAttribute(&quot;x2&quot;, x);
+          nowDot.setAttribute(&quot;cx&quot;, x); nowDot.setAttribute(&quot;cy&quot;, Y(waveV(y)));
+          nowLabel.setAttribute(&quot;x&quot;, Math.max(34, Math.min(326, x)));
+          nowLabel.textContent = (y === NOW ? &quot;▲ 现在 &quot; : &quot;▲ &quot;) + y;
+          yearNum.textContent = y;
+          range.value = y;
+          phaseChip.textContent = p.full;
+          phaseChip.style.color = pColor(p);
+          detailBox.innerHTML = &quot;&quot;;
+          var dt = document.createElement(&quot;div&quot;);
+          dt.className = &quot;d-title&quot;;
+          dt.style.color = pColor(p);
+          dt.textContent = y + &quot;年 · &quot; + p.full + (y === NOW ? &quot;（现在就在这一段）&quot; : y < 2000 ? &quot;（上一轮的尾巴）&quot; : y >= 2041 ? &quot;（下一轮）&quot; : &quot;&quot;);
+          var dd = document.createElement(&quot;div&quot;);
+          dd.textContent = p.detail;
+          detailBox.appendChild(dt);
+          detailBox.appendChild(dd);
+          var seg = segmentOf(y);
+          bandList.forEach(function (b) {
+            var active = b.seg === seg;
+            b.el.setAttribute(&quot;fill&quot;, b.phase.band.replace(&quot;ALPHA&quot;, active ? &quot;0.30&quot; : &quot;0.10&quot;));
+          });
+          PHASES.forEach(function (q) {
+            var active = q.id === p.id;
+            var c = cardEls[q.id];
+            c.classList.toggle(&quot;active&quot;, active);
+            c.style.borderColor = active ? pColor(q) : &quot;&quot;;
+            c.setAttribute(&quot;aria-pressed&quot;, active ? &quot;true&quot; : &quot;false&quot;);
+          });
+        }
+
+        range.addEventListener(&quot;input&quot;, function () { setYear(parseInt(range.value, 10)); });
+        document.getElementById(&quot;nowBtn&quot;).addEventListener(&quot;click&quot;, function () { setYear(NOW); });
+
+        // Click / drag on the chart moves the year line.
+        var dragging = false;
+        function yearAt(clientX) {
+          var r = svg.getBoundingClientRect();
+          var svgX = (clientX - r.left) / r.width * W;
+          return Y0 + (svgX - PL) / (PR - PL) * (Y1 - Y0);
+        }
+        svg.addEventListener(&quot;pointerdown&quot;, function (e) {
+          dragging = true;
+          svg.setPointerCapture(e.pointerId);
+          setYear(yearAt(e.clientX));
+        });
+        svg.addEventListener(&quot;pointermove&quot;, function (e) {
+          if (dragging) setYear(yearAt(e.clientX));
+        });
+        svg.addEventListener(&quot;pointerup&quot;, function () { dragging = false; });
+        svg.addEventListener(&quot;pointercancel&quot;, function () { dragging = false; });
+
+        window.addEventListener(&quot;message&quot;, function (e) {
+          var d = e.data || {};
+          if (d.type !== &quot;hy-theme&quot;) return;
+          document.documentElement.setAttribute(&quot;data-theme&quot;, d.dark ? &quot;dark&quot; : &quot;light&quot;);
+          document.documentElement.style.colorScheme = d.dark ? &quot;dark&quot; : &quot;light&quot;;
+          wavePath.setAttribute(&quot;stroke&quot;, cssVar(&quot;--text&quot;) || &quot;#ffffff&quot;);
+          pkLabel.setAttribute(&quot;fill&quot;, cssVar(&quot;--red&quot;) || &quot;#f4536a&quot;);
+          pkDot.setAttribute(&quot;fill&quot;, cssVar(&quot;--red&quot;) || &quot;#f4536a&quot;);
+          pkDot.setAttribute(&quot;stroke&quot;, cssVar(&quot;--card&quot;) || &quot;#0d1626&quot;);
+          btDot.setAttribute(&quot;fill&quot;, cssVar(&quot;--green&quot;) || &quot;#34d399&quot;);
+          btDot.setAttribute(&quot;stroke&quot;, cssVar(&quot;--card&quot;) || &quot;#0d1626&quot;);
+          btLabel.setAttribute(&quot;fill&quot;, cssVar(&quot;--green&quot;) || &quot;#34d399&quot;);
+          nowLine.setAttribute(&quot;stroke&quot;, cssVar(&quot;--orange&quot;) || &quot;#f5a623&quot;);
+          nowDot.setAttribute(&quot;fill&quot;, cssVar(&quot;--orange&quot;) || &quot;#f5a623&quot;);
+          nowDot.setAttribute(&quot;stroke&quot;, cssVar(&quot;--card&quot;) || &quot;#0d1626&quot;);
+          nowLabel.setAttribute(&quot;fill&quot;, cssVar(&quot;--orange&quot;) || &quot;#f5a623&quot;);
+          bandList.forEach(function (b) { if (b.lbl) b.lbl.setAttribute(&quot;fill&quot;, pColor(b.phase)); });
+          PHASES.forEach(function (q) {
+            var c = cardEls[q.id];
+            c.querySelector(&quot;.bar&quot;).style.background = pColor(q);
+            c.querySelector(&quot;.pname&quot;).style.color = pColor(q);
+          });
+          setYear(currentYear);
+        });
+
+        setYear(NOW);
+      })();
+    </script>
+  </body>
+</html>
+"></iframe></section>
+
+  <!-- ============ 观察名单 ============ -->
+  <section id="page-watch" class="hidden">
+    <div class="wl-top">
+      <div class="wl-status" id="wl-status">先显示上次数据，3 秒后自动刷新…</div>
+      <button class="btn" id="wl-refresh">↻ 刷新</button>
+    </div>
+    <div id="wl-sections"></div>
+    <div class="wl-add">
+      <input id="wl-add-input" type="text" placeholder="加自选：美股代码 / A股6位 / 港股代码" autocomplete="off" />
+      <button class="btn primary" id="wl-add-btn">添加</button>
+    </div>
+    <div class="wl-note" id="wl-add-note"></div>
+    <div class="wl-note" id="wl-fx-note"></div>
+    <footer class="page">公开版：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在你这台设备的浏览器里，别人打开看到的是他们自己的设置。</footer>
+    <div class="wl-modal" id="wl-modal" aria-hidden="true">
+      <div class="wl-modal-scrim"></div>
+      <div class="wl-modal-box">
+        <div class="wl-modal-head"><b id="wl-modal-title">—</b><button class="wl-modal-x">✕ 关闭</button></div>
+        <div class="wl-modal-body" id="wl-modal-body"></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="page-mine" class="hidden"><iframe class="modframe" id="frame-mine" title="我的" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot; /&gt;
+    &lt;meta name=&quot;color-scheme&quot; content=&quot;light dark&quot; /&gt;
+    &lt;link rel=&quot;icon&quot; href=&quot;data:,&quot; /&gt;
+    &lt;title&gt;我的（样板）&lt;/title&gt;
+    &lt;style&gt;
+      :root{
+        --bg:#0b1220;
+        --card:#141f36;
+        --card-2:#1a2947;
+        --ink:#eef2f9;
+        --muted:#93a3bd;
+        --faint:#6b7d9c;
+        --red:#e8402f;
+        --red-dark:#c93324;
+        --gold:#f2b33d;
+        --gold-soft:#ffd97a;
+        --green:#3ecf7a;
+        --line:rgba(148,170,205,.16);
+        --radius:14px;
+      }
+      html[data-theme=&quot;light&quot;]{
+        --bg:#eef1f7;
+        --card:#ffffff;
+        --card-2:#f4f6fb;
+        --ink:#131a29;
+        --muted:#5b6a84;
+        --faint:#7c8aa3;
+        --gold:#b97e14;
+        --gold-soft:#8a5a00;
+        --green:#0a8f5b;
+        --line:rgba(20,35,70,.14);
+      }
+      html[data-theme=&quot;light&quot;] .gi-art{ background:radial-gradient(ellipse at 50% 88%, #e8edf6 0%, #f4f6fb 62%, #ffffff 100%); }
+      html[data-theme=&quot;light&quot;] .logout-btn{ color:#c22e20; }
+      html[data-theme=&quot;light&quot;] .red-status{ color:#c22e20; }
+      html[data-theme=&quot;light&quot;] .member-line b.expired{ color:#c22e20; }
+      html[data-theme=&quot;light&quot;] .wchip.unbought{ color:#c22e20; }
+      html[data-theme=&quot;light&quot;] .lv-row.on .lv-state{ color:#c22e20; }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        overflow-x:hidden;
+        background:var(--bg);
+        color:var(--ink);
+        font-family:-apple-system,BlinkMacSystemFont,&quot;PingFang SC&quot;,&quot;Hiragino Sans GB&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,sans-serif;
+        font-size:15px;
+        line-height:1.55;
+      }
+      button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+      input{ font:inherit; }
+      .wrap{ max-width:460px; margin:0 auto; padding:16px 14px 40px; display:flex; flex-direction:column; gap:16px; }
+
+      /* ---------- 通用 ---------- */
+      .card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px; }
+      .sec-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+      .sec-title{ font-size:16px; font-weight:700; display:flex; align-items:center; gap:8px; margin:0; white-space:nowrap; flex:none; }
+      .sec-title::before{ content:&quot;&quot;; width:4px; height:16px; border-radius:2px; background:var(--red); flex:none; }
+      .sec-sub{ font-size:12px; color:var(--faint); text-align:right; min-width:0; }
+      .btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:6px;
+        min-height:40px; padding:8px 16px; border-radius:10px; font-weight:600; font-size:14px;
+        background:var(--card-2); border:1px solid var(--line); color:var(--ink);
+      }
+      .btn-red{ background:var(--red); border-color:var(--red-dark); color:#fff; }
+      .btn-red:active{ background:var(--red-dark); }
+      .btn-gold{ background:var(--gold); border-color:#d99a26; color:#3a2703; }
+      .btn:disabled{ opacity:.45; cursor:default; }
+      .btn-sm{ min-height:36px; padding:6px 12px; font-size:13px; border-radius:9px; }
+      .coin{ width:16px; height:16px; flex:none; }
+
+      /* ---------- 资料卡 ---------- */
+      .profile-top{ display:flex; gap:14px; align-items:flex-start; }
+      .avatar-btn{ flex:none; width:96px; text-align:center; padding:0; }
+      .avatar-ring{ overflow:hidden; position:relative; }
+      .avatar-ring img.av-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 0; display:block; }
+      .avatar-ring{
+        width:92px; height:92px; border-radius:50%; margin:0 auto;
+        display:flex; align-items:center; justify-content:center;
+        font-size:38px; font-weight:800; color:#fff;
+        border:2px solid rgba(255,255,255,.25);
+      }
+      .avatar-hint{ font-size:11px; color:var(--faint); margin-top:5px; }
+      .profile-main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+      .nick-row{ display:flex; align-items:center; min-width:0; }
+      .nick{ font-size:19px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .nick-btn{ display:flex; align-items:center; padding:2px 0; min-height:32px; min-width:0; text-align:left; }
+      .nick-btn:active .nick{ color:var(--gold-soft); }
+      .badge-row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px; }
+      .bottom-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
+      .title-badge{
+        display:inline-flex; align-items:center; gap:4px;
+        background:rgba(242,179,61,.14); color:var(--gold-soft);
+        border:1px solid rgba(242,179,61,.45);
+        font-size:12px; font-weight:700; padding:2px 9px; border-radius:999px;
+        min-height:26px; cursor:pointer;
+      }
+      .title-badge:active{ filter:brightness(1.2); }
+      .title-badge{ white-space:nowrap; }
+      .crop-box{ width:260px; height:260px; margin:10px auto; position:relative; overflow:hidden; border-radius:12px; border:2px solid var(--gold); background:#000; touch-action:none; }
+      .crop-box img{ position:absolute; max-width:none; -webkit-user-drag:none; }
+      .crop-ctl{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); margin:6px 0 12px; }
+      .crop-ctl input[type=&quot;range&quot;]{ flex:1; accent-color:var(--gold); min-height:36px; }
+      .title-badge img.title-badge-medal{ width:18px; height:18px; object-fit:contain; flex:none; }
+      .edit-input{
+        width:100%; min-height:46px; padding:10px 12px; border-radius:10px;
+        background:var(--bg); border:1px solid var(--line); color:var(--ink); outline:none; font-size:16px;
+      }
+      .edit-input:focus{ border-color:var(--red); }
+      .edit-count{ font-size:12px; color:var(--faint); text-align:right; margin-top:5px; }
+      .title-list{ display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+      .title-opt{
+        display:flex; align-items:center; gap:9px; width:100%; text-align:left;
+        background:var(--bg); border:1px solid var(--line); border-radius:11px;
+        padding:10px 12px; min-height:48px;
+      }
+      .title-opt .t-dot{ width:10px; height:10px; border-radius:50%; flex:none; }
+      .title-opt .t-medal{ width:30px; height:38px; object-fit:contain; flex:none; }
+      .title-opt:disabled .t-medal{ filter:grayscale(1); opacity:.55; }
+      .title-opt .t-name{ font-size:15px; font-weight:700; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .title-opt .t-state{ font-size:12px; color:var(--muted); flex:none; }
+      .title-opt.on{ border-color:var(--gold); background:rgba(242,179,61,.09); }
+      .title-opt.on .t-state{ color:var(--gold-soft); font-weight:700; }
+      .title-opt:disabled{ opacity:.42; cursor:default; }
+      .title-opt:disabled .t-name{ color:var(--muted); }
+      .gender-group{ display:flex; align-items:center; gap:8px; }
+      .gender-label{ font-size:13px; color:var(--muted); flex:none; white-space:nowrap; }
+      .gender-toggle{
+        min-width:58px; min-height:34px; padding:4px 18px; border-radius:9px;
+        background:var(--red); border:1px solid var(--red-dark); color:#fff;
+        font-size:14px; font-weight:700;
+      }
+      .gender-toggle:active{ background:var(--red-dark); }
+      .logout-btn{ flex:none; color:#ff9a8f; border-color:rgba(232,64,47,.4); }
+      .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px; }
+      .stat{ background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 6px; text-align:center; }
+      .stat b{ display:block; font-size:18px; line-height:1.25; }
+      .stat span{ font-size:12px; color:var(--muted); }
+      .stat .pts{ color:var(--gold-soft); }
+
+      /* ---------- 会员行右侧简介 / 小按钮 ---------- */
+      .btn-xs{ min-height:30px; padding:3px 10px; font-size:12px; border-radius:8px; flex:none; }
+      .vip-demo{ text-align:center; margin:12px 0 0 !important; }
+      .vip-demo button{ color:var(--faint); font-size:12px; text-decoration:underline; text-underline-offset:3px; min-height:32px; }
+
+      /* ---------- VIP 等级（成长值）· QQ 式金色横幅徽章 ---------- */
+      .vip-lv-badge{
+        position:relative;
+        display:inline-flex; align-items:center; gap:4px;
+        background:linear-gradient(180deg,#fff3b0 0%,#ffe066 30%,#f2b33d 58%,#d9930d 82%,#b97e14 100%);
+        color:#5a3400;
+        font-size:12.5px; font-weight:800; font-style:italic; letter-spacing:.3px;
+        padding:2px 12px 2px 9px; min-height:26px;
+        border:1px solid #a86e0a; border-radius:5px 13px 13px 5px;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(122,72,0,.35), 0 2px 6px rgba(185,126,20,.45);
+        text-shadow:0 1px 0 rgba(255,246,200,.7);
+      }
+      .vip-lv-badge:active{ filter:brightness(1.08); }
+      .vip-lv-badge svg{ width:13px; height:13px; flex:none; filter:drop-shadow(0 1px 0 rgba(255,246,200,.6)); }
+
+      /* ---------- QQ 风图标条：会员图标组（一行） ---------- */
+      .qq-strip{
+        display:flex; align-items:center; margin-top:12px; width:100%; min-width:0;
+        background:var(--bg); border:1px solid var(--line); border-radius:12px;
+        padding:6px 8px;
+      }
+      .member-icons{ display:flex; align-items:center; gap:4px; flex:1 1 auto; min-width:0; justify-content:space-between; }
+      .micon{
+        width:27px; height:27px; flex:0 1 27px; min-width:0; border-radius:8px; padding:0;
+        display:flex; align-items:center; justify-content:center;
+        background:rgba(255,255,255,.04); border:1px solid rgba(148,170,205,.10);
+      }
+      .micon svg{ width:19px; height:19px; flex:none; display:block; filter:drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+      .micon img.micon-img{ width:27px; height:27px; object-fit:contain; flex:none; display:block; filter:drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+      .micon-pop .mp-art img{ width:52px; height:52px; object-fit:contain; display:block; }
+      .micon.off{ filter:grayscale(1); opacity:.4; background:transparent; }
+      .micon:active{ background:var(--card-2); }
+      .micon-pop{ text-align:center; padding-top:2px; }
+      .micon-pop .mp-art{ display:inline-flex; align-items:center; justify-content:center; width:64px; height:64px; border-radius:16px; background:var(--bg); border:1px solid var(--line); }
+      .micon-pop .mp-art svg{ width:42px; height:42px; }
+      .micon-pop .mp-art.off{ filter:grayscale(1); opacity:.45; }
+      .micon-pop h3{ margin:10px 0 4px; }
+      .mp-status{ text-align:center; font-weight:700; font-size:14px; margin:0 0 10px !important; }
+      .mp-status.on{ color:var(--gold-soft); }
+      .mp-status.off{ color:var(--muted); }
+      /* 昵称下方会员到期行（QQ 资料页式灰字）：图标与文字用 flex 同行垂直居中，基线对齐不走位 */
+      .member-line{ display:flex; align-items:center; flex-wrap:nowrap; gap:5px; font-size:13.5px; color:var(--muted); margin-top:8px; line-height:1.4; min-height:28px; min-width:0; }
+      .member-line.sub{ margin-top:3px; }
+      .member-line .ml-text{ display:inline-flex; align-items:center; line-height:1.4; white-space:nowrap; flex:none; }
+      .member-line b{ color:var(--gold-soft); font-weight:600; }
+      .member-line b.expired{ color:#ff9a8f; }
+      .goods-desc{ font-size:12px; color:var(--muted); line-height:1.45; }
+      .member-line .diamond-icon{ width:17px; height:17px; flex:none; display:block; }
+      .member-line .diamond-img{ width:28px; height:28px; object-fit:contain; flex:none; display:block; }
+      .member-line .diamond-img.off{ filter:grayscale(1); opacity:.45; }
+      .member-line .vip-icon{ width:28px; height:28px; flex:none; display:flex; align-items:center; justify-content:center; }
+      .member-line .vip-icon svg{ width:26px; height:26px; display:block; }
+      .member-line .vip-icon.off{ filter:grayscale(1); opacity:.45; }
+      /* 会员行简介（+VIP行续费按钮）：紧跟到期日后面左排，不留空隙 */
+      .member-line .ml-extra{ display:inline-flex; align-items:center; gap:8px; flex:none; white-space:nowrap; }
+      .member-line .ml-desc{ font-size:11.5px; color:var(--faint); white-space:nowrap; line-height:1.4; }
+      .prog-growth i{ background:linear-gradient(90deg,#ff7a45,#e8402f); }
+      .lv-row{ display:flex; align-items:center; gap:9px; width:100%; text-align:left; background:var(--bg); border:1px solid var(--line); border-radius:11px; padding:10px 12px; min-height:48px; }
+      .lv-row .lv-chip{
+        flex:none; font-size:11px; font-weight:800; color:#fff; letter-spacing:.4px;
+        background:linear-gradient(135deg,#ff6a4d,#d61f06); border-radius:6px; padding:2px 7px; line-height:1.6;
+      }
+      .lv-row.locked .lv-chip{ background:#3d4b63; }
+      .lv-row .lv-main{ flex:1; min-width:0; }
+      .lv-row .lv-need{ font-size:13px; font-weight:700; }
+      .lv-row .lv-perk{ font-size:12px; color:var(--muted); line-height:1.45; }
+      .lv-row .lv-state{ font-size:12px; color:var(--muted); flex:none; }
+      .lv-row.on{ border-color:var(--red); background:rgba(232,64,47,.08); }
+      .lv-row.on .lv-state{ color:#ff9a8f; font-weight:700; }
+
+      /* ---------- 红钻会员 ---------- */
+      .red-status{ font-size:12.5px; font-weight:700; color:#ff9a8f; }
+      .red-status.off{ color:var(--muted); font-weight:600; }
+
+      /* ---------- QQ秀舞台（图片分层） ---------- */
+      .stage{
+        position:relative; border-radius:12px; overflow:hidden;
+        border:1px solid var(--line); background:#1b2a47;
+        aspect-ratio:3/4; user-select:none;
+      }
+      .stage img{ -webkit-user-drag:none; }
+      .st-bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+      .st-car{ position:absolute; left:1%; bottom:2.5%; width:52%; z-index:1; animation:carVibe 1.4s ease-in-out infinite; }
+      .st-wings{
+        position:absolute; left:50%; transform:translateX(-50%); top:24%; width:85%; z-index:2;
+        transform-origin:50% 67%; animation:wingFlap 2.2s ease-in-out infinite;
+      }
+      .st-shadow{
+        position:absolute; left:50%; transform:translateX(-50%); bottom:1.2%;
+        width:48%; height:5%; z-index:2; pointer-events:none;
+        background:radial-gradient(ellipse at center, rgba(20,16,8,.34), rgba(20,16,8,0) 68%);
+        animation:shadowPulse 2.8s ease-in-out infinite;
+      }
+      .st-char{
+        position:absolute; left:50%; transform:translateX(-50%); bottom:0; height:90%; z-index:3;
+        transform-origin:50% 100%; animation:charBob 2.4s ease-in-out infinite;
+      }
+      .st-charimg{ height:100%; width:auto; display:block; }
+      .st-glasses{ position:absolute; left:50%; transform:translateX(-50%); z-index:4; }
+      .st-head{ position:absolute; left:50%; transform:translateX(-50%); z-index:5; }
+      .st-shoe{ position:absolute; left:50%; transform:translateX(-50%); z-index:3; }
+      .st-cat{ position:absolute; right:3%; bottom:1.5%; width:20%; z-index:4; transform-origin:50% 92%; animation:catSway 3s ease-in-out infinite alternate; }
+      .st-side{ position:absolute; left:1%; bottom:15%; width:32%; z-index:4; transform-origin:50% 96%; animation:sideSway 3.6s ease-in-out infinite alternate; }
+      .st-fx{ position:absolute; inset:0; z-index:5; pointer-events:none; overflow:hidden; }
+      .st-fx span{ position:absolute; display:block; line-height:0; }
+      .st-fx svg{ display:block; width:100%; height:auto; }
+      .st-title{
+        position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:6;
+        display:flex; align-items:center; gap:6px; white-space:nowrap;
+        color:#fff; font-size:15px; font-weight:800; letter-spacing:2px;
+        padding:5px 18px 6px; border-radius:999px;
+        box-shadow:0 3px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      .st-title svg{ width:13px; height:13px; flex:none; }
+      .title-pill{ display:inline-flex; align-items:center; gap:6px; color:#fff; font-size:14px; font-weight:800; letter-spacing:1.5px; padding:5px 16px 6px; border-radius:999px; box-shadow:0 3px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35); max-width:100%; white-space:nowrap; }
+      .title-pill .tp-txt{ white-space:nowrap; }
+      .title-pill img.title-medal-ico{ width:18px; height:18px; object-fit:contain; flex:none; }
+      .stage-title-row{ display:flex; justify-content:center; margin-top:10px; }
+      .mini-title-row{ display:flex; justify-content:center; margin-top:10px; }
+      .mini-open{ display:block; width:100%; background:none; border:none; padding:0; margin:0; text-align:left; color:inherit; font:inherit; cursor:pointer; }
+      .mini-sig{ display:block; width:100%; max-width:92%; margin:8px auto 0; text-align:center; text-wrap:balance; line-height:1.55; font-size:13px; color:var(--muted); background:none; border:none; padding:4px 6px; cursor:pointer; font:inherit; }
+      .mini-sig.empty{ color:var(--faint); }
+      .align-bar{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px; background:var(--bg); border:1px solid var(--gold); border-radius:10px; padding:8px 10px; }
+      .align-name{ font-size:13px; font-weight:700; }
+      .align-scale{ display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--muted); flex:1; min-width:140px; }
+      .align-scale input[type=&quot;range&quot;]{ flex:1; accent-color:var(--gold); min-height:36px; }
+      .align-hint{ font-size:12px; color:var(--faint); margin-top:8px; line-height:1.5; }
+      .stage .adj-target{ touch-action:none; cursor:grab; }
+      .stage .adj-selected{ outline:2px dashed var(--gold); outline-offset:2px; border-radius:6px; }
+      .worn-bar{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; align-items:center; }
+      .worn-label{ font-size:12.5px; color:var(--faint); flex:none; }
+      .wchip{ font-size:12px; background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:3px 9px; line-height:1.5; }
+      .wchip.unbought{ border-color:rgba(232,64,47,.55); color:#ff9a8f; }
+      .dirty-badge{ font-size:11.5px; color:#3a2703; background:var(--gold); border-radius:999px; padding:2px 8px; font-weight:700; flex:none; }
+      .save-row{ display:flex; gap:10px; margin-top:12px; }
+      .save-row .grow{ flex:1; }
+      .qq-gender-row{ display:flex; align-items:center; gap:8px; margin-top:14px; flex-wrap:wrap; }
+      .qq-gender-hint{ font-size:12px; color:var(--faint); }
+      .qq-tabs{ display:flex; flex-wrap:wrap; gap:7px; margin-top:16px; }
+      .qq-tab{
+        min-height:34px; padding:5px 14px; border-radius:999px;
+        background:var(--bg); border:1px solid var(--line);
+        font-size:13px; font-weight:600; color:var(--muted);
+      }
+      .qq-tab.on{ background:var(--red); border-color:var(--red-dark); color:#fff; }
+      .qq-subs{ margin-top:8px; }
+      .qq-sub{ min-height:30px; padding:3px 11px; font-size:12px; }
+      .qq-sub.on{ background:var(--card-2); border-color:var(--gold); color:var(--gold-soft); }
+      .grid-empty{ grid-column:1 / -1; text-align:center; color:var(--faint); font-size:13px; padding:22px 10px; }
+      .item-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:12px; }
+      .gi{
+        background:var(--bg); border:1px solid var(--line); border-radius:12px;
+        padding:8px 6px 9px; display:flex; flex-direction:column; align-items:center; gap:5px;
+        min-height:44px; text-align:center; width:100%; min-width:0;
+      }
+      .gi-art{
+        height:96px; width:100%; display:flex; align-items:center; justify-content:center;
+        line-height:0; border-radius:8px; overflow:hidden; position:relative;
+        background:radial-gradient(ellipse at 50% 88%, #2c3d5e 0%, #1c2a44 62%, #16223a 100%);
+      }
+      .gi-art img{ max-width:100%; max-height:100%; display:block; }
+      .gi-art img.char{ height:100%; width:auto; }
+      .gi-art img.scene{ width:100%; height:100%; object-fit:cover; }
+      .gi-art img.acc{ width:88%; height:88%; object-fit:contain; }
+      .gi-art .fx-mini{ position:absolute; inset:0; overflow:hidden; }
+      .gi-art .fx-mini span{ position:absolute; display:block; line-height:0; }
+      .gi-art .fx-mini svg{ display:block; width:100%; height:auto; }
+      .gi-art .title-mini{
+        color:#fff; font-size:12.5px; font-weight:800; letter-spacing:1.5px; white-space:nowrap;
+        max-width:100%; overflow:hidden; text-overflow:ellipsis;
+        padding:4px 12px 5px; border-radius:999px; display:flex; align-items:center; gap:5px;
+        box-shadow:0 2px 7px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      .gi-art .title-mini img.title-medal-ico{ width:14px; height:14px; object-fit:contain; flex:none; }
+      .gi-name{ font-size:12.5px; font-weight:600; line-height:1.3; }
+      .gi-meta{ font-size:11.5px; color:var(--gold-soft); font-weight:700; display:flex; align-items:center; gap:3px; line-height:1.3; }
+      .gi-meta .coin{ width:12px; height:12px; }
+      .gi-meta .owned-tag{ color:var(--green); }
+      .gi.worn{ border-color:var(--gold); background:rgba(242,179,61,.08); }
+      .gi.worn .gi-meta{ color:var(--gold-soft); }
+
+      /* ---------- 勋章墙 ---------- */
+      .medal-group{ margin-bottom:18px; }
+      .medal-group:last-child{ margin-bottom:2px; }
+      .medal-group-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px; }
+      .medal-group-name{ font-size:14px; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:7px; }
+      .medal-group-name::before{ content:&quot;&quot;; width:3px; height:13px; border-radius:2px; background:var(--gold); flex:none; }
+      .medal-group-count{ font-size:12px; color:var(--faint); flex:none; }
+      .medal-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; align-items:stretch; }
+      .medal-cell{
+        display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:6px;
+        padding:10px 2px 8px; border-radius:12px; background:var(--bg); border:1px solid var(--line);
+        min-height:112px; width:100%; height:100%; min-width:0; box-sizing:border-box;
+      }
+      .medal-cell .m-name{ font-size:12px; font-weight:600; text-align:center; line-height:16px; height:16px; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .medal-cell .m-state{ font-size:11px; color:var(--faint); }
+      .medal-cell.got .m-state{ color:var(--gold-soft); }
+      .medal-cell.not .medal-art-slot{ filter:grayscale(1); opacity:.38; }
+      .medal-cell.not .m-name{ color:var(--muted); }
+      /* 统一图标盒：每枚勋章占同样大小的正方形盒子，图在盒内等比缩放居中，行列对齐、末行也左对齐成列 */
+      .medal-art-slot{ width:min(72px,100%); height:auto; aspect-ratio:512/440; flex:none; display:flex; align-items:center; justify-content:center; }
+      .medal-art{ width:100%; height:100%; object-fit:contain; display:block; }
+      #sheetBox .medal-art-slot{ width:min(128px,100%); height:auto; aspect-ratio:512/440; margin:0 auto; }
+
+      /* ---------- 商城 ---------- */
+      .balance-line{ display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); }
+      .balance-line b{ color:var(--gold-soft); font-size:16px; }
+      .shop-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      .goods{
+        background:var(--bg); border:1px solid var(--line); border-radius:12px;
+        padding:12px; display:flex; flex-direction:column; gap:8px;
+      }
+      .goods-art{
+        height:110px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+        background:radial-gradient(ellipse at 50% 88%, #2c3d5e 0%, #1c2a44 62%, #16223a 100%);
+        overflow:hidden; line-height:0; position:relative;
+      }
+      .goods-art img{ max-width:100%; max-height:100%; display:block; }
+      .goods-art img.char{ height:100%; width:auto; }
+      .goods-art img.scene{ width:100%; height:100%; object-fit:cover; }
+      .goods-art img.acc{ width:88%; height:88%; object-fit:contain; }
+      .goods-art .fx-mini{ position:absolute; inset:0; overflow:hidden; }
+      .goods-art .fx-mini span{ position:absolute; display:block; line-height:0; }
+      .goods-art .fx-mini svg{ display:block; width:100%; height:auto; }
+      .goods-art .title-mini{
+        color:#fff; font-size:13px; font-weight:800; letter-spacing:1.5px; white-space:nowrap;
+        padding:4px 13px 5px; border-radius:999px; display:flex; align-items:center; gap:5px;
+        box-shadow:0 2px 7px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      .goods-art .title-mini svg{ width:11px; height:11px; }
+      .goods-name{ font-size:14px; font-weight:700; display:flex; align-items:center; gap:6px; }
+      .tag{ font-size:11px; font-weight:600; color:var(--muted); border:1px solid var(--line); border-radius:5px; padding:0 5px; line-height:18px; flex:none; }
+      .goods-price{ display:flex; align-items:center; gap:5px; color:var(--gold-soft); font-weight:800; font-size:15px; }
+      .goods .btn{ margin-top:auto; width:100%; }
+      .goods.owned{ border-color:rgba(62,207,122,.4); }
+      .goods .owned-txt{ color:var(--green); font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; min-height:40px; text-align:center; }
+
+      .foot-note{ text-align:center; color:var(--faint); font-size:12.5px; line-height:1.9; padding:2px 10px 0; }
+      .foot-note b{ color:var(--muted); font-weight:600; }
+
+      /* ---------- 首页功能入口 / 子页返回 ---------- */
+      .entries{ display:flex; flex-direction:row; gap:10px; align-items:stretch; }
+.entries .entry{ flex:1 1 0; min-width:0; width:auto; }
+.vercard{ flex-direction:column; align-items:stretch; cursor:pointer; }
+.ver-badge{ background:#e61e28; color:#fff; font-size:11px; border-radius:8px; padding:1px 7px; font-weight:700; white-space:nowrap; }
+.ver-btn{ margin-top:8px; width:100%; padding:8px 6px; border:none; border-radius:9px; background:#e61e28; color:#fff; font-size:13px; font-weight:700; white-space:normal; overflow-wrap:anywhere; line-height:1.35; }
+.vercard .entry-sub{ white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
+.vercard #verNotes:not([hidden]){ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.vercard .entry-title{ flex-wrap:wrap; }
+      .entry{
+        display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+        background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+        padding:16px; min-height:44px;
+      }
+      .entry:active{ background:var(--card-2); }
+      .entry-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+      .entry-title{ font-size:16px; font-weight:700; display:flex; align-items:center; gap:8px; }
+      .entry-title::before{ content:&quot;&quot;; width:4px; height:16px; border-radius:2px; background:var(--red); flex:none; }
+      .entry-sub{ font-size:12.5px; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .entry-arrow{ font-size:24px; color:var(--faint); flex:none; line-height:1; }
+      .back-row{ display:flex; align-items:center; }
+
+      /* ---------- 首页小预览（QQ秀 + 勋章） ---------- */
+      .mini-card{
+        display:block; width:100%; text-align:left;
+        background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+        padding:14px 16px 16px;
+      }
+      .mini-card:active{ background:var(--card-2); }
+      .mini-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+      .mini-title{ font-size:15px; font-weight:700; display:flex; align-items:center; gap:8px; }
+      .mini-title::before{ content:&quot;&quot;; width:4px; height:15px; border-radius:2px; background:var(--red); flex:none; }
+      .mini-hint{ font-size:12px; color:var(--faint); flex:none; }
+      .mini-stage{ width:60%; max-width:230px; margin:12px auto 0; display:block; }
+      .mini-stage .st-title{ font-size:12px; letter-spacing:1px; padding:3px 12px 4px; top:6px; }
+      .mini-stage .st-title svg{ width:11px; height:11px; }
+      .mini-look{ display:block; text-align:center; font-size:12.5px; color:var(--muted); margin-top:10px; }
+      .mini-medals-row{ display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-top:12px; }
+      .mini-medal{ display:flex; align-items:center; justify-content:center; width:100%; aspect-ratio:512/440; line-height:0; }
+      .mini-medal .medal-art-slot{ width:100%; height:100%; }
+      .mini-medal.not .medal-art-slot{ filter:grayscale(1); opacity:.38; }
+
+      /* ---------- 登录页 ---------- */
+      .login-wrap{ max-width:460px; margin:0 auto; padding:56px 22px 40px; }
+      .login-card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:26px 20px 22px; }
+      .login-avatar{ width:64px; height:64px; border-radius:50%; margin:0 auto 12px; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; color:#fff; background:var(--red); }
+      .login-title{ text-align:center; font-size:18px; font-weight:800; margin:0 0 4px; }
+      .login-sub{ text-align:center; color:var(--muted); font-size:13px; margin:0 0 20px; }
+      .field{ margin-bottom:14px; }
+      .field label{ display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:6px; }
+      .field input{
+        width:100%; min-height:46px; padding:10px 12px; border-radius:10px;
+        background:var(--bg); border:1px solid var(--line); color:var(--ink); outline:none;
+      }
+      .field input:focus{ border-color:var(--red); }
+      .login-btn{ width:100%; min-height:48px; font-size:16px; margin-top:4px; }
+      .login-tip{ text-align:center; font-size:12px; color:var(--faint); margin-top:14px; }
+
+      /* ---------- 子页弹窗（QQ秀 / 勋章墙 / 商城） ---------- */
+      .modal-overlay{
+        position:fixed; inset:0; background:rgba(4,8,16,.72);
+        display:flex; align-items:flex-end; justify-content:center; z-index:40;
+      }
+      .modal-panel{
+        position:relative; width:100%; max-width:480px;
+        max-height:92dvh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+        padding:10px 10px 18px;
+        animation:sheetUp .25s ease;
+      }
+      @keyframes sheetUp{ from{ transform:translateY(26px); opacity:.5; } to{ transform:translateY(0); opacity:1; } }
+      .modal-x{
+        position:absolute; top:20px; right:20px; z-index:5;
+        width:38px; height:38px; border-radius:50%;
+        background:var(--bg); border:1px solid var(--line);
+        font-size:16px; line-height:1;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .modal-x:active{ background:var(--card-2); }
+      .modal-card .sec-head{ padding-right:44px; }
+      body.modal-open{ overflow:hidden; }
+      @media (min-width:560px){
+        .modal-overlay{ align-items:center; padding:20px 12px; }
+        .modal-panel{ max-height:88dvh; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .modal-panel{ animation:none; }
+      }
+
+      /* ---------- 弹窗 / 提示 ---------- */
+      .overlay{
+        position:fixed; inset:0; background:rgba(4,8,16,.72);
+        display:none; align-items:center; justify-content:center; padding:20px; z-index:50;
+      }
+      .overlay.open{ display:flex; }
+      .sheet{
+        background:var(--card); border:1px solid var(--line); border-radius:16px;
+        width:100%; max-width:360px; padding:20px; max-height:86vh; overflow-y:auto;
+      }
+      .sheet h3{ margin:0 0 8px; font-size:17px; }
+      .sheet p{ margin:0 0 10px; color:var(--muted); font-size:14px; }
+      .sheet .row-btns{ display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+      .sheet .row-btns .btn{ flex:1; }
+      .sheet-x{ float:right; width:36px; height:36px; border-radius:9px; background:var(--bg); border:1px solid var(--line); font-size:16px; line-height:1; }
+      .buy-row{ display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:14px; padding:7px 0; border-bottom:1px dashed var(--line); }
+      .buy-row .bp{ color:var(--gold-soft); font-weight:700; flex:none; }
+      .buy-total{ display:flex; justify-content:space-between; font-size:14.5px; font-weight:700; padding-top:10px; }
+      .buy-total .bp{ color:var(--gold-soft); }
+      .shortfall{ color:#ff9a8f; font-size:13.5px; margin-top:8px; }
+      .prog{ height:10px; border-radius:5px; background:var(--bg); border:1px solid var(--line); overflow:hidden; margin:10px 0 6px; }
+      .prog i{ display:block; height:100%; background:var(--gold); border-radius:5px; }
+      .prog-txt{ font-size:13px; color:var(--muted); }
+      .avatar-opts{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:6px; }
+      .avatar-opt{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 2px; border-radius:12px; background:var(--bg); border:1px solid var(--line); font-size:12px; color:var(--muted); min-height:44px; }
+      .avatar-opt .avatar-ring{ width:48px; height:48px; font-size:20px; }
+      .avatar-opt.on{ border-color:var(--gold); color:var(--gold-soft); }
+      .toast{
+        position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(20px);
+        background:var(--card-2); border:1px solid var(--line); color:var(--ink);
+        padding:10px 18px; border-radius:999px; font-size:14px; font-weight:600;
+        opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; z-index:60;
+        max-width:calc(100vw - 32px); text-align:center; box-shadow:0 8px 24px rgba(0,0,0,.45);
+      }
+      .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+      [hidden]{ display:none !important; }
+
+      /* ---------- 舞台待机动画（柔和循环） ---------- */
+      @keyframes charBob{ 0%,100%{ transform:translateX(-50%) translateY(0) scale(1); } 50%{ transform:translateX(-50%) translateY(-10px) scale(1.02); } }
+      @keyframes wingFlap{ 0%,100%{ transform:translateX(-50%) rotate(-1.2deg) scale(1,.95); } 50%{ transform:translateX(-50%) rotate(1.2deg) scale(1.03,1.04); } }
+      @keyframes catSway{ from{ transform:rotate(-6deg) translateY(0); } to{ transform:rotate(6deg) translateY(-5px); } }
+      @keyframes sideSway{ from{ transform:rotate(-2.6deg) translateY(0); } to{ transform:rotate(2.6deg) translateY(-7px); } }
+      @keyframes carVibe{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-3px); } }
+      @keyframes shadowPulse{ 0%,100%{ transform:translateX(-50%) scaleX(1); opacity:1; } 50%{ transform:translateX(-50%) scaleX(.88); opacity:.8; } }
+
+      /* ---------- 特效动画 ---------- */
+      @keyframes twinkle{ 0%,100%{ opacity:.25; transform:scale(.8); } 50%{ opacity:1; transform:scale(1.12); } }
+      /* 飘落/上浮都用 top 百分比走完整个舞台高度（顶部上方→底部下方），粒子铺满全场不被裁 */
+      @keyframes fallY{ 0%{ top:-10%; transform:rotate(0deg); } 100%{ top:106%; transform:rotate(300deg); } }
+      @keyframes floatUp{ 0%{ top:106%; opacity:0; transform:translateX(0); } 14%{ opacity:.95; } 50%{ transform:translateX(12px); } 84%{ opacity:.9; } 100%{ top:-14%; opacity:0; transform:translateX(-8px); } }
+      @keyframes driftX{ 0%{ transform:translateX(-14px); } 100%{ transform:translateX(14px); } }
+      .a-twinkle{ animation:twinkle 2.6s ease-in-out infinite; }
+      .a-twinkle2{ animation:twinkle 3.7s ease-in-out infinite; animation-delay:-1.4s; }
+      .a-fall{ animation:fallY 8s linear infinite; }
+      .a-fall2{ animation:fallY 11s linear infinite; }
+      .a-fall3{ animation:fallY 14s linear infinite; }
+      .a-drift{ animation:driftX 9s ease-in-out infinite alternate; }
+      .a-float{ animation:floatUp 8.5s linear infinite; }
+      .a-float2{ animation:floatUp 11s linear infinite; }
+      .a-float3{ animation:floatUp 13.5s linear infinite; }
+      @media (prefers-reduced-motion: reduce){
+        .a-twinkle,.a-twinkle2,.a-fall,.a-fall2,.a-fall3,.a-drift,.a-float,.a-float2,.a-float3{ animation:none; }
+        .st-char,.st-wings,.st-cat,.st-car,.st-shadow,.st-side{ animation:none; }
+      }
+      /* 窄屏：会员两行收紧字号/图标/按钮，整行单行放下不溢出 */
+      @media (max-width:460px){
+        .profile-top{ gap:10px; }
+        .avatar-btn{ width:96px; }
+        .avatar-ring{ width:92px; height:92px; font-size:38px; }
+        .member-line{ font-size:11.5px; gap:3px; min-height:24px; flex-wrap:wrap; }
+        .member-line .diamond-img{ width:20px; height:20px; }
+        .member-line .vip-icon{ width:20px; height:20px; }
+        .member-line .vip-icon svg{ width:18px; height:18px; }
+        .member-line .ml-extra{ gap:5px; }
+        .member-line .ml-desc{ font-size:10px; }
+        .member-line .btn-xs{ min-height:24px; padding:2px 7px; font-size:10.5px; border-radius:7px; }
+      }
+      @media (max-width:360px){
+        .medal-grid{ gap:8px; }
+        .nick{ font-size:17px; }
+        .item-grid{ gap:8px; }
+        .gi-art{ height:84px; }
+        .qq-strip{ gap:5px; padding:6px; }
+        .lvl-ico{ width:15px; height:15px; }
+        .micon{ width:26px; height:26px; flex-basis:26px; border-radius:8px; }
+        .micon svg{ width:18px; height:18px; }
+        .micon img.micon-img{ width:24px; height:24px; }
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;!-- ================= 个人中心 ================= --&gt;
+    &lt;div id=&quot;appView&quot;&gt;
+      &lt;div class=&quot;wrap view&quot; id=&quot;viewHome&quot;&gt;
+
+      &lt;!-- 资料卡 --&gt;
+      &lt;section class=&quot;card&quot; aria-label=&quot;个人资料&quot;&gt;
+        &lt;div class=&quot;profile-top&quot;&gt;
+          &lt;button class=&quot;avatar-btn&quot; id=&quot;avatarBtn&quot; aria-label=&quot;更换头像&quot;&gt;
+            &lt;span class=&quot;avatar-ring&quot; id=&quot;avatarRing&quot;&gt;鹰&lt;/span&gt;
+            &lt;span class=&quot;avatar-hint&quot;&gt;点我换头像&lt;/span&gt;
+          &lt;/button&gt;
+          &lt;div class=&quot;profile-main&quot;&gt;
+            &lt;div class=&quot;nick-row&quot;&gt;
+              &lt;button class=&quot;nick-btn&quot; id=&quot;nickBtn&quot; type=&quot;button&quot; aria-label=&quot;修改昵称&quot;&gt;
+                &lt;span class=&quot;nick&quot; id=&quot;nickText&quot;&gt;鹰友小明&lt;/span&gt;
+              &lt;/button&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;badge-row&quot;&gt;
+              &lt;button class=&quot;title-badge&quot; id=&quot;titleBadge&quot; type=&quot;button&quot; aria-label=&quot;切换展示称号&quot;&gt;
+                &lt;img class=&quot;title-badge-medal&quot; id=&quot;titleBadgeMedal&quot; src=&quot;assets/medal-shield-v30c.webp&quot; alt=&quot;&quot; /&gt;
+                &lt;span id=&quot;titleBadgeText&quot;&gt;防骗达人&lt;/span&gt;
+              &lt;/button&gt;
+              &lt;button class=&quot;vip-lv-badge&quot; id=&quot;vipLvBadge&quot; type=&quot;button&quot; aria-label=&quot;查看VIP等级说明&quot;&gt;
+                &lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;#7a4a00&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 18h18l-1.6-9.2L14 13l-2-6.4L10 13l-5.4-4.2L3 18z&quot;/&gt;&lt;rect x=&quot;3&quot; y=&quot;19.2&quot; width=&quot;18&quot; height=&quot;2.2&quot; rx=&quot;1.1&quot;/&gt;&lt;/svg&gt;
+                &lt;span id=&quot;vipLvText&quot;&gt;VIP1&lt;/span&gt;
+              &lt;/button&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;member-line&quot; id=&quot;memberLine&quot;&gt;&lt;img class=&quot;diamond-img off&quot; src=&quot;assets/red-diamond-v17c.webp&quot; alt=&quot;红钻&quot; /&gt;&lt;span class=&quot;ml-text&quot;&gt;：未开通&lt;/span&gt;&lt;span class=&quot;ml-extra&quot;&gt;&lt;span class=&quot;ml-desc&quot;&gt;QQ秀会员&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;
+            &lt;div class=&quot;member-line sub&quot; id=&quot;vipLine&quot;&gt;&lt;span class=&quot;vip-icon off&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;4.2&quot; y=&quot;4.2&quot; width=&quot;15.6&quot; height=&quot;15.6&quot; rx=&quot;3.4&quot; transform=&quot;rotate(45 12 12)&quot; fill=&quot;#f2b33d&quot; stroke=&quot;#b97e14&quot; stroke-width=&quot;1.2&quot;/&gt;&lt;path d=&quot;M7.2 8.2l4.8 8.6 4.8-8.6h-2.9L12 12.4l-1.9-4.2z&quot; fill=&quot;#5a3400&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span class=&quot;ml-text&quot;&gt;：&lt;b class=&quot;expired&quot;&gt;已到期&lt;/b&gt;&lt;/span&gt;&lt;span class=&quot;ml-extra&quot;&gt;&lt;span class=&quot;ml-desc&quot;&gt;功能会员&lt;/span&gt;&lt;button class=&quot;btn btn-gold btn-xs&quot; id=&quot;vipRenewBtn&quot; type=&quot;button&quot;&gt;答题恢复VIP&lt;/button&gt;&lt;/span&gt;&lt;/div&gt;
+            &lt;div class=&quot;bottom-row&quot;&gt;
+              &lt;span class=&quot;gender-group&quot;&gt;
+                &lt;span class=&quot;gender-label&quot;&gt;性别&lt;/span&gt;
+                &lt;button class=&quot;gender-toggle&quot; id=&quot;genderToggle&quot; type=&quot;button&quot; aria-label=&quot;切换性别&quot;&gt;男&lt;/button&gt;
+              &lt;/span&gt;
+              &lt;button class=&quot;btn btn-sm logout-btn&quot; id=&quot;logoutBtn&quot; type=&quot;button&quot;&gt;退出登录&lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;qq-strip&quot; aria-label=&quot;会员图标&quot;&gt;
+          &lt;div class=&quot;member-icons&quot; id=&quot;memberIcons&quot;&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;stats&quot;&gt;
+          &lt;div class=&quot;stat&quot;&gt;&lt;b class=&quot;pts&quot; id=&quot;statPoints&quot;&gt;0&lt;/b&gt;&lt;span&gt;我的积分&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;stat&quot;&gt;&lt;b id=&quot;statQuizDays&quot;&gt;0 天&lt;/b&gt;&lt;span&gt;已答题&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;stat&quot;&gt;&lt;b id=&quot;statOpens&quot;&gt;0 次&lt;/b&gt;&lt;span&gt;累计打开&lt;/span&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+        &lt;!-- 首页小QQ秀预览：显示已保存的形象，点进换装页 --&gt;
+        &lt;div class=&quot;mini-card&quot;&gt;
+          &lt;button class=&quot;mini-open&quot; type=&quot;button&quot; data-go=&quot;viewQQ&quot; aria-label=&quot;进入我的QQ秀换装&quot;&gt;
+          &lt;span class=&quot;mini-head&quot;&gt;
+            &lt;span class=&quot;mini-title&quot;&gt;我的 QQ 秀&lt;/span&gt;
+            &lt;span class=&quot;mini-hint&quot;&gt;点我换装 ›&lt;/span&gt;
+          &lt;/span&gt;
+          &lt;span class=&quot;stage mini-stage&quot; aria-hidden=&quot;true&quot;&gt;
+            &lt;img class=&quot;st-bg&quot; id=&quot;mBg&quot; alt=&quot;&quot; /&gt;
+            &lt;img class=&quot;st-car&quot; id=&quot;mCar&quot; alt=&quot;&quot; hidden /&gt;
+            &lt;img class=&quot;st-wings&quot; id=&quot;mWings&quot; alt=&quot;&quot; hidden /&gt;
+            &lt;span class=&quot;st-shadow&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;st-char&quot; style=&quot;display:block&quot;&gt;
+              &lt;img class=&quot;st-charimg&quot; id=&quot;mCharImg&quot; alt=&quot;&quot; /&gt;
+              &lt;img class=&quot;st-glasses&quot; id=&quot;mGlasses&quot; alt=&quot;&quot; hidden /&gt;
+              &lt;img class=&quot;st-head&quot; id=&quot;mHead&quot; alt=&quot;&quot; hidden /&gt;
+              &lt;img class=&quot;st-shoe&quot; id=&quot;mShoe&quot; alt=&quot;&quot; hidden /&gt;
+            &lt;/span&gt;
+            &lt;img class=&quot;st-cat&quot; id=&quot;mCat&quot; alt=&quot;&quot; hidden /&gt;
+            &lt;img class=&quot;st-side&quot; id=&quot;mSide&quot; alt=&quot;&quot; hidden /&gt;
+            &lt;span class=&quot;st-fx&quot; id=&quot;mFx&quot;&gt;&lt;/span&gt;
+          &lt;/span&gt;
+          &lt;/button&gt;
+          &lt;span class=&quot;mini-title-row&quot; id=&quot;miniTitleRow&quot; hidden&gt;&lt;/span&gt;
+          &lt;button class=&quot;mini-sig empty&quot; id=&quot;miniSig&quot; type=&quot;button&quot;&gt;点我写签名&lt;/button&gt;
+        &lt;/div&gt;
+
+        &lt;!-- 首页小勋章预览：已获得彩色，未获得灰色，点进勋章墙 --&gt;
+        &lt;button class=&quot;mini-card&quot; type=&quot;button&quot; data-go=&quot;viewMedals&quot; aria-label=&quot;进入勋章墙&quot;&gt;
+          &lt;span class=&quot;mini-head&quot;&gt;
+            &lt;span class=&quot;mini-title&quot;&gt;我的勋章&lt;/span&gt;
+            &lt;span class=&quot;mini-hint&quot; id=&quot;miniMedalHint&quot;&gt;&lt;/span&gt;
+          &lt;/span&gt;
+          &lt;span class=&quot;mini-medals-row&quot; id=&quot;miniMedalsRow&quot;&gt;&lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;!-- 功能入口 --&gt;
+        &lt;nav class=&quot;entries&quot; aria-label=&quot;功能入口&quot;&gt;
+          &lt;button class=&quot;entry&quot; type=&quot;button&quot; data-go=&quot;viewShop&quot;&gt;
+            &lt;span class=&quot;entry-main&quot;&gt;
+              &lt;span class=&quot;entry-title&quot;&gt;积分商城&lt;/span&gt;
+            &lt;/span&gt;
+            &lt;span class=&quot;entry-arrow&quot; aria-hidden=&quot;true&quot;&gt;›&lt;/span&gt;
+          &lt;/button&gt;
+                  &lt;div class=&quot;entry vercard&quot; id=&quot;verCard&quot;&gt;
+            &lt;span class=&quot;entry-main&quot;&gt;
+              &lt;span class=&quot;entry-title&quot;&gt;🔄 版本更新 &lt;span class=&quot;ver-badge&quot; id=&quot;verBadge&quot; hidden&gt;有新版&lt;/span&gt;&lt;/span&gt;
+              &lt;span class=&quot;entry-sub&quot; id=&quot;verCur&quot;&gt;当前版本 v1.0.0.13（32）&lt;/span&gt;
+              &lt;span class=&quot;entry-sub&quot; id=&quot;verLatest&quot;&gt;已是最新版&lt;/span&gt;
+              &lt;span class=&quot;entry-sub&quot; id=&quot;verNotes&quot; hidden&gt;&lt;/span&gt;
+            &lt;/span&gt;
+            &lt;button class=&quot;ver-btn&quot; id=&quot;verBtn&quot; type=&quot;button&quot; hidden&gt;下载更新&lt;/button&gt;
+          &lt;/div&gt;
+&lt;/nav&gt;
+
+        &lt;p class=&quot;foot-note&quot;&gt;&lt;b&gt;积分来源：&lt;/b&gt;答题得分（1 题 10 分）· 使用时长 · 使用次数&lt;br /&gt;红钻会员（QQ秀会员）1000 分开通 30 天，装扮随便穿；VIP（功能会员）1000 分续 30 天，会员期间功能无限用。&lt;/p&gt;
+        &lt;p class=&quot;foot-note&quot;&gt;公开版：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在你这台设备的浏览器里，别人打开看到的是他们自己的设置。&lt;/p&gt;
+      &lt;/div&gt;
+
+      &lt;!-- QQ秀弹窗 --&gt;
+      &lt;div class=&quot;modal-overlay&quot; id=&quot;modalQQ&quot; hidden&gt;
+        &lt;div class=&quot;modal-panel&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;我的QQ秀&quot;&gt;
+          &lt;button class=&quot;modal-x&quot; type=&quot;button&quot; data-close-modal aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;
+      &lt;section class=&quot;card modal-card&quot; aria-label=&quot;我的QQ秀&quot;&gt;
+        &lt;div class=&quot;sec-head&quot;&gt;
+          &lt;h2 class=&quot;sec-title&quot;&gt;我的 QQ 秀&lt;/h2&gt;
+          &lt;span class=&quot;sec-sub&quot; id=&quot;qqSub&quot;&gt;点商品免费试穿，保存才扣积分&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;stage&quot; id=&quot;stageBox&quot;&gt;
+          &lt;img class=&quot;st-bg&quot; id=&quot;stBg&quot; alt=&quot;场景背景&quot; /&gt;
+          &lt;img class=&quot;st-car&quot; id=&quot;stCar&quot; alt=&quot;红色小汽车&quot; hidden /&gt;
+          &lt;img class=&quot;st-wings&quot; id=&quot;stWings&quot; alt=&quot;天使翅膀&quot; hidden /&gt;
+          &lt;div class=&quot;st-shadow&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;st-char&quot; id=&quot;stChar&quot;&gt;
+            &lt;img class=&quot;st-charimg&quot; id=&quot;stCharImg&quot; alt=&quot;我的QQ秀形象&quot; /&gt;
+            &lt;img class=&quot;st-glasses&quot; id=&quot;stGlasses&quot; alt=&quot;墨镜&quot; hidden /&gt;
+            &lt;img class=&quot;st-head&quot; id=&quot;stHead&quot; alt=&quot;头饰&quot; hidden /&gt;
+            &lt;img class=&quot;st-shoe&quot; id=&quot;stShoe&quot; alt=&quot;鞋子&quot; hidden /&gt;
+          &lt;/div&gt;
+          &lt;img class=&quot;st-cat&quot; id=&quot;stCat&quot; alt=&quot;脚边陪伴&quot; hidden /&gt;
+          &lt;img class=&quot;st-side&quot; id=&quot;stSide&quot; alt=&quot;气球束&quot; hidden /&gt;
+          &lt;div class=&quot;st-fx&quot; id=&quot;stFx&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;stage-title-row&quot; id=&quot;stTitle&quot; hidden&gt;&lt;/div&gt;
+        &lt;div class=&quot;worn-bar&quot; id=&quot;wornBar&quot;&gt;&lt;/div&gt;
+        &lt;div class=&quot;align-bar&quot; id=&quot;alignBar&quot; hidden&gt;
+          &lt;span class=&quot;align-name&quot; id=&quot;alignName&quot;&gt;&lt;/span&gt;
+          &lt;label class=&quot;align-scale&quot;&gt;大小&lt;input type=&quot;range&quot; id=&quot;alignScale&quot; min=&quot;50&quot; max=&quot;200&quot; step=&quot;1&quot; value=&quot;100&quot; /&gt;&lt;/label&gt;
+          &lt;button class=&quot;btn btn-sm&quot; id=&quot;alignReset&quot; type=&quot;button&quot;&gt;重置&lt;/button&gt;
+          &lt;button class=&quot;btn btn-sm btn-red&quot; id=&quot;alignRemove&quot; type=&quot;button&quot;&gt;删除&lt;/button&gt;
+          &lt;button class=&quot;btn btn-sm&quot; id=&quot;alignDone&quot; type=&quot;button&quot;&gt;完成&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;align-hint&quot;&gt;小提示：点舞台上的头饰 / 眼镜 / 翅膀 / 手持等饰品，可以拖动位置、用滑杆调大小，调整会自动保存；点「删除」可直接去掉选中的道具。&lt;/div&gt;
+        &lt;div class=&quot;save-row&quot;&gt;
+          &lt;button class=&quot;btn&quot; id=&quot;revertBtn&quot; type=&quot;button&quot;&gt;撤销试穿&lt;/button&gt;
+          &lt;button class=&quot;btn btn-red grow&quot; id=&quot;saveLookBtn&quot; type=&quot;button&quot;&gt;保存形象&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;qq-gender-row&quot;&gt;
+          &lt;span class=&quot;gender-label&quot;&gt;形象性别&lt;/span&gt;
+          &lt;button class=&quot;gender-toggle&quot; id=&quot;genderToggle2&quot; type=&quot;button&quot; aria-label=&quot;切换形象性别&quot;&gt;男&lt;/button&gt;
+          &lt;span class=&quot;qq-gender-hint&quot;&gt;服装 / 表情 / 发型只显示所选性别&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;qq-tabs&quot; id=&quot;qqTabs&quot; role=&quot;tablist&quot; aria-label=&quot;装扮分类&quot;&gt;&lt;/div&gt;
+        &lt;div class=&quot;qq-tabs qq-subs&quot; id=&quot;qqSubs&quot; aria-label=&quot;二级分类筛选&quot;&gt;&lt;/div&gt;
+        &lt;div class=&quot;item-grid&quot; id=&quot;itemGrid&quot;&gt;&lt;/div&gt;
+      &lt;/section&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;!-- 勋章墙弹窗 --&gt;
+      &lt;div class=&quot;modal-overlay&quot; id=&quot;modalMedals&quot; hidden&gt;
+        &lt;div class=&quot;modal-panel&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;勋章墙&quot;&gt;
+          &lt;button class=&quot;modal-x&quot; type=&quot;button&quot; data-close-modal aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;
+      &lt;section class=&quot;card modal-card&quot; aria-label=&quot;勋章墙&quot;&gt;
+        &lt;div class=&quot;sec-head&quot;&gt;
+          &lt;h2 class=&quot;sec-title&quot;&gt;勋章墙&lt;/h2&gt;
+          &lt;span class=&quot;sec-sub&quot; id=&quot;medalCount&quot;&gt;&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;medalGrid&quot;&gt;&lt;/div&gt;
+      &lt;/section&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;!-- 积分商城弹窗 --&gt;
+      &lt;div class=&quot;modal-overlay&quot; id=&quot;modalShop&quot; hidden&gt;
+        &lt;div class=&quot;modal-panel&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;积分商城&quot;&gt;
+          &lt;button class=&quot;modal-x&quot; type=&quot;button&quot; data-close-modal aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;
+      &lt;section class=&quot;card modal-card&quot; id=&quot;shopCard&quot; aria-label=&quot;积分商城&quot;&gt;
+        &lt;div class=&quot;sec-head&quot;&gt;
+          &lt;h2 class=&quot;sec-title&quot;&gt;积分商城&lt;/h2&gt;
+          &lt;span class=&quot;balance-line&quot;&gt;
+            &lt;svg class=&quot;coin&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot; fill=&quot;#f2b33d&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;7&quot; fill=&quot;none&quot; stroke=&quot;#b97e14&quot; stroke-width=&quot;1.6&quot;/&gt;&lt;path d=&quot;M12 8.2l1.2 2.4 2.6.4-1.9 1.9.5 2.6L12 14.2l-2.4 1.3.5-2.6-1.9-1.9 2.6-.4z&quot; fill=&quot;#b97e14&quot;/&gt;&lt;/svg&gt;
+            余额 &lt;b id=&quot;shopPoints&quot;&gt;99,999&lt;/b&gt;
+          &lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;shop-grid&quot; id=&quot;shopGrid&quot;&gt;&lt;/div&gt;
+      &lt;/section&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;!-- ================= 登录页样板 ================= --&gt;
+    &lt;div id=&quot;loginView&quot; class=&quot;login-wrap&quot; hidden&gt;
+      &lt;div class=&quot;login-card&quot;&gt;
+        &lt;div class=&quot;login-avatar&quot;&gt;鹰&lt;/div&gt;
+        &lt;h2 class=&quot;login-title&quot;&gt;欢迎回来&lt;/h2&gt;
+        &lt;p class=&quot;login-sub&quot;&gt;登录后查看你的积分、勋章和 QQ 秀&lt;/p&gt;
+        &lt;form id=&quot;loginForm&quot;&gt;
+          &lt;div class=&quot;field&quot;&gt;
+            &lt;label for=&quot;accInput&quot;&gt;账号&lt;/label&gt;
+            &lt;input id=&quot;accInput&quot; type=&quot;text&quot; value=&quot;yingyou_xiaoming&quot; autocomplete=&quot;username&quot; /&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;
+            &lt;label for=&quot;pwdInput&quot;&gt;密码&lt;/label&gt;
+            &lt;input id=&quot;pwdInput&quot; type=&quot;password&quot; value=&quot;123456&quot; autocomplete=&quot;current-password&quot; /&gt;
+          &lt;/div&gt;
+          &lt;button class=&quot;btn btn-red login-btn&quot; type=&quot;submit&quot;&gt;登 录&lt;/button&gt;
+        &lt;/form&gt;
+        &lt;p class=&quot;login-tip&quot;&gt;这是样板页，输入任意账号密码都能登录&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;!-- ================= 弹窗 ================= --&gt;
+    &lt;div class=&quot;overlay&quot; id=&quot;overlay&quot;&gt;
+      &lt;div class=&quot;sheet&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; id=&quot;sheetBox&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;input type=&quot;file&quot; id=&quot;avatarFile&quot; accept=&quot;image/*&quot; hidden /&gt;
+    &lt;div class=&quot;toast&quot; id=&quot;toast&quot;&gt;&lt;/div&gt;
+
+    &lt;script&gt;
+    (function(){
+      &quot;use strict&quot;;
+      var LS_KEY = &quot;wo-de-yang-ban-v4&quot;;
+      var LS_OLD = &quot;wo-de-yang-ban-v3&quot;;
+
+      /* ================= 数据 ================= */
+      var AVATARS = [
+        { name:&quot;红鹰&quot;, bg:&quot;#c93324&quot; },
+        { name:&quot;蓝鹰&quot;, bg:&quot;#2f6fd0&quot; },
+        { name:&quot;金鹰&quot;, bg:&quot;#d99a26&quot; },
+        { name:&quot;墨鹰&quot;, bg:&quot;#3d4b63&quot; }
+      ];
+
+      /* 商品目录：tab 分类 / slot 槽位 / g 性别 / img 素材图（造型与发型共用整图，拥有按图算） */
+      var ITEMS = {
+        /* ---- 场景 scene ---- */
+        scene_living: { sub:&quot;室内&quot;, name:&quot;温馨客厅&quot;, tab:&quot;scene&quot;, slot:&quot;scene&quot;, g:&quot;all&quot;, price:0,   img:&quot;assets/bg-livingroom-v14c.jpg&quot; },
+        scene_starry: { sub:&quot;梦幻&quot;, name:&quot;璀璨星空&quot;, tab:&quot;scene&quot;, slot:&quot;scene&quot;, g:&quot;all&quot;, price:200, img:&quot;assets/bg-starry-v14c.jpg&quot; },
+        scene_sakura: { sub:&quot;自然&quot;, name:&quot;樱花公园&quot;, tab:&quot;scene&quot;, slot:&quot;scene&quot;, g:&quot;all&quot;, price:220, img:&quot;assets/bg-sakura-v14c.jpg&quot; },
+        scene_beach:  { sub:&quot;自然&quot;, name:&quot;海边假日&quot;, tab:&quot;scene&quot;, slot:&quot;scene&quot;, g:&quot;all&quot;, price:160, img:&quot;assets/bg-beach-v14c.jpg&quot; },
+        scene_castle: { sub:&quot;梦幻&quot;, name:&quot;梦幻城堡&quot;, tab:&quot;scene&quot;, slot:&quot;scene&quot;, g:&quot;all&quot;, price:260, img:&quot;assets/bg-castle-v14c.jpg&quot; },
+        scene_snow:   { sub:&quot;季节&quot;, name:&quot;雪地世界&quot;, tab:&quot;scene&quot;, slot:&quot;scene&quot;, g:&quot;all&quot;, price:210, img:&quot;assets/bg-snow-v14c.jpg&quot; },
+        /* ---- 饰品 acc：透明图叠加层 ---- */
+        acc_wings:   { sub:&quot;天使&quot;, name:&quot;天使翅膀&quot;,   tab:&quot;wing&quot;, slot:&quot;wing&quot;,    g:&quot;all&quot;, price:280, img:&quot;assets/acc-wings-v23c.webp&quot; },
+        acc_glasses: { sub:&quot;墨镜&quot;, name:&quot;酷黑墨镜&quot;,   tab:&quot;glasses&quot;, slot:&quot;glasses&quot;, g:&quot;all&quot;, price:120, img:&quot;assets/acc-glasses-v23c.webp&quot;, pos:{top:12,width:42,left:50} },
+        acc_cat:     { sub:&quot;猫&quot;, name:&quot;橘猫陪伴&quot;,   tab:&quot;pet&quot;, slot:&quot;pet&quot;,     g:&quot;all&quot;, price:220, img:&quot;assets/acc-cat-v23c.webp&quot; },
