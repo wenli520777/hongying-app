@@ -1,0 +1,79 @@
+        acc_car:     { sub:&quot;日常车&quot;, name:&quot;红色小汽车&quot;, tab:&quot;car&quot;, slot:&quot;car&quot;,     g:&quot;all&quot;, price:300, img:&quot;assets/acc-car-v23c.webp&quot;, pos:{width:52,left:1,bottom:2.5} },
+        acc_dog:       { sub:&quot;狗&quot;, name:&quot;小狗陪伴&quot;,   tab:&quot;pet&quot;, slot:&quot;pet&quot;,  g:&quot;all&quot;, price:220, img:&quot;assets/acc-dog-v23c.webp&quot; },
+        acc_balloons:  { sub:&quot;气球&quot;, name:&quot;气球束&quot;,     tab:&quot;side&quot;, slot:&quot;side&quot;, g:&quot;all&quot;, price:180, img:&quot;assets/acc-balloons-v23c.webp&quot;, pos:{width:34,left:1,bottom:15} },
+        acc_crown:     { sub:&quot;皇冠&quot;, name:&quot;宝石皇冠&quot;,   tab:&quot;head&quot;, slot:&quot;head&quot;, g:&quot;all&quot;, price:300, img:&quot;assets/acc-crown-v23c.webp&quot;, pos:{top:-2,width:52,left:50}, head:&quot;crown&quot; },
+        /* ---- 特效 fx：CSS 动画粒子 ---- */
+        fx_stars:  { sub:&quot;星光&quot;, name:&quot;星光闪烁&quot;, tab:&quot;fx&quot;, slot:&quot;fx&quot;, g:&quot;all&quot;, price:120, fx:{ shape:&quot;star&quot;, colors:[&quot;#ffd97a&quot;,&quot;#ffd97a&quot;], motion:&quot;twinkle&quot; } },
+        fx_hearts: { sub:&quot;爱心&quot;, name:&quot;爱心飘浮&quot;, tab:&quot;fx&quot;, slot:&quot;fx&quot;, g:&quot;all&quot;, price:130, fx:{ shape:&quot;heart&quot;, colors:[&quot;#f49ec0&quot;,&quot;#f276b3&quot;], motion:&quot;float&quot; } },
+        fx_bubbles:{ sub:&quot;泡泡&quot;, name:&quot;梦幻泡泡&quot;, tab:&quot;fx&quot;, slot:&quot;fx&quot;, g:&quot;all&quot;, price:110, fx:{ shape:&quot;bubble&quot;, colors:[&quot;#a8dcff&quot;,&quot;#a8dcff&quot;], motion:&quot;float&quot; } },
+        fx_petals: { sub:&quot;花瓣&quot;, name:&quot;花瓣飘落&quot;, tab:&quot;fx&quot;, slot:&quot;fx&quot;, g:&quot;all&quot;, price:140, fx:{ shape:&quot;petal&quot;, colors:[&quot;#f49ec0&quot;,&quot;#f276b3&quot;], motion:&quot;fall&quot; } },
+        /* ---- 称号 title：头顶横幅 ---- */
+        title_rookie: { sub:&quot;红鹰系&quot;, name:&quot;红鹰新秀&quot;,   tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, price:0,   txt:&quot;红鹰新秀&quot;,   c1:&quot;#5b8dd6&quot; },
+        title_guard:  { sub:&quot;防骗系&quot;, name:&quot;防骗达人&quot;,   tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, price:150, txt:&quot;防骗达人&quot;,   c1:&quot;#e8402f&quot; },
+        title_eye:    { sub:&quot;防骗系&quot;, name:&quot;火眼金睛&quot;,   tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, price:220, txt:&quot;火眼金睛&quot;,   c1:&quot;#d99a26&quot; },
+        title_money:  { sub:&quot;智慧系&quot;, name:&quot;理财小能手&quot;, tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, price:200, txt:&quot;理财小能手&quot;, c1:&quot;#2ea862&quot; },
+        title_owl:    { sub:&quot;生活系&quot;, name:&quot;夜猫子&quot;,     tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, price:130, txt:&quot;夜猫子&quot;,     c1:&quot;#7aa5e8&quot; },
+        title_lucky:  { sub:&quot;生活系&quot;, name:&quot;幸运星&quot;,     tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, price:180, txt:&quot;幸运星&quot;,     c1:&quot;#e05e9e&quot; },
+        title_scholar:{ sub:&quot;智慧系&quot;, name:&quot;学霸本霸&quot;,   tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, price:240, txt:&quot;学霸本霸&quot;,   c1:&quot;#2a9db5&quot; },
+        title_happy:  { sub:&quot;生活系&quot;, name:&quot;开心果&quot;,     tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, price:140, txt:&quot;开心果&quot;,     c1:&quot;#e2703a&quot; }
+      };
+      /* ---- 特效补满 50：粒子形状 × 配色程序化生成（与已有 4 款同组合的跳过） ---- */
+      var FX_SHAPE_DEFS = [
+        { key:&quot;star&quot;,   label:&quot;星光&quot;,   motion:&quot;twinkle&quot; },
+        { key:&quot;heart&quot;,  label:&quot;爱心&quot;,   motion:&quot;float&quot; },
+        { key:&quot;bubble&quot;, label:&quot;泡泡&quot;,   motion:&quot;float&quot; },
+        { key:&quot;petal&quot;,  label:&quot;花瓣&quot;,   motion:&quot;fall&quot; },
+        { key:&quot;snow&quot;,   label:&quot;雪花&quot;,   motion:&quot;fall&quot; },
+        { key:&quot;note&quot;,   label:&quot;音符&quot;,   motion:&quot;float&quot; },
+        { key:&quot;leaf&quot;,   label:&quot;落叶&quot;,   motion:&quot;fall&quot; },
+        { key:&quot;gem&quot;,    label:&quot;宝石&quot;,   motion:&quot;twinkle&quot; },
+        { key:&quot;moon&quot;,   label:&quot;月光&quot;,   motion:&quot;twinkle&quot; },
+        { key:&quot;clover&quot;, label:&quot;四叶草&quot;, motion:&quot;float&quot; }
+      ];
+      var FX_SCHEMES = [
+        { n:&quot;金色&quot;, c:[&quot;#ffd97a&quot;,&quot;#f2b33d&quot;] },
+        { n:&quot;粉色&quot;, c:[&quot;#f9b8d4&quot;,&quot;#f276b3&quot;] },
+        { n:&quot;蓝色&quot;, c:[&quot;#a8dcff&quot;,&quot;#5bb8f5&quot;] },
+        { n:&quot;绿色&quot;, c:[&quot;#b9f5cd&quot;,&quot;#3ecf7a&quot;] },
+        { n:&quot;橙色&quot;, c:[&quot;#ffc59a&quot;,&quot;#ff7a45&quot;] }
+      ];
+      var FX_SKIP = { &quot;star|金色&quot;:1, &quot;heart|粉色&quot;:1, &quot;bubble|蓝色&quot;:1, &quot;petal|粉色&quot;:1 };
+      var fxGenCount = 0;
+      FX_SHAPE_DEFS.forEach(function(sh, si){
+        FX_SCHEMES.forEach(function(sc, ci){
+          if (FX_SKIP[sh.key + &quot;|&quot; + sc.n]) return;
+          fxGenCount++;
+          ITEMS[&quot;fx_g&quot; + fxGenCount] = {
+            name: sc.n + sh.label, tab:&quot;fx&quot;, slot:&quot;fx&quot;, g:&quot;all&quot;, sub: sh.label,
+            price: 110 + ((si * 7 + ci * 3) % 5) * 40,
+            fx: { shape: sh.key, colors: sc.c, motion: sh.motion }
+          };
+        });
+      });
+      /* ---- 称号补满 50：词组 × 配色程序化生成（与已有 8 款同名的跳过） ---- */
+      var TITLE_ADJ = [&quot;红鹰&quot;,&quot;金牌&quot;,&quot;闪电&quot;,&quot;元气&quot;,&quot;沉稳&quot;,&quot;幸运&quot;,&quot;智慧&quot;,&quot;勇敢&quot;,&quot;温柔&quot;,&quot;霸气&quot;,&quot;清风&quot;,&quot;星辰&quot;];
+      var TITLE_NOUN = [
+        { n:&quot;先锋&quot;,   s:&quot;红鹰系&quot; }, { n:&quot;守护者&quot;, s:&quot;防骗系&quot; }, { n:&quot;侦察兵&quot;, s:&quot;防骗系&quot; },
+        { n:&quot;领航员&quot;, s:&quot;红鹰系&quot; }, { n:&quot;观察家&quot;, s:&quot;智慧系&quot; }, { n:&quot;答题王&quot;, s:&quot;智慧系&quot; },
+        { n:&quot;夜行者&quot;, s:&quot;生活系&quot; }, { n:&quot;乐天派&quot;, s:&quot;生活系&quot; }
+      ];
+      var TITLE_COLORS = [&quot;#e8402f&quot;,&quot;#d99a26&quot;,&quot;#2ea862&quot;,&quot;#2a9db5&quot;,&quot;#5b8dd6&quot;,&quot;#e05e9e&quot;,&quot;#e2703a&quot;,&quot;#7aa5e8&quot;,&quot;#c93324&quot;,&quot;#8a6d3b&quot;];
+      var titleGenCount = 0;
+      TITLE_ADJ.forEach(function(adj){
+        TITLE_NOUN.forEach(function(nn){
+          if (titleGenCount &gt;= 42) return;
+          var nm = adj + nn.n;
+          var dup = false;
+          Object.keys(ITEMS).forEach(function(id){
+            if (ITEMS[id].tab === &quot;title&quot; &amp;&amp; ITEMS[id].name === nm) dup = true;
+          });
+          if (dup) return;
+          titleGenCount++;
+          ITEMS[&quot;title_g&quot; + titleGenCount] = {
+            name: nm, tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, sub: nn.s,
+            price: 120 + (titleGenCount % 5) * 35,
+            txt: nm, c1: TITLE_COLORS[titleGenCount % TITLE_COLORS.length]
+          };
+        });
+      });
+      /* ---- v18 批量上架：造型/发型/场景/头饰/眼镜/翅膀/宠物/车辆/手持 每类补满 50 款（素材 -v18） ---- */
