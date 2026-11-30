@@ -3208,7 +3208,7 @@ canvas.wl-kline-canvas{display:block;width:100%}
                   &lt;div class=&quot;entry vercard&quot; id=&quot;verCard&quot;&gt;
             &lt;span class=&quot;entry-main&quot;&gt;
               &lt;span class=&quot;entry-title&quot;&gt;🔄 版本更新 &lt;span class=&quot;ver-badge&quot; id=&quot;verBadge&quot; hidden&gt;有新版&lt;/span&gt;&lt;/span&gt;
-              &lt;span class=&quot;entry-sub&quot; id=&quot;verCur&quot;&gt;当前版本 v1.0.0.13（32）&lt;/span&gt;
+              &lt;span class=&quot;entry-sub&quot; id=&quot;verCur&quot;&gt;当前版本 v1.0.0.14（33）&lt;/span&gt;
               &lt;span class=&quot;entry-sub&quot; id=&quot;verLatest&quot;&gt;已是最新版&lt;/span&gt;
               &lt;span class=&quot;entry-sub&quot; id=&quot;verNotes&quot; hidden&gt;&lt;/span&gt;
             &lt;/span&gt;
@@ -5371,7 +5371,7 @@ canvas.wl-kline-canvas{display:block;width:100%}
 &lt;/script&gt;
 &lt;script&gt;
 (function(){
-  var CUR_CODE=32;
+  var CUR_CODE=33;
   var VER_URL=&quot;https://wenzi520777.dpdns.org/hongying/version.json&quot;;
   var APK_URL=&quot;https://wenzi520777.dpdns.org/hongying/hongying.apk&quot;;
   var LS_LAST=&quot;hongying-ver-lastcheck&quot;;
@@ -7790,9 +7790,8 @@ function fmtUSD(v, dec, cur){
 function fmtMoney(v, cur){
   if (v == null || !isFinite(v)) return "—";
   cur = cur || "$";
-  var sign = (v < 0 ? "-" : "+") + cur; var a = Math.abs(v);
-  if (a >= 1000) return sign + (a/1000).toFixed(1) + "K";
-  return sign + a.toFixed(0);
+  /* 单位与 fmtUSD 统一（万/亿），不再用 K */
+  return (v < 0 ? "-" : "+") + fmtUSD(Math.abs(v), null, cur);
 }
 function fmtDate(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
 function fmtYM(d){ return d.getFullYear() + "年" + (d.getMonth()+1) + "月"; }
@@ -9883,6 +9882,39 @@ function renderHead(){
       " · " + (S.dcaOn ? "定投" : "") + (S.dcaOn && S.lumpOn ? " / " : "") + (S.lumpOn ? "一次性" : "") + "（颜色区分）";
   }
 }
+/* 定投年化（资金加权 XIRR）：每笔投入按实际投入时间折现，解内部收益率再年化。
+   一次性投入是单笔，XIRR 与总收益开根同值，故一次性仍走原公式。 */
+function xirrAnn(it, i){
+  var val = it.dcaVal[i];
+  if (!(val > 0) || !sim || !sim.timeline.length) return null;
+  it._annCache = it._annCache || {};
+  if (i in it._annCache) return it._annCache[i];
+  var flows = [], prev = 0;
+  for (var j = 0; j <= i; j++){
+    var invJ = it.dcaInv[j];
+    if (invJ > prev) flows.push({ t: sim.timeline[j].getTime(), amt: invJ - prev });
+    prev = invJ;
+  }
+  var out = null;
+  if (flows.length){
+    var t0 = flows[0].t, tT = sim.timeline[i].getTime();
+    var YR = 365.25*864e5;
+    if ((tT - t0) / YR > 0.05){
+      var npv = function(r){
+        var s2 = val / Math.pow(1+r, (tT-t0)/YR);
+        for (var k = 0; k < flows.length; k++) s2 -= flows[k].amt / Math.pow(1+r, (flows[k].t-t0)/YR);
+        return s2;
+      };
+      var lo = -0.9999, hi = 10, flo = npv(lo), fhi = npv(hi);
+      if (isFinite(flo) && isFinite(fhi) && flo > 0 && fhi < 0){
+        for (var n = 0; n < 80; n++){ var mid = (lo+hi)/2; if (npv(mid) > 0) lo = mid; else hi = mid; }
+        out = (lo+hi)/2;
+      }
+    }
+  }
+  it._annCache[i] = out;
+  return out;
+}
 function stratStats(it, i, which){
   var val, inv, dd;
   var sIdx = (typeof it.startIdx === "number" && it.startIdx > 0) ? it.startIdx : 0;
@@ -9892,7 +9924,9 @@ function stratStats(it, i, which){
   var years = 0;
   /* 年化按该品种自己的起始（首选起始月或其上市月，取晚者）算 */
   if (sim && sim.timeline.length > 1) years = (sim.timeline[i].getTime() - sim.timeline[sIdx].getTime()) / (365.25*864e5);
-  var ann = (inv > 0 && val > 0 && years > 0.05) ? Math.pow(val/inv, 1/years) - 1 : null;
+  var ann = null;
+  if (which === "dca") ann = xirrAnn(it, i);
+  else ann = (inv > 0 && val > 0 && years > 0.05) ? Math.pow(val/inv, 1/years) - 1 : null;
   return { val:val, inv:inv, ret:ret, ann:ann, dd:dd };
 }
 function pct(v){ return (v*100).toFixed(1) + "%"; }
@@ -9926,7 +9960,7 @@ function renderCards(){
         "<span class='k'>已投入</span><span class='v'>" + fmtUSD(st.inv, null, curOf(it.sym)) + "</span>" +
         "<span class='k'>净收益</span><span class='v " + (st.val-st.inv>=0?"pos":"neg") + "'>" + fmtMoney(st.val-st.inv, curOf(it.sym)) + "</span>" +
         "<span class='k'>收益率</span><span class='v " + (st.ret>=0?"pos":"neg") + "'>" + pct(st.ret) + "</span>" +
-        "<span class='k'>年化<span class='tiny'>（平均每年赚多少）</span></span><span class='v'>" + (st.ann==null?"—":pct(st.ann)) + "</span>" +
+        "<span class='k'>年化<span class='tiny'>（按投入时间加权）</span></span><span class='v'>" + (st.ann==null?"—":pct(st.ann)) + "</span>" +
         "<span class='k'>最大回撤<span class='tiny'>（最多亏过多少）</span></span><span class='v neg'>" + pct(st.dd) + "</span></div></div>";
     }
     if (S.dcaOn) block("dca","定投");
