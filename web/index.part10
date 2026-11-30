@@ -1,0 +1,553 @@
+      .pager-btn { background: var(--inner); border: 1px solid var(--card-border); color: var(--text); border-radius: 8px; padding: 8px 16px; font-size: 14.5px; font-weight: 700; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      .pager-btn:disabled { opacity: 0.35; cursor: default; }
+      .pager-info { font-size: 14px; color: var(--muted); font-weight: 700; }
+      /* 模拟考试：与上面两个区块同款卡片框行 */
+      .exam { margin-top: 30px; background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px 18px; min-height: 74px; display: flex; align-items: center; gap: 14px; }
+      .exam-main { flex: 1 1 auto; min-width: 0; }
+      .exam h2 { color: var(--red); font-size: 23px; margin: 0; }
+      .exam-status { font-size: 14px; color: var(--muted); margin: 4px 0 0; line-height: 1.5; }
+      .exam-status strong { color: var(--text); }
+      .exam-status:empty { display: none; }
+      .start-btn { flex: 0 0 auto; background: var(--red); color: #fff; border: none; border-radius: 8px; padding: 11px 22px; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+      .start-btn:focus-visible, .q-next:focus-visible, .pager-btn:focus-visible, .q-opt:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+      .q-prog { font-size: 14px; font-weight: 800; color: var(--red-soft); margin: 0 0 8px; }
+      .q-scene { background: var(--inner); border: 1px solid var(--card-border); border-radius: 10px; padding: 13px 15px; font-size: 16px; line-height: 1.65; margin: 0 0 12px; }
+      .q-text { font-size: 17px; font-weight: 800; margin: 0 0 12px; }
+      .q-opts { display: flex; flex-direction: column; gap: 9px; }
+      .q-opt { text-align: left; background: var(--inner); border: 1px solid var(--card-border); border-radius: 9px; padding: 11px 14px; font-size: 15.5px; color: var(--text); font-family: inherit; cursor: pointer; line-height: 1.5; -webkit-tap-highlight-color: transparent; }
+      .q-opt:disabled { cursor: default; opacity: 0.8; }
+      .q-opt.correct { border-color: var(--green-border); background: var(--green-bg); opacity: 1; }
+      .q-opt.wrong { border-color: var(--red); opacity: 1; }
+      .q-feed { display: none; border-radius: 9px; padding: 12px 14px; font-size: 15.5px; line-height: 1.65; margin-top: 12px; }
+      .q-feed.show { display: block; }
+      .q-feed.good { background: var(--green-bg); border: 1px solid var(--green-border); }
+      .q-feed.bad { background: var(--inner); border: 1px solid var(--red); }
+      .q-feed .qf-title { font-weight: 800; display: block; margin-bottom: 4px; }
+      .q-feed.good .qf-title { color: var(--green); }
+      .q-feed.bad .qf-title { color: var(--red-soft); }
+      .q-next { display: none; margin-top: 12px; background: var(--red); color: #fff; border: none; border-radius: 8px; padding: 10px 24px; font-size: 15.5px; font-weight: 700; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      .q-next.show { display: inline-block; }
+      .score-big { font-size: 30px; font-weight: 900; margin: 0 0 6px; }
+      .score-comment { font-size: 16px; color: var(--muted); margin: 0 0 6px; }
+      .exam h3.sub { font-size: 17px; font-weight: 800; margin: 16px 0 10px; }
+      .wrong-item { background: var(--inner); border: 1px solid var(--card-border); border-radius: 9px; padding: 11px 14px; margin-bottom: 9px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+      .wrong-item .w-title { font-weight: 800; color: var(--red-soft); display: block; margin-bottom: 3px; }
+      .wrong-item strong { color: var(--text); }
+      /* 弹窗 */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(4, 8, 16, 0.78);
+        display: none;
+        align-items: flex-end;
+        justify-content: center;
+        z-index: 50;
+      }
+      .modal-backdrop.show { display: flex; }
+      .modal {
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-bottom: none;
+        border-radius: 16px 16px 0 0;
+        width: 100%;
+        max-width: 680px;
+        max-height: 88vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .modal-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 18px 18px 12px;
+        border-bottom: 1px solid var(--card-border);
+        border-top: 4px solid var(--red);
+      }
+      .modal-head h3 {
+        flex: 1 1 auto;
+        font-size: 21px;
+        font-weight: 800;
+        margin: 0;
+        line-height: 1.4;
+      }
+      .modal-close {
+        flex: 0 0 auto;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid var(--card-border);
+        background: var(--inner);
+        color: var(--text);
+        font-size: 17px;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .modal-close:focus-visible {
+        outline: 2px solid var(--red);
+        outline-offset: 2px;
+      }
+      .modal-body {
+        padding: 16px 18px 22px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      @media (min-width: 720px) {
+        .wrap { padding-top: 40px; }
+        h1 { font-size: 36px; }
+        .motto .big { font-size: 38px; }
+        .modal-backdrop { align-items: center; padding: 24px; }
+        .modal { border-radius: 16px; border-bottom: 1px solid var(--card-border); max-height: 86vh; }
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;main class=&quot;wrap&quot;&gt;
+      &lt;header&gt;
+        &lt;h1&gt;入市第一课 · 警示法则&lt;/h1&gt;
+        &lt;p class=&quot;subtitle&quot;&gt;先认清骗局，再谈赚钱&lt;/p&gt;
+        &lt;div class=&quot;rule&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+      &lt;/header&gt;
+
+      &lt;section aria-label=&quot;十二种常见金融骗局&quot;&gt;
+        &lt;button type=&quot;button&quot; class=&quot;sec-toggle&quot; id=&quot;scamToggle&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;scamBody&quot;&gt;
+          &lt;span class=&quot;sec-title&quot;&gt;十二种常见金融骗局&lt;/span&gt;
+          &lt;span class=&quot;sec-count&quot;&gt;共 12 种&lt;/span&gt;
+          &lt;span class=&quot;sec-chev&quot; aria-hidden=&quot;true&quot;&gt;›&lt;/span&gt;
+        &lt;/button&gt;
+        &lt;div class=&quot;sec-body&quot; id=&quot;scamBody&quot; hidden&gt;
+        &lt;p class=&quot;hint&quot;&gt;点开任意一张，弹窗里看真实案例、钱是怎么被骗走的、识别信号，还有 50 多个情景案例可以翻。前八种是骗局，后四种是新人最容易踩的坑。&lt;/p&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s1&quot; data-title=&quot;1. 资金盘 / 庞氏骗局&quot;&gt;
+          &lt;h3&gt;1. 资金盘 / 庞氏骗局&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;真实案例&lt;/h4&gt;
+              &lt;p&gt;&lt;strong&gt;e租宝&lt;/strong&gt;：打着「网络借贷」的旗号，承诺高利息，2015 年底被查，涉案五百多亿元，九十多万投资人的钱拿不回来。&lt;strong&gt;钱宝网&lt;/strong&gt;：号称「交押金、看广告、做任务」就能赚钱，2017 年底老板投案自首，大量投资人本金未兑付。两个盘子看着业务完全不同，死法一模一样。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你投的钱&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;发给先进来的人当「收益」&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;剩下被老板挥霍、转移&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;新人不够 → 崩盘&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;它根本没有真生意在赚钱。你拿到的「利息」，就是下一个人交的本金。盘子必须越滚越大才能撑住，一旦新钱进得慢了，立刻断链——&lt;strong&gt;不是会不会崩，是哪天崩&lt;/strong&gt;。先进去的人赚的钱，全是后来人的本金。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;承诺稳赚不赔、利息明显高于银行理财&lt;/li&gt;
+                &lt;li&gt;拉人进来有奖励，拉得越多「收益」越高&lt;/li&gt;
+                &lt;li&gt;钱投到哪、靠什么赚钱，永远说不清楚&lt;/li&gt;
+                &lt;li&gt;提现要先交费、要升级会员、要再拉人&lt;/li&gt;
+                &lt;li&gt;公司、产品在官方渠道查不到牌照和备案&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;听到「保本高息」四个字，直接走人。收益高得不讲道理的，图的不是你的利息，是你的本金。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s2&quot; data-title=&quot;2. 杀猪盘&quot;&gt;
+          &lt;h3&gt;2. 杀猪盘&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;典型案例&lt;/h4&gt;
+              &lt;p&gt;公安机关通报过多起同类案件，套路高度一致：骗子在交友软件上包装成事业有成的「高富帅」「白富美」，每天嘘寒问暖谈恋爱，等感情稳了，不经意透露自己在某个平台投资赚了钱，带着受害人一起「发财」。受害人先小赚并成功提现，放松警惕后把积蓄、甚至借来的钱全投进去，平台随即关闭，人也失联。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;谈感情取得信任&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;小额试投让你尝甜头&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;诱导大额充值&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;提现要交费 → 拉黑跑路&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;那个投资平台是骗子自己搭的，&lt;strong&gt;涨跌、余额都是后台改的数字&lt;/strong&gt;。你转进去的钱第一时间就被转走分赃，根本没做过任何投资。小额能提现，是为了钓你投大额——那点甜头，就是鱼饵。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;网上认识、没见过面，却很快确定恋爱关系&lt;/li&gt;
+                &lt;li&gt;对方主动教你投资、炒币、买彩票，说有「内幕」「漏洞」&lt;/li&gt;
+                &lt;li&gt;让你下载陌生 App 或点链接进不知名平台&lt;/li&gt;
+                &lt;li&gt;提现时要交保证金、税费、解冻费&lt;/li&gt;
+                &lt;li&gt;催你借钱、贷款、抵押房子加大投入&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;网恋对象只要一提投资，立刻拉黑。真感情不会带你下注，带你下注的一定不是感情。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s3&quot; data-title=&quot;3. 虚拟币 / 合约盘&quot;&gt;
+          &lt;h3&gt;3. 虚拟币 / 合约盘&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;真实案例&lt;/h4&gt;
+              &lt;p&gt;&lt;strong&gt;PlusToken&lt;/strong&gt;：打着「智能搬砖钱包」的旗号，存币进去每月给高额「收益」，还按拉人头分层返利，短短一年多席卷全球大量持币人。2019 年突然无法提币、团队跑路，后被公安机关打掉，主犯被判刑。它发的「收益」同样是后来者的币，本质就是穿了区块链外衣的资金盘。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你把真币转进去&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;换成平台里的假数字&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;币被转进骗子钱包&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;关平台 → 数字归零&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;假交易所里根本没有真实交易，K 线是画出来的。玩合约更狠：&lt;strong&gt;平台就是你的对手盘&lt;/strong&gt;，它能看到你的仓位，还能改价格，你「爆仓」亏掉的钱直接进它口袋。你以为在和市场斗，其实在和庄家斗，规则还是庄家定的。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;承诺月化百分之几十的固定「搬砖」「量化」收益&lt;/li&gt;
+                &lt;li&gt;拉人头分层返利，层级越多拿得越多&lt;/li&gt;
+                &lt;li&gt;平台、币种在任何正规渠道都查不到&lt;/li&gt;
+                &lt;li&gt;只能充值不能提币，或提币要交「手续费」解冻&lt;/li&gt;
+                &lt;li&gt;群里天天晒盈利截图，导师喊着「梭哈」&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;凡是承诺固定高收益的「币圈理财」，一律按资金盘处理。币价涨跌没人能保证，保证收益的一定是骗子。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s4&quot; data-title=&quot;4. 期货外汇喊单盘&quot;&gt;
+          &lt;h3&gt;4. 期货外汇喊单盘&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;典型案例&lt;/h4&gt;
+              &lt;p&gt;证监会和公安机关多次曝光非法期货、外汇平台案件：受害人被拉进直播群，「老师」天天讲课喊单，分析得头头是道。学员跟着在推荐的境外平台开户入金，起初小赚，后来「老师」带着重仓反向操作，几次就亏光。查获后发现，平台是嫌疑人自己搭建的，压根没接入真实市场，学员的亏损就是团伙的利润。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你入金到假平台&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;钱没进市场，在平台账上&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;「老师」喊你频繁交易、重仓&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你亏多少，他们赚多少&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;这是最阴的一点：&lt;strong&gt;你和平台是对手&lt;/strong&gt;。正规市场里你跟其他交易者成交；这种盘里，你亏的钱直接归平台，「老师」按你的亏损和手续费拿提成。所以他拼命喊你加仓、频繁进出——你交易越猛，他赚得越多。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;陌生人拉你进群听课，「老师」免费带单&lt;/li&gt;
+                &lt;li&gt;平台是境外的，查不到国内期货经营牌照&lt;/li&gt;
+                &lt;li&gt;入金转到个人账户或奇怪的第三方公司&lt;/li&gt;
+                &lt;li&gt;鼓励杠杆重仓、频繁交易，亏损后劝你「补仓翻本」&lt;/li&gt;
+                &lt;li&gt;盈利了想出金，各种理由拖延、扣费&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;国内合法期货公司名单在证监会官网可查，名单之外的平台一律不碰。外汇保证金在境内没有合法牌照，谁推谁是骗子。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s5&quot; data-title=&quot;5. 股票老师荐股盘&quot;&gt;
+          &lt;h3&gt;5. 股票老师荐股盘&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;真实案例&lt;/h4&gt;
+              &lt;p&gt;2018 年，证监会公布对电视股评人&lt;strong&gt;廖英强&lt;/strong&gt;的处罚：他利用节目主持人的影响力，先用自己的账户买入股票，再在节目里公开推荐，等股民跟风买入拉高股价后卖出获利——这种手法叫「抢帽子」交易，他被罚没约 1.29 亿元。电视上的名嘴尚且如此，微信群里自称「老师」「股神」的，套路只会更脏。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;庄家和「老师」先低价买好&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;免费荐股、晒收益聚人气&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你们跟风买入抬高股价&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;他们高位卖给你们&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;免费荐股只是第一步。后面两条收割路线：&lt;strong&gt;一是让你接盘&lt;/strong&gt;，他们提前埋伏的票靠你们的买单出货；&lt;strong&gt;二是收钱&lt;/strong&gt;，交几万「学费」进核心群、买「内幕票」，进去之后推荐的票一路跌，老师永远有下一只。真正的赚钱方法没人会免费教陌生人。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;主动加你好友、拉你进荐股群的「助理」&lt;/li&gt;
+                &lt;li&gt;天天晒盈利截图、学员转账感谢截图&lt;/li&gt;
+                &lt;li&gt;承诺「翻倍票」「内幕消息」「保证收益」&lt;/li&gt;
+                &lt;li&gt;免费一段时间后，开始收费、卖课、卖软件&lt;/li&gt;
+                &lt;li&gt;推荐的多是没听过的小盘股、冷门股&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;收费荐股必须持有证券投资咨询牌照，没牌照收费就是违法。股票自己研究，别把账户交给群里的「老师」。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s6&quot; data-title=&quot;6. 高息理财盘&quot;&gt;
+          &lt;h3&gt;6. 高息理财盘&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;真实案例&lt;/h4&gt;
+              &lt;p&gt;2018 年前后 P2P 网贷集中爆雷，大批平台一夜跑路。&lt;strong&gt;善林金融&lt;/strong&gt;是其中典型：在线下大量开门店、做广告，卖年化百分之十几的「理财产品」，2018 年老板投案自首，公安机关认定其非法集资达数百亿元。受害者很多是冲着「大公司、有门店、收益稳」去的中老年人。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你买「高息理财」&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;钱进公司自己的资金池&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;拆东墙补西墙付利息&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;新钱断档 → 跑路爆雷&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;算一笔账：银行定期才 1% 上下，正规理财也就百分之三四。它凭什么给你 15% 还保本？要么项目是编的，要么钱被挪去填别的窟窿。&lt;strong&gt;高出的那截利息，本身就是拿你的本金发的&lt;/strong&gt;——发到哪天本金被掏空，就爆雷。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;年化收益远高于银行理财，还白纸黑字写「保本」&lt;/li&gt;
+                &lt;li&gt;线下门店拉人送礼品、请吃饭、组织旅游&lt;/li&gt;
+                &lt;li&gt;产品投向含糊，只说「优质项目」「政府合作」&lt;/li&gt;
+                &lt;li&gt;在银保监、证监会渠道查不到发行机构牌照&lt;/li&gt;
+                &lt;li&gt;到期续投有额外奖励，劝你别取出来&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;牢记一句话：你看上的是利息，人家看上的是你的本金。超过 6% 就要打问号，超过 10% 基本可以扭头走。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s7&quot; data-title=&quot;7. 私募 / 量化保本盘&quot;&gt;
+          &lt;h3&gt;7. 私募 / 量化保本盘&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;真实案例&lt;/h4&gt;
+              &lt;p&gt;上海&lt;strong&gt;阜兴集团&lt;/strong&gt;旗下多家私募机构曾风光一时，发行了大量私募产品。2018 年资金链断裂爆雷，调查发现募集来的钱被老板朱一栋大量挪用，拿去炒股、操纵股价，投资人的钱被挥霍亏空。朱一栋最终被判无期徒刑，但普通投资人追回的钱只是零头。牌子再大、办公室再气派，钱被挪走了一样归零。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你认购「私募产品」&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;钱没按合同投项目&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;被挪去炒股、还债、消费&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;窟窿堵不上 → 爆雷&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;关键漏洞在&lt;strong&gt;钱和账不透明&lt;/strong&gt;：净值是它自己报的，投向是它自己说的，没有托管和审计盯着，老板就能随便挪。所谓「量化策略」「AI 交易」，很多只是 PPT 上的词，实际钱去了哪，只有老板自己知道。等你发现净值造假，钱早没了。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;承诺保本、固定收益——正规私募明文禁止承诺保本&lt;/li&gt;
+                &lt;li&gt;起投门槛远低于 100 万，还向普通人公开推销&lt;/li&gt;
+                &lt;li&gt;在中国证券投资基金业协会查不到备案&lt;/li&gt;
+                &lt;li&gt;钱打到个人账户或与产品无关的公司账户&lt;/li&gt;
+                &lt;li&gt;净值永远平稳上涨，从不回撤——好得不像真的&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;凡是承诺保本的「私募」，不用查，直接假。正规私募只向合格投资者非公开募集，起投 100 万起步，还必须提示风险。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s8&quot; data-title=&quot;8. 加盟实业盘&quot;&gt;
+          &lt;h3&gt;8. 加盟实业盘&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;真实案例&lt;/h4&gt;
+              &lt;p&gt;2021 年，上海警方破获「&lt;strong&gt;茶芝兰&lt;/strong&gt;」奶茶加盟诈骗案，涉案金额 7 亿多元。这个品牌背后是「快招公司」：雇人排队装火爆、伪造获奖证书、请人假冒明星代言，把根本没名气的牌子包装成网红爆款，专骗外地创业者交加盟费。全国大量加盟商交了几十万，开的店根本没生意，公司收完钱就不管了。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;包装一个「网红品牌」&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;收加盟费、设备费、材料费&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你的店死活与它无关&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;换个牌子继续招下一批&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;算清楚它的生意模式：&lt;strong&gt;它真正的客户不是喝奶茶的人，是你&lt;/strong&gt;。一家直营店辛辛苦苦一年赚的钱，不如签一个加盟商来得快。所以它全部精力都花在招商广告上，品牌寿命就一两年，赚够加盟费就换个新牌子重来。你的店能不能活，它根本不在乎。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;品牌突然爆火，但你身边从没见过它的店&lt;/li&gt;
+                &lt;li&gt;承诺「三个月回本」「托管经营、躺着赚钱」&lt;/li&gt;
+                &lt;li&gt;催你当场签约，过了今天优惠就没了&lt;/li&gt;
+                &lt;li&gt;设备、原料必须高价从总部买，明显贵于市场价&lt;/li&gt;
+                &lt;li&gt;公司成立时间很短，在商务部查不到特许经营备案&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;加盟前先去它的直营店蹲点数客流，再上商务部官网查特许经营备案。承诺稳赚的加盟，和承诺稳赚的理财，是同一种骗局。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s9&quot; data-title=&quot;9. 刷单返利&quot;&gt;
+          &lt;h3&gt;9. 刷单返利&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;典型案例&lt;/h4&gt;
+              &lt;p&gt;公安机关和国家反诈中心反复通报：刷单返利是发案量最高的诈骗类型之一。套路高度一致——在短视频、社交软件上发「兼职刷单、日赚几百」的广告，先派几单几十元的小任务，佣金秒到账；等你信了，换成几千上万的「组合任务」「连单任务」，让你先垫钱，做完却说操作失误、账户冻结，要再充钱才能一起提现，越陷越深，最后拉黑。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;小单返钱，让你尝到甜头&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;换大额「任务」，要你先垫钱&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;以出错、冻结为由让你继续充钱&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;钱够多了 → 拉黑跑路&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;记住一个事实：&lt;strong&gt;刷单本身就是违法的&lt;/strong&gt;，正规商家不会雇人刷单。前面返给你的小钱，是骗子自掏的鱼饵，成本早就从后面垫付的大钱里算好了。你垫出去的每一笔，都直接进了骗子的账户，没有任何「任务」在真实发生。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;网上招「兼职刷单、点赞、做任务」，日结高薪&lt;/li&gt;
+                &lt;li&gt;先返小钱建立信任，后来任务金额越来越大&lt;/li&gt;
+                &lt;li&gt;要你先垫钱、充值，才能「完成任务」提现&lt;/li&gt;
+                &lt;li&gt;提现时说操作失误、账户冻结，要再交钱解冻&lt;/li&gt;
+                &lt;li&gt;只用陌生 App 或链接操作，不走正规电商平台&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;凡是「先垫钱、后返利」的兼职，一律是诈骗。已经垫了钱，立刻停手报警——继续充钱「解冻」，只会亏得更多。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s10&quot; data-title=&quot;10. 假券商 / 假 App&quot;&gt;
+          &lt;h3&gt;10. 假券商 / 假 App&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;典型案例&lt;/h4&gt;
+              &lt;p&gt;证监会多次发布风险警示，曝光过假冒证券公司名义的非法 App 名单。这类骗局的做法是：仿冒知名券商的名字、图标和界面做一个假 App，通过短信链接、群二维码、陌生人发的安装包传播。受害人以为在正规券商开了户，往里转钱炒股，看到的行情和账户余额都是假的，钱一转进去就进了骗子的账户，想提现时才发现提不出来。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;仿冒正规券商做个假 App&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你下载注册，以为开了真户&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;转账入金，钱进骗子账户&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;提现被拒 → App 打不开&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;关键区别在钱的去向：正规券商的钱走&lt;strong&gt;银行第三方存管&lt;/strong&gt;，你转出是到自己绑定的银行卡；假 App 让你把钱转到某个公司账户或个人账户，钱离开你名下的那一刻就没了。App 里的涨跌数字再逼真，也只是骗子后台的一张表。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;App 不是从官方应用商店或券商官网下载的&lt;/li&gt;
+                &lt;li&gt;下载靠短信链接、群二维码、陌生人发的安装包&lt;/li&gt;
+                &lt;li&gt;入金要转到公司账户、个人账户，而不是银行存管&lt;/li&gt;
+                &lt;li&gt;名字、图标和知名券商高度相似，但细节对不上&lt;/li&gt;
+                &lt;li&gt;客服只在 App 内或社交软件联系，没有官方电话&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;开户只走券商官网和官方应用商店下载的 App，入金只走自己银行卡的第三方存管。来路不明的安装包，再像真的也别装。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s11&quot; data-title=&quot;11. 借贷杠杆炒股&quot;&gt;
+          &lt;h3&gt;11. 借贷杠杆炒股&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;典型情形&lt;/h4&gt;
+              &lt;p&gt;证监会长期警示场外配资风险：一些配资平台按 1 比 5、1 比 10 借钱给股民炒股，收高额利息。2015 年股市大幅下跌时，大量配资账户跌破平仓线被强制卖出，很多人不但本金亏光，还倒欠平台的钱。借消费贷、网贷、信用卡套现炒股的也一样——行情好的时候觉得自己是股神，跌一次就全明白了。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;爆仓逻辑：钱是怎么没的&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;借钱放大仓位，涨跌都放大几倍&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;股价小跌，本金先被吃掉一大块&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;跌到平仓线，被强制卖出&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;本金清零，还可能倒欠债&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;算笔账：10 倍杠杆，股价跌 10%，你的本金就是 &lt;strong&gt;100% 亏光&lt;/strong&gt;，连等它涨回来的机会都没有——跌到平仓线，系统直接替你卖了。没杠杆的人跌 10% 只是浮亏，扛得住；上了杠杆，一次普通的回调就能让你出局，还背上一身债。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;有人劝你配资、借钱、贷款来「放大收益」&lt;/li&gt;
+                &lt;li&gt;平台承诺低息借钱炒股、亏损不用你全担&lt;/li&gt;
+                &lt;li&gt;账户里有平仓线、预警线，跌了会被强卖&lt;/li&gt;
+                &lt;li&gt;场外配资平台——这类业务在国内本身就是非法的&lt;/li&gt;
+                &lt;li&gt;你开始用生活费、借来的钱补仓摊低成本&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;只用自己的闲钱炒股，亏光了也不影响生活。任何借钱炒股的建议，不管说得多好听，直接拒绝。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s12&quot; data-title=&quot;12. 追高炒热点&quot;&gt;
+          &lt;h3&gt;12. 追高炒热点&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;典型情形&lt;/h4&gt;
+              &lt;p&gt;每次市场出了热门概念——人工智能、新能源、某个风口板块——总有一批股票短期翻倍，新闻、群聊、短视频全在讲。大量新人这时候才听说、才冲进去，正好买在最高点附近。随后热点退潮，股价几个月阴跌回原地，追高的人套牢割肉。交易所的风险提示公告里，这类「短期涨幅过大、请投资者注意风险」的情形反复出现。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;套牢逻辑：钱亏在哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;热点爆发，股价已经涨了一大截&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;消息传到你耳朵里，热度最高&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你追高买入，早期资金开始卖出&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;热点退潮 → 高位套牢&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;这里没有骗子，亏钱亏在&lt;strong&gt;节奏&lt;/strong&gt;：等一条消息传到普通人耳朵里，往往已经是行情的后半段。你买的每一股，都是早进场的人卖给你的。股价涨不涨跟公司赚不赚钱脱了节，纯靠情绪撑着，情绪一散，跌得比涨得快。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;一只股票已经连涨多日，你才第一次听说它&lt;/li&gt;
+                &lt;li&gt;买它的理由是「大家都在买」「再不上车来不及」&lt;/li&gt;
+                &lt;li&gt;说不清这家公司靠什么赚钱、业绩怎么样&lt;/li&gt;
+                &lt;li&gt;群里、短视频里突然全在推同一只票&lt;/li&gt;
+                &lt;li&gt;涨的时候舍不得卖，跌了又慌着割肉&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;买之前先问自己：这家公司靠什么赚钱、现在的价格贵不贵。答不上来就别买。涨得越猛的，越要冷静——正股是真的，但买贵了照样亏钱。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;section class=&quot;guard&quot; aria-label=&quot;新人三不行动清单&quot;&gt;
+        &lt;button type=&quot;button&quot; class=&quot;sec-toggle&quot; id=&quot;guardToggle&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;guardBody&quot;&gt;
+          &lt;span class=&quot;sec-title&quot;&gt;新人三不 · 行动清单&lt;/span&gt;
+          &lt;span class=&quot;sec-count&quot;&gt;共 3 条&lt;/span&gt;
+          &lt;span class=&quot;sec-chev&quot; aria-hidden=&quot;true&quot;&gt;›&lt;/span&gt;
+        &lt;/button&gt;
+        &lt;div class=&quot;sec-body&quot; id=&quot;guardBody&quot; hidden&gt;
