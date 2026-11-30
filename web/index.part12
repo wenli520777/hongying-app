@@ -1,217 +1,4 @@
-  s += '<path d="' + dsTrailPath(Math.min(100, maxPoints), 100) + '" fill="none" stroke="rgba(10,24,18,0.55)" stroke-width="5" stroke-dasharray="12 10" stroke-linecap="round"/>';
-  if (maxPoints > 0){
-    s += '<path d="' + dsTrailPath(0, Math.min(100, maxPoints)) + '" fill="none" stroke="var(--ds-trail)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px rgba(255,178,36,0.9))"/>';
-  }
-  [10, 20, 30, 40, 50, 60, 70, 80, 90, 100].forEach(function(pt){
-    if (pt === 20 || pt === 50 || pt === 100) return;
-    var p = dsPosAtPoint(pt);
-    if (zoomed && (p.x < DS_ZOOM.x || p.x > DS_ZOOM.x + DS_ZOOM.w)) return;
-    var reached = pt <= frontier;
-    var stamp = stampAt[pt];
-    s += '<line x1="' + p.x + '" x2="' + p.x + '" y1="' + p.y + '" y2="' + (p.y - 20) + '" stroke-width="2.4" stroke="' + (reached ? "var(--ds-lamp)" : "rgba(10,24,18,0.6)") + '"/>';
-    s += '<path d="M' + p.x + ' ' + (p.y - 20) + ' l15 5 l-15 5 z" fill="' + (reached ? "var(--ds-lamp)" : "rgba(255,253,246,0.85)") + '" stroke="' + (reached ? "var(--ds-lamp)" : "rgba(10,24,18,0.55)") + '" stroke-width="1.4" stroke-linejoin="round"/>';
-    if (stamp){
-      s += '<text x="' + p.x + '" y="' + (p.y + 34) + '" text-anchor="middle" font-size="17" font-weight="700" class="ds-num" fill="var(--ds-lamp)" style="paint-order:stroke;stroke:rgba(8,18,14,0.6);stroke-width:4">' + dsEsc(dsFmtStamp(stamp)) + '</text>';
-    } else {
-      s += '<text x="' + p.x + '" y="' + (p.y + 32) + '" text-anchor="middle" font-size="15" class="ds-num" fill="rgba(255,253,246,0.95)" style="paint-order:stroke;stroke:rgba(8,18,14,0.55);stroke-width:4">' + (pt * 100).toLocaleString("en-US") + '亿</text>';
-    }
-  });
-  DS_PLATFORMS.forEach(function(pl){
-    var p = dsPosAtPoint(pl.point);
-    var label = DS_CAMP_LABELS[pl.point];
-    var reached = maxPoints >= pl.point;
-    var target = shares != null ? "$" + (pl.capUsd / shares).toLocaleString("en-US", { maximumFractionDigits: 0 }) : pl.capLabel;
-    if (reached){
-      s += '<circle cx="' + p.x + '" cy="' + p.y + '" r="13" class="ds-lamp-halo" fill="var(--ds-lamp)"/>';
-      s += '<circle cx="' + p.x + '" cy="' + p.y + '" r="13" class="ds-lamp-halo" fill="var(--ds-lamp)" style="animation-delay:0.5s"/>';
-    }
-    s += '<circle cx="' + p.x + '" cy="' + p.y + '" r="9" fill="' + (reached ? "var(--ds-lamp)" : "rgba(255,253,246,0.9)") + '" stroke="' + (reached ? "var(--ds-lamp)" : "rgba(10,24,18,0.6)") + '" stroke-width="2.4"' + (reached ? ' class="ds-lamp-core"' : "") + '/>';
-    s += '<text x="' + label.x + '" y="' + label.y + '" text-anchor="' + label.anchor + '" font-size="27" font-weight="700" class="ds-display" fill="' + (reached ? "var(--ds-lamp)" : "#fffdf6") + '" style="paint-order:stroke;stroke:rgba(8,18,14,0.6);stroke-width:5">' + pl.mark + ' 营地 ' + dsEsc(target) + '</text>';
-    var reachedTxt = "";
-    if (reached && mountain.reachedAt){
-      var ra = pl.point === 20 ? mountain.reachedAt.p20 : pl.point === 50 ? mountain.reachedAt.p50 : mountain.reachedAt.p100;
-      if (ra) reachedTxt = " · 已到达 " + dsFmtDay(ra);
-    }
-    s += '<text x="' + label.x + '" y="' + (label.y + 28) + '" text-anchor="' + label.anchor + '" font-size="18" class="ds-num" fill="rgba(255,253,246,0.92)" style="paint-order:stroke;stroke:rgba(8,18,14,0.55);stroke-width:4">市值 ' + pl.capFull + dsEsc(reachedTxt) + '</text>';
-  });
-  if (mountain.marketCapUsd != null){
-    var av = dsAvatarSrc();
-    s += '<circle cx="' + cur.x + '" cy="' + cur.y + '" r="15" class="ds-climber-halo" fill="var(--ds-trail)"/>';
-    s += '<clipPath id="ds-av-clip"><circle cx="' + cur.x + '" cy="' + cur.y + '" r="13.5"/></clipPath>';
-    s += '<circle cx="' + cur.x + '" cy="' + cur.y + '" r="13.5" fill="#22345c"/>';
-    s += '<image href="' + dsEsc(av.src) + '" x="' + (cur.x - 14) + '" y="' + (cur.y - 14) + '" width="28" height="28" preserveAspectRatio="' + (av.top ? "xMidYMin" : "xMidYMid") + ' slice" clip-path="url(#ds-av-clip)"/>';
-    s += '<circle cx="' + cur.x + '" cy="' + cur.y + '" r="14" fill="none" stroke="#fffdf6" stroke-width="3.5"/>';
-    s += '<text x="' + Math.min(1130, Math.max(70, cur.x + 26)) + '" y="' + (cur.y + 16) + '" font-size="24" font-weight="700" class="ds-display" fill="#fffdf6" style="paint-order:stroke;stroke:rgba(8,18,14,0.65);stroke-width:5">现在 ' + dsEsc(priceLabel) + '</text>';
-  }
-  svg.innerHTML = s;
-  document.getElementById("ds-view-local").className = DS.view === "local" ? "on" : "";
-  document.getElementById("ds-view-local").setAttribute("aria-pressed", DS.view === "local" ? "true" : "false");
-  document.getElementById("ds-view-full").className = DS.view === "full" ? "on" : "";
-  document.getElementById("ds-view-full").setAttribute("aria-pressed", DS.view === "full" ? "true" : "false");
-}
-function dsRenderHeroInfo(){
-  var data = DS.data, mountain = data.mountain, shares = dsSharesOf(data);
-  var currentPoints = mountain.marketCapUsd != null ? mountain.marketCapUsd / DS_POINT_USD : 0;
-  var maxPoints = mountain.maxMarketCapUsd / DS_POINT_USD;
-  var nextPlatform = null;
-  if (mountain.marketCapUsd != null){
-    for (var i = 0; i < DS_PLATFORMS.length; i++){ if (DS_PLATFORMS[i].capUsd > mountain.marketCapUsd){ nextPlatform = DS_PLATFORMS[i]; break; } }
-  }
-  var h = '<div class="ds-hero-top"><div>';
-  h += '<p class="ds-cap-label">CRCL 当前市值（美元）</p>';
-  if (mountain.marketCapUsd != null){
-    h += '<p class="ds-num ds-cap-big">' + dsFmtYi(mountain.marketCapUsd) + '<span class="ds-cap-unit">美元</span></p>';
-    h += '<p class="ds-num ds-cap-line">股价 ' + (mountain.price != null ? "$" + mountain.price.toFixed(2) : "—");
-    if (mountain.changePercent != null){
-      h += '<span style="margin-left:8px;color:' + (mountain.changePercent >= 0 ? "var(--ds-up)" : "var(--ds-down)") + '">' + (mountain.changePercent >= 0 ? "+" : "") + mountain.changePercent.toFixed(2) + '%</span>';
-    }
-    h += '<span style="margin:0 8px">·</span>现在走到第 <strong>' + currentPoints.toFixed(2) + '</strong> 点<span style="margin:0 8px">·</span>历史最高第 <strong>' + maxPoints.toFixed(2) + '</strong> 点';
-    if (mountain.maxEstimated) h += '<span>（按当前股本 × 历史日收盘估算）</span>';
-    h += '</p>';
-  } else {
-    h += '<p class="ds-display" style="font-size:20px;font-weight:700;margin-top:4px">还没有取到市值数据</p>';
-  }
-  h += '</div>';
-  h += '<button type="button" class="ds-refreshbtn" id="ds-refresh" aria-label="刷新全部数据"' + (DS.loading ? " disabled" : "") + '>' + (DS.loading ? "刷新中…" : "刷新") + '</button>';
-  h += '</div>';
-  if (nextPlatform && mountain.marketCapUsd != null){
-    h += '<p class="ds-num ds-nextline">距' + nextPlatform.name + '（' + nextPlatform.capLabel + '）还差 <strong>' + dsFmtYi(nextPlatform.capUsd - mountain.marketCapUsd) + '</strong>，还要涨约 <strong>' + (nextPlatform.capUsd / mountain.marketCapUsd).toFixed(1) + ' 倍</strong>';
-    if (shares != null) h += '，股价要涨到 <strong>$' + (nextPlatform.capUsd / shares).toLocaleString("en-US", { maximumFractionDigits: 0 }) + '</strong>';
-    h += '</p>';
-  } else if (mountain.marketCapUsd != null){
-    h += '<p class="ds-nextline">三个里程碑已全部到达。</p>';
-  }
-  if (DS.refreshError) h += '<p class="ds-errline">' + dsEsc(DS.refreshError) + '</p>';
-  if (mountain.refreshError) h += '<p class="ds-errline">这次没刷到新行情（' + dsEsc(mountain.refreshError) + '），山上是上次的位置。</p>';
-  h += '<div class="ds-legend">'
-    + '<span><span class="ds-sw"></span>走过的路（金线）</span>'
-    + '<span><span class="ds-sw-dash"></span>前面的路（虚线）</span>'
-    + '<span>小旗子：每 1,000 亿一步 · 营地：里程碑</span>'
-    + '</div>';
-  var box = document.getElementById("ds-hero-info");
-  box.innerHTML = h;
-  var btn = document.getElementById("ds-refresh");
-  if (btn) btn.addEventListener("click", function(){ dsLoad(true); });
-}
-function dsRenderMiles(){
-  var data = DS.data, mountain = data.mountain, shares = dsSharesOf(data);
-  var maxPoints = mountain.maxMarketCapUsd / DS_POINT_USD;
-  var h = "";
-  DS_PLATFORMS.forEach(function(pl){
-    var reached = maxPoints >= pl.point;
-    var reachedAt = pl.point === 20 ? mountain.reachedAt.p20 : pl.point === 50 ? mountain.reachedAt.p50 : mountain.reachedAt.p100;
-    var equivPrice = shares != null ? pl.capUsd / shares : null;
-    var multiple = (mountain.marketCapUsd != null && mountain.marketCapUsd > 0) ? pl.capUsd / mountain.marketCapUsd : null;
-    h += '<article class="ds-mile"><div class="ds-mile-head">'
-      + '<h3>' + pl.name + '<span class="ds-num ds-pt">第 ' + pl.point + ' 点</span></h3>'
-      + '<span class="ds-mile-state" style="color:' + (reached ? "var(--ds-lamp)" : "var(--ds-dim)") + '">' + (reached ? "已到达" + (reachedAt ? " · " + dsFmtDay(reachedAt) : "") : "未到达") + '</span>'
-      + '</div>'
-      + '<p class="ds-num ds-mile-price">' + (equivPrice != null ? "$" + equivPrice.toLocaleString("en-US", { maximumFractionDigits: 0 }) : "—") + '</p>'
-      + '<p class="ds-mile-note">股价到这里 = 市值 ' + pl.capFull + (multiple != null && !reached ? " · 是现在的约 " + multiple.toFixed(1) + " 倍" : "") + '</p>'
-      + '</article>';
-  });
-  document.getElementById("ds-miles").innerHTML = h;
-}
-function dsRenderCross(){
-  var mountain = DS.data.mountain;
-  var maxPoints = mountain.maxMarketCapUsd / DS_POINT_USD;
-  var h = '<h2 class="ds-cross-head">过 1,000 亿记录<span>每过一个 1,000 亿美元记一次日期</span></h2>';
-  if (mountain.milestones.length > 0){
-    h += '<ol class="ds-cross-list">';
-    mountain.milestones.forEach(function(m){
-      h += '<li><span class="ds-num" style="font-size:14px">过 ' + dsEsc(m.label) + '<span style="margin-left:8px;color:var(--ds-dim)">第 ' + m.point + ' 点</span></span>'
-        + '<span class="ds-num" style="flex-shrink:0;font-size:14px;font-weight:700;color:var(--ds-lamp)">' + dsFmtDay(m.reachedAt) + '</span></li>';
-    });
-    h += '</ol>';
-  } else {
-    h += '<p class="ds-cross-empty">还没过第一个 1,000 亿（第 10 点）。历史最高到第 ' + maxPoints.toFixed(2) + ' 点，过了会在这里记上日期。</p>';
-  }
-  document.getElementById("ds-cross").innerHTML = h;
-}
-function dsRenderTier(){
-  var box = document.getElementById("ds-tier");
-  var tier = DS.data.usdcTier;
-  var h = '<h2>USDC 体力 · 20 日档位</h2><p class="ds-sub">发行量 20 日变化率五档（与每日 USDT/USDC 日报同口径）</p><div class="ds-cardbody">';
-  if (!tier){
-    h += '<p class="ds-empty">历史序列不足 21 天，档位暂缺。</p></div>';
-    box.innerHTML = h;
-    return;
-  }
-  var active = null;
-  DS_TIERS.forEach(function(t){ if (t.t === tier.tier) active = t; });
-  var color = active ? active.color : "var(--ds-dim)";
-  h += '<div class="ds-tier-row">'
-    + '<span aria-hidden="true" class="ds-tier-dot' + (tier.tier === 5 ? " ds-lamp-core" : "") + '" style="background:' + color + ';box-shadow:0 0 14px ' + color + '"></span>'
-    + '<p class="ds-num ds-tier-pct" style="color:' + (tier.change20dPct >= 0 ? "var(--ds-up)" : "var(--ds-down)") + '">' + dsFmtPct(tier.change20dPct) + '</p>'
-    + '<p class="ds-tier-pill" style="background:' + color + '">第 ' + tier.tier + ' 档</p>'
-    + (tier.tier === 5 ? '<p class="ds-tier-green" style="color:var(--ds-up)">绿灯亮</p>' : "")
-    + '</div>';
-  h += '<div class="ds-tier-cells">';
-  DS_TIERS.forEach(function(t){
-    var on = tier.tier === t.t;
-    h += '<div class="ds-tier-cell" style="background:' + t.color + ';opacity:' + (on ? 1 : 0.28) + (on ? ';outline:2px solid var(--ds-text);outline-offset:1px' : "") + '">'
-      + '<p class="ds-tn">档' + t.t + '</p><p class="ds-num ds-tr">' + t.range + '</p></div>';
-  });
-  h += '</div>';
-  h += '<p class="ds-tier-note">档位是登山的体力：翻到档 5（≥ +2.0%）亮绿灯，是你定的「发行量重新扩张」转折标准；还在低档位就是体力没恢复。</p>';
-  h += '</div>';
-  box.innerHTML = h;
-}
-function dsRenderRatio(){
-  var box = document.getElementById("ds-ratio");
-  var crcl = DS.data.crcl;
-  var h = '<h2>CRCL 估值倍数</h2><p class="ds-sub">CRCL 市值 ÷ USDC 发行量 · 一条刻度看现在压在多低</p><div class="ds-cardbody">';
-  if (!crcl){
-    h += '<p class="ds-empty">CRCL 行情通道暂时不可用，倍数暂缺；点上方「刷新」可重试。</p></div>';
-    box.innerHTML = h;
-    return;
-  }
-  var usdcNow = 0;
-  DS.data.coins.forEach(function(c){ if (c.symbol === "USDC") usdcNow = c.current; });
-  var high = crcl.extremes ? crcl.extremes.high : null;
-  var low = crcl.extremes ? crcl.extremes.low : null;
-  var scaleMax = Math.max(1.2, (high ? high.ratio : 1) * 1.1);
-  function pos(r){ return Math.min(100, Math.max(0, (r / scaleMax) * 100)).toFixed(2) + "%"; }
-  function impliedAt(r){ return crcl.shares > 0 ? (r * usdcNow) / crcl.shares : null; }
-  var markers = [];
-  if (low) markers.push({ ratio: low.ratio, label: "历史最低 " + low.ratio.toFixed(2) + "x", color: "var(--ds-down)", below: true });
-  markers.push({ ratio: crcl.ratioNow, label: "现在 " + crcl.ratioNow.toFixed(3) + "x", color: "var(--ds-accent)", bold: true });
-  markers.push({ ratio: 1, label: "1.0x 平价", color: "var(--ds-dim)", below: true });
-  if (high && Math.abs(high.ratio - 1) > 0.005) markers.push({ ratio: high.ratio, label: "历史最高 " + high.ratio.toFixed(2) + "x", color: "var(--ds-up)" });
-  h += '<div class="ds-ratio-top"><p class="ds-num ds-ratio-big">' + crcl.ratioNow.toFixed(3) + 'x</p>'
-    + '<p class="ds-num ds-ratio-sub">CRCL $' + crcl.price.toFixed(2) + ' · 市值 ' + dsFmtUsd(crcl.marketCap) + '</p></div>';
-  /* 标签防重叠：位置太近（<7%）的标记把标签左右拉开；标签离竖线 30px 不穿字 */
-  markers.forEach(function(m){ m.p = Math.min(100, Math.max(0, (m.ratio / scaleMax) * 100)); m.shift = 0; });
-  var srt = markers.slice().sort(function(a, b){ return a.p - b.p; });
-  for (var mi = 1; mi < srt.length; mi++){
-    var gap = srt[mi].p - srt[mi - 1].p;
-    if (gap < 7){
-      var need = (7 - gap) * 3 + 24;
-      var leftRoom = Math.max(0, srt[mi - 1].p * 3 - 44);
-      var lMove = Math.min(need / 2, leftRoom);
-      srt[mi - 1].shift -= lMove;
-      srt[mi].shift += need - lMove;
-    }
-  }
-  h += '<div class="ds-scale">';
-  markers.forEach(function(m){
-    h += '<div class="ds-scale-marker" style="left:' + pos(m.ratio) + '">'
-      + '<span class="ds-scale-tick" style="background:' + m.color + '"></span>'
-      + '<span class="ds-num ds-scale-label" style="color:' + m.color + (m.bold ? ';font-weight:700' : "") + ';' + (m.below ? "top:30px" : "bottom:30px") + ';transform:translateX(calc(-50% + ' + Math.round(m.shift) + 'px))">' + dsEsc(m.label) + '</span></div>';
-  });
-  h += '</div>';
-  h += '<div class="ds-num ds-ratio-meta">';
-  if (high) h += '<span>最高 <span style="font-weight:500;color:var(--ds-up)">' + high.ratio.toFixed(2) + 'x</span> <span style="color:var(--ds-dim)">' + dsEsc(high.date) + '</span></span>';
-  if (low) h += '<span>最低 <span style="font-weight:500;color:var(--ds-down)">' + low.ratio.toFixed(2) + 'x</span> <span style="color:var(--ds-dim)">' + dsEsc(low.date) + '</span></span>';
-  h += '<span style="color:var(--ds-dim)">股本 ' + (crcl.shares / 1e8).toFixed(2) + ' 亿股'
-    + (crcl.sharesAsOf ? " · " + dsEsc(crcl.sharesAsOf) : "")
-    + (crcl.sharesSource === "live" ? " · Yahoo 实时股本" : crcl.sharesSource === "cache" ? " · 本次未拉到，沿用上次缓存" : crcl.sharesSource === "est" ? " · 实时股本未拉到，按市值反推估算" : "")
-    + '</span></div>';
-  if (crcl.levels.length > 0){
-    h += '<div class="ds-levels">';
-    crcl.levels.forEach(function(lv){
-      h += '<p class="ds-num"><span style="color:var(--ds-dim)">' + (Math.abs(lv.ratio - 1) < 0.001 ? "拉到 1.0x（平价）" : "回到历史最高 " + lv.ratio.toFixed(2) + "x") + '</span>'
-        + '<span>股价约 $' + lv.impliedPrice.toFixed(2) + ' · <span style="color:' + (lv.changePct >= 0 ? "var(--ds-up)" : "var(--ds-down)") + '">' + dsFmtPct(lv.changePct, Math.abs(lv.changePct) >= 100 ? 0 : 1) + '</span></span></p>';
+>= 0 ? "var(--ds-up)" : "var(--ds-down)") + '">' + dsFmtPct(lv.changePct, Math.abs(lv.changePct) >= 100 ? 0 : 1) + '</span></span></p>';
     });
     if (low && impliedAt(low.ratio) != null){
       h += '<p class="ds-num"><span style="color:var(--ds-dim)">历史最低 ' + low.ratio.toFixed(2) + 'x 对应</span><span>股价约 $' + impliedAt(low.ratio).toFixed(2) + '</span></p>';
@@ -1310,3 +1097,152 @@ function drawOn(ctx, W, H, upto, opts){
               : sim.items.every(function(x){ return !isAShare(x.sym); }) ? "$" : "";
   var dom = frameDomain(upto), mn=dom[0], mx=dom[1];
   var X = function(i){ return L + pw * (sim.timeline.length<=1 ? 0 : i/(sim.timeline.length-1)); };
+  var Y = function(v){ return T + ph * (1 - (v-mn)/(mx-mn)); };
+  // ticks: exactly 5 over the frame domain (follows current frame only)
+  ctx.font = Math.round(12*sc) + "px sans-serif"; ctx.textAlign="right"; ctx.textBaseline="middle";
+  for (var g=0; g<=4; g++){
+    var v = mn + (mx-mn)*g/4, y = Y(v);
+    ctx.strokeStyle = dark ? "rgba(140,165,200,.16)" : "rgba(40,60,100,.13)";
+    ctx.setLineDash([4*sc,5*sc]); ctx.beginPath(); ctx.moveTo(L,y); ctx.lineTo(L+pw,y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = dark ? "#93a5c0" : "#5b6a84";
+    ctx.fillText(fmtMoney(v, axisCur), L-7*sc, y);
+  }
+  if (mn < 0 && mx > 0){ ctx.strokeStyle = dark ? "rgba(200,215,240,.35)" : "rgba(40,60,100,.3)"; ctx.beginPath(); ctx.moveTo(L,Y(0)); ctx.lineTo(L+pw,Y(0)); ctx.stroke(); }
+  // lines
+  var ends = [];
+  var heads = [];
+  var bothOn = S.dcaOn && S.lumpOn;
+  sim.items.forEach(function(it){
+    /* v13: all lines solid; each (symbol, strategy) has its own color.
+       Lines start at the symbol's first in-range index (its listing when
+       later than the range start) instead of drawing flat zeros. */
+    function series(get, color, width, tag){
+      var sIdx = (typeof it.startIdx === "number" && it.startIdx > 0) ? it.startIdx : 0;
+      if (upto < sIdx) return; // symbol not listed yet at this frame
+      ctx.strokeStyle = color; ctx.lineWidth = width*sc; ctx.setLineDash([]);
+      ctx.lineJoin="round"; ctx.beginPath();
+      for (var i=sIdx;i<=upto;i++){ var x=X(i), y=Y(get(i)); if (i===sIdx) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+      ctx.stroke(); ctx.setLineDash([]);
+      var lastV = get(upto);
+      /* v13: A-share end labels show the Chinese stock name, not the
+         numeric code (falls back to the code when no name is known);
+         US symbols keep their ticker. */
+      var disp = it.sym;
+      if (isAShare(it.sym)){ var cn = nameOf(it.sym)[2]; if (cn) disp = cn; }
+      ends.push({ label: disp + (bothOn ? " " + tag : "") + " " + fmtMoney(lastV, curOf(it.sym)), y: Y(lastV), color: color, endY: Y(lastV) });
+      heads.push({ x: X(upto), y: Y(lastV), color: color });
+    }
+    if (S.dcaOn) series(function(i){ return it.dcaVal[i]-it.dcaInv[i]; }, it.colorDca || it.color, 3.2, "定投");
+    if (S.lumpOn) series(function(i){ return it.lumpVal[i]-it.lumpPrincipal; }, it.colorLump || it.color, 2.6, "一次性");
+  });
+  // bold head dot on each line at the current frame (same color as the line,
+  // clearly thicker than the stroke, with a soft halo) — follows the line
+  // head while playing/dragging; drawOn is shared with video export.
+  var headR = Math.max(5.5*sc, W * 0.011);
+  heads.forEach(function(h){
+    ctx.fillStyle = h.color; ctx.globalAlpha = .18;
+    ctx.beginPath(); ctx.arc(h.x, h.y, headR * 1.7, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(h.x, h.y, headR, 0, 7); ctx.fill();
+    ctx.strokeStyle = dark ? "#0e1626" : "#ffffff"; ctx.lineWidth = 1.5*sc;
+    ctx.beginPath(); ctx.arc(h.x, h.y, headR, 0, 7); ctx.stroke();
+  });
+  // end labels: forced spacing + leader lines
+  ends.sort(function(a,b){ return a.y-b.y; });
+  var minGap = 19*sc;
+  for (var a=1;a<ends.length;a++) if (ends[a].y - ends[a-1].y < minGap) ends[a].y = ends[a-1].y + minGap;
+  for (var b=ends.length-2;b>=0;b--) if (ends[b+1].y - ends[b].y < minGap) ends[b].y = ends[b+1].y - minGap;
+  ends.forEach(function(e){
+    if (Math.abs(e.y - e.endY) > 5*sc){
+      ctx.strokeStyle = e.color; ctx.globalAlpha=.55; ctx.lineWidth=1*sc;
+      ctx.beginPath(); ctx.moveTo(L+pw+3*sc, e.endY); ctx.lineTo(L+pw+10*sc, e.y); ctx.stroke(); ctx.globalAlpha=1;
+      ctx.fillStyle = e.color; ctx.beginPath(); ctx.arc(L+pw+2*sc, e.endY, 3*sc, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = e.color; ctx.font = "700 " + (13.5*sc) + "px sans-serif"; ctx.textAlign="left"; ctx.textBaseline="middle";
+    ctx.fillText(e.label, L+pw+12*sc, e.y);
+  });
+}
+var canvas = $("chart"), cctx = canvas.getContext("2d");
+function resizeChart(){
+  var box = $("canvasbox"); if (!box || pageDca.classList.contains("hidden")) return;
+  var w = box.clientWidth;
+  var rows = sim ? sim.items.length : S.symbols.length;
+  var h = Math.max(300, Math.min(470, 300 + (3 - Math.min(3, Math.max(1,rows))) * 62));
+  var dpr = window.devicePixelRatio || 1;
+  canvas.style.height = h + "px";
+  canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+  cctx.setTransform(dpr,0,0,dpr,0,0);
+  canvas._w = w; canvas._h = h;
+}
+function drawFrame(){
+  if (!canvas._w) resizeChart();
+  if (!canvas._w) return;
+  drawOn(cctx, canvas._w, canvas._h, frame, {});
+  renderHead(); renderCards();
+}
+function curDateLabel(){
+  if (!sim || !sim.timeline.length) return "—";
+  var d = sim.timeline[Math.min(frame, sim.timeline.length-1)];
+  if (S.period === "1mo") return fmtYM(d);
+  return fmtDate(d);
+}
+function progUnit(){ return S.period==="1mo"?"个月":S.period==="1wk"?"周":"天"; }
+function progYears(n){ var y = S.period==="1mo" ? n/12 : S.period==="1wk" ? n*7/365.25 : n/365.25; return y.toFixed(1); }
+function renderHead(){
+  $("dca-date").textContent = curDateLabel();
+  if (sim && sim.timeline.length){
+    $("dca-frameinfo").textContent = (frame+1) + "/" + sim.timeline.length + progUnit() + " · 约" + progYears(frame+1) + "年" +
+      " · " + (S.dcaOn ? "定投" : "") + (S.dcaOn && S.lumpOn ? " / " : "") + (S.lumpOn ? "一次性" : "") + "（颜色区分）";
+  }
+}
+/* 定投年化（资金加权 XIRR）：每笔投入按实际投入时间折现，解内部收益率再年化。
+   一次性投入是单笔，XIRR 与总收益开根同值，故一次性仍走原公式。 */
+function xirrAnn(it, i){
+  var val = it.dcaVal[i];
+  if (!(val > 0) || !sim || !sim.timeline.length) return null;
+  it._annCache = it._annCache || {};
+  if (i in it._annCache) return it._annCache[i];
+  var flows = [], prev = 0;
+  for (var j = 0; j <= i; j++){
+    var invJ = it.dcaInv[j];
+    if (invJ > prev) flows.push({ t: sim.timeline[j].getTime(), amt: invJ - prev });
+    prev = invJ;
+  }
+  var out = null;
+  if (flows.length){
+    var t0 = flows[0].t, tT = sim.timeline[i].getTime();
+    var YR = 365.25*864e5;
+    if ((tT - t0) / YR > 0.05){
+      var npv = function(r){
+        var s2 = val / Math.pow(1+r, (tT-t0)/YR);
+        for (var k = 0; k < flows.length; k++) s2 -= flows[k].amt / Math.pow(1+r, (flows[k].t-t0)/YR);
+        return s2;
+      };
+      var lo = -0.9999, hi = 10, flo = npv(lo), fhi = npv(hi);
+      if (isFinite(flo) && isFinite(fhi) && flo > 0 && fhi < 0){
+        for (var n = 0; n < 80; n++){ var mid = (lo+hi)/2; if (npv(mid) > 0) lo = mid; else hi = mid; }
+        out = (lo+hi)/2;
+      }
+    }
+  }
+  it._annCache[i] = out;
+  return out;
+}
+function stratStats(it, i, which){
+  var val, inv, dd;
+  var sIdx = (typeof it.startIdx === "number" && it.startIdx > 0) ? it.startIdx : 0;
+  if (which === "dca"){ val = it.dcaVal[i]; inv = it.dcaInv[i]; dd = it.dcaDD[i]; }
+  else { val = it.lumpVal[i]; inv = i >= sIdx ? it.lumpPrincipal : 0; dd = it.lumpDD[i]; }
+  var ret = inv > 0 ? (val-inv)/inv : 0;
+  var years = 0;
+  /* 年化按该品种自己的起始（首选起始月或其上市月，取晚者）算 */
+  if (sim && sim.timeline.length > 1) years = (sim.timeline[i].getTime() - sim.timeline[sIdx].getTime()) / (365.25*864e5);
+  var ann = null;
+  if (which === "dca") ann = xirrAnn(it, i);
+  else ann = (inv > 0 && val > 0 && years > 0.05) ? Math.pow(val/inv, 1/years) - 1 : null;
+  return { val:val, inv:inv, ret:ret, ann:ann, dd:dd };
+}
+function pct(v){ return (v*100).toFixed(1) + "%"; }
+function renderCards(){
+  var box = $("cards"); box.innerHTML = "";
+  if (

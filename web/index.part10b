@@ -1,131 +1,4 @@
-        &lt;p class=&quot;hint&quot;&gt;骗局花样再多，守住这三条，绝大多数都近不了身。点开任意一条，弹窗里看为什么、违反了会出什么事，还有 50 多个案例可翻。最后附一个查平台真假的方法。&lt;/p&gt;
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;g1&quot; data-title=&quot;一不：不给陌生人转账&quot;&gt;
-          &lt;h3&gt;一不：不给陌生人转账&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看为什么 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;这条是什么意思&lt;/h4&gt;
-              &lt;p&gt;没见过面的人、群里认识的人，只要让你转钱，&lt;strong&gt;先默认是骗子&lt;/strong&gt;。转账之前，停下来核实对方到底是谁：用你原来存的联系方式打电话确认，别用对方新给的号码和账号。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;违反了会怎样&lt;/h4&gt;
-              &lt;p&gt;钱一旦转进陌生账户，几分钟内就被分转、取现，追回来的希望很小。更惨的是「帮忙过账」——你以为只是转手帮个忙，实际成了骗子洗钱的一环，还可能惹上官司。下面案例库里，都是违反这一条出的事。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;守住这一条&lt;/h4&gt;
-              &lt;p&gt;凡是催你「马上转、别声张、别打电话核实」的，越急越要停。先停十分钟核实身份，能拦下绝大多数转账诈骗。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;g2&quot; data-title=&quot;二不：不下陌生 App&quot;&gt;
-          &lt;h3&gt;二不：不下陌生 App&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看为什么 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;这条是什么意思&lt;/h4&gt;
-              &lt;p&gt;别人发链接、二维码、安装包让你装的投资、理财、炒股、客服 App，&lt;strong&gt;一律不装&lt;/strong&gt;。软件只从手机官方应用商店和机构官网下载，别的地方来的，再像真的也是假的。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;违反了会怎样&lt;/h4&gt;
-              &lt;p&gt;假 App 里看到的余额、涨跌全是骗子后台改的数字，你转进去的钱直接进了骗子的账户；有的还会偷读短信验证码、盗刷银行卡。装错一个 App，等于把钱包钥匙交到骗子手里。下面案例库里，都是从一个安装包开始出事的。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;守住这一条&lt;/h4&gt;
-              &lt;p&gt;下载之前先停一下：这个软件在官方应用商店里搜得到吗？官网对得上吗？对不上，立刻删掉链接，别点安装。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;g3&quot; data-title=&quot;三不：提现要先交钱的，一律不交&quot;&gt;
-          &lt;h3&gt;三不：提现要先交钱的，一律不交&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看为什么 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;这条是什么意思&lt;/h4&gt;
-              &lt;p&gt;提现、领奖、放款之前，要你先交保证金、税费、解冻费、手续费的，&lt;strong&gt;全是骗局&lt;/strong&gt;。真平台有费用也是直接从余额里扣，从不让你另外打钱——交了第一笔，就有第二笔、第三笔等着你。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;违反了会怎样&lt;/h4&gt;
-              &lt;p&gt;账户里显示的「余额」本来就是假的，是骗子写给你看的数字。你交的每一笔费用，才是真实转出去的钱。很多人为了「把前面的钱捞回来」，连交四五笔、甚至借网贷来交，最后亏得比本金还多。下面案例库里，都是从第一笔「解冻费」开始陷进去的。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;守住这一条&lt;/h4&gt;
-              &lt;p&gt;看到「先交钱才能提现」这句话，立刻停手，一分钱不交。已经交了的，马上报警——继续交，只会亏得更多。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;check&quot; data-title=&quot;怎么查一个平台是真是假&quot;&gt;
-          &lt;h3&gt;附：怎么查一个平台是真是假&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看查询方法 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;查券商牌照&lt;/h4&gt;
-              &lt;p&gt;打开中国证监会官网（csrc.gov.cn），在「合法机构名录」里查这家公司有没有证券、期货经营牌照。查不到的，就是假平台。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;查 App 来源&lt;/h4&gt;
-              &lt;p&gt;银行、券商的 App，只从手机官方应用商店或银行、券商官网下载；官网上一般都有下载二维码和客服电话，对不上就是假的。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;查私募备案&lt;/h4&gt;
-              &lt;p&gt;私募产品在中国证券投资基金业协会官网（amac.org.cn）能查到备案，查不到的不要买。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-        &lt;/div&gt;
-      &lt;/section&gt;
-
-      &lt;section class=&quot;exam&quot; id=&quot;examSection&quot; aria-label=&quot;模拟考试&quot;&gt;
-        &lt;div class=&quot;exam-main&quot;&gt;
-          &lt;h2&gt;模拟考试&lt;/h2&gt;
-          &lt;p class=&quot;exam-status&quot; id=&quot;examStatus&quot;&gt;&lt;/p&gt;
-        &lt;/div&gt;
-        &lt;button type=&quot;button&quot; class=&quot;start-btn&quot; id=&quot;examStart&quot;&gt;开始考试&lt;/button&gt;
-      &lt;/section&gt;
-
-      &lt;section class=&quot;askai&quot; aria-label=&quot;不确定就问AI&quot;&gt;
-        &lt;h2&gt;拿不准？先问 AI&lt;/h2&gt;
-        &lt;p class=&quot;intro&quot;&gt;看完还是不确定自己是不是正在被骗？别急着转钱。&lt;strong&gt;把对方说的话、让你做的事，原样打字讲给 AI 听&lt;/strong&gt;，让它帮你分析是不是骗局、该怎么核实。国内国外主流的 AI 都可以问：&lt;/p&gt;
-        &lt;div class=&quot;ai-group&quot;&gt;
-          &lt;p class=&quot;g-label&quot;&gt;国内热门 AI&lt;/p&gt;
-          &lt;div class=&quot;ai-names&quot;&gt;
-            &lt;span&gt;豆包&lt;/span&gt;
-            &lt;span&gt;DeepSeek&lt;/span&gt;
-            &lt;span&gt;Kimi&lt;/span&gt;
-            &lt;span&gt;通义千问&lt;/span&gt;
-            &lt;span&gt;文心一言&lt;/span&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;ai-group&quot;&gt;
-          &lt;p class=&quot;g-label&quot;&gt;国外热门 AI&lt;/p&gt;
-          &lt;div class=&quot;ai-names&quot;&gt;
-            &lt;span&gt;ChatGPT&lt;/span&gt;
-            &lt;span&gt;Claude&lt;/span&gt;
-            &lt;span&gt;Gemini&lt;/span&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;template-box&quot;&gt;
-          &lt;p class=&quot;t-label&quot;&gt;可以直接复制这句话去问&lt;/p&gt;
-          &lt;p class=&quot;t-text&quot; id=&quot;askTemplate&quot;&gt;有人让我把钱转到一个平台 / 买一个产品，承诺……，这是不是骗局？我该怎么核实？&lt;/p&gt;
-          &lt;button type=&quot;button&quot; class=&quot;copy-btn&quot; id=&quot;copyTemplate&quot;&gt;复制这句话&lt;/button&gt;
-        &lt;/div&gt;
-        &lt;p class=&quot;caution&quot;&gt;提醒：AI 的回答&lt;strong&gt;仅供参考&lt;/strong&gt;，它也可能判断错。涉及大额转账，先停一停：按上面「怎么查真假平台」自己核实一遍，或者打银行、券商的官方电话确认，再不行就报警咨询——钱没转出去，就永远来得及。&lt;/p&gt;
-      &lt;/section&gt;
-
-      &lt;section class=&quot;motto&quot; aria-label=&quot;记住一句话&quot;&gt;
-        &lt;p class=&quot;label&quot;&gt;记住一句话&lt;/p&gt;
-        &lt;p class=&quot;big&quot;&gt;只有正股才是真的&lt;/p&gt;
-        &lt;p class=&quot;detail-text&quot;&gt;在正规交易所上市、能查到财报的公司股票，钱是你的，股是你的。&lt;/p&gt;
-      &lt;/section&gt;
-    &lt;p style=&quot;color:var(--muted);font-size:12px;line-height:1.6;margin-top:16px&quot;&gt;公开版：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在你这台设备的浏览器里，别人打开看到的是他们自己的设置。&lt;/p&gt;
-    &lt;/main&gt;
-
-    &lt;div class=&quot;modal-backdrop&quot; id=&quot;modalBackdrop&quot;&gt;
-      &lt;div class=&quot;modal&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;modalTitle&quot;&gt;
-        &lt;div class=&quot;modal-head&quot;&gt;
-          &lt;h3 id=&quot;modalTitle&quot;&gt;&lt;/h3&gt;
+  &lt;h3 id=&quot;modalTitle&quot;&gt;&lt;/h3&gt;
           &lt;button type=&quot;button&quot; class=&quot;modal-close&quot; id=&quot;modalClose&quot; aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;
         &lt;/div&gt;
         &lt;div class=&quot;modal-body&quot; id=&quot;modalBody&quot;&gt;&lt;/div&gt;
@@ -538,3 +411,498 @@ expl = CHEERS[(i + state.qs[i].ci) % CHEERS.length] + &quot;正确答案正是 &
 } else if (state.qs[i].type === &quot;type&quot;) {
 expl = &quot;正确答案是 &quot; + correctLabel + &quot;。判断依据是它的露馅点：&quot; + curBuilt.flaw + &quot;。这类情况的正确做法：&quot; + curBuilt.avoid + &quot;。骗子的开场白花样很多，但露馅点就那么几个，抓住露馅点比记话术管用。&quot;;
 } else {
+expl = &quot;正确答案是 &quot; + correctLabel + &quot;。你选的做法正中骗子下怀——这类骗局就等着你继续转钱、下载 App、借钱加仓，越急着翻本亏得越多。正确做法：&quot; + curBuilt.avoid + &quot;。这道题对应的是，露馅点：&quot; + curBuilt.flaw + &quot;。&quot;;
+}
+state.ans[i] = { pick: idx, ok: ok, correctText: curBuilt.correctText, correctLabel: correctLabel, expl: expl, scene: curBuilt.scene, name: curBuilt.name};
+saveState();
+var btns = qOpts.querySelectorAll(&quot;.q-opt&quot;);
+for (var j = 0; j &lt; btns.length; j++) {
+btns[j].disabled = true;
+if (j === curBuilt.correct) btns[j].classList.add(&quot;correct&quot;);
+}
+if (!ok) btn.classList.add(&quot;wrong&quot;);
+qFeed.className = &quot;q-feed show &quot; + (ok? &quot;good&quot;: &quot;bad&quot;);
+qFeed.innerHTML = &quot;&quot;;
+var t = document.createElement(&quot;span&quot;);
+t.className = &quot;qf-title&quot;;
+t.textContent = ok? &quot;✓ 答对了&quot;: &quot;✕ 答错了，听讲解&quot;;
+var body = document.createElement(&quot;span&quot;);
+body.textContent = expl;
+qFeed.appendChild(t); qFeed.appendChild(body);
+qNext.textContent = i === 19? &quot;查看成绩&quot;: &quot;下一题&quot;;
+qNext.className = &quot;q-next show&quot;;
+qProg.textContent = &quot;第 &quot; + (i + 1) + &quot; 题 / 共 20 题 · 目前答对 &quot; + scoreSoFar(20) + &quot; 题&quot;;
+}
+qNext.addEventListener(&quot;click&quot;, function () {
+if (state.cur &gt;= 19) {
+state.done = true;
+saveState();
+showResult();
+} else {
+showQuestion(state.cur + 1);
+}
+});
+function commentFor(score) {
+if (score === 20) return &quot;满分！骗子见了你都要绕道走。把这套判断教给家里人，他们也能少踩坑。&quot;;
+if (score &gt;= 16) return &quot;很强了。绝大多数骗局你都能一眼看穿，错的那几道看完回顾就补上了。&quot;;
+if (score &gt;= 12) return &quot;过关。常见的套路你基本能认出来，错题里那几类要多留个心眼。&quot;;
+if (score &gt;= 8) return &quot;有点悬。骗子最爱找的就是「好像懂一点」的新人，把错题回顾认真看完，明天再战。&quot;;
+return &quot;先别急着投任何钱。把上面的案例库翻一翻，尤其是错题对应的那几类，明天再来考一次。&quot;;
+}
+function showResult() {
+quizBox.hidden = true;
+startBtn.style.display = &quot;none&quot;;
+resultBox.hidden = false;
+var score = scoreSoFar(20);
+statusEl.innerHTML = &quot;今日考试已完成，明天再来——题目会换一套新的。&quot;;
+scoreText.textContent = &quot;得分：&quot; + score + &quot; / 20&quot;;
+scoreComment.textContent = commentFor(score);
+wrongList.innerHTML = &quot;&quot;;
+var wrongIdx = [];
+for (var i = 0; i &lt; 20; i++) if (state.ans[i] &amp;&amp;!state.ans[i].ok) wrongIdx.push(i);
+if (wrongIdx.length === 0) {
+wrongWrap.style.display = &quot;none&quot;;
+} else {
+wrongWrap.style.display = &quot;&quot;;
+wrongIdx.forEach(function (i) {
+var a = state.ans[i];
+var d = document.createElement(&quot;div&quot;);
+d.className = &quot;wrong-item&quot;;
+var title = document.createElement(&quot;span&quot;);
+title.className = &quot;w-title&quot;;
+title.textContent = &quot;第 &quot; + (i + 1) + &quot; 题 · &quot;;
+var sceneP = document.createElement(&quot;div&quot;);
+sceneP.textContent = &quot;情景：&quot; + a.scene;
+var ansP = document.createElement(&quot;div&quot;);
+var strong = document.createElement(&quot;strong&quot;);
+strong.textContent = &quot;正确答案：&quot; + (a.correctLabel || a.correctText);
+ansP.appendChild(strong);
+var explP = document.createElement(&quot;div&quot;);
+explP.textContent = a.expl;
+d.appendChild(title); d.appendChild(sceneP); d.appendChild(ansP); d.appendChild(explP);
+wrongList.appendChild(d);
+});
+}
+}
+function refreshHome() {
+state = loadState();
+quizBox.hidden = true;
+resultBox.hidden = true;
+startBtn.style.display = &quot;&quot;;
+if (!state) {
+statusEl.textContent = &quot;今天的 20 道题还没做，抽几分钟考一考，看看你能得多少分。&quot;;
+startBtn.textContent = &quot;开始考试&quot;;
+return;
+}
+if (state.done) {
+statusEl.innerHTML = &quot;今日考试已完成，得分 &lt;strong&gt;&quot; + scoreSoFar(20) + &quot; / 20&lt;/strong&gt;。明天再来，题目会换一套新的。&quot;;
+startBtn.textContent = &quot;查看今日成绩&quot;;
+return;
+}
+statusEl.innerHTML = &quot;今日考试进行中：已答 &lt;strong&gt;&quot; + answeredCount() + &quot; / 20&lt;/strong&gt; 题，接着做完它。&quot;;
+startBtn.textContent = &quot;继续答题&quot;;
+}
+startBtn.addEventListener(&quot;click&quot;, function () {
+if (!state) {
+state = { date: todayStr(), qs: genQuestions(), ans: [], cur: 0, done: false};
+saveState();
+}
+openExam();
+if (state.done) showResult();
+else showQuestion(state.cur || 0);
+});
+refreshHome();
+})();
+
+    &lt;/script&gt;
+  
+&lt;script&gt;
+/* v17 glue: report exam completion to parent app. */
+(function(){
+  function todayStr(){ var d = new Date(); function p(n){ return (n &lt; 10 ? &quot;0&quot; : &quot;&quot;) + n; } return d.getFullYear() + &quot;-&quot; + p(d.getMonth() + 1) + &quot;-&quot; + p(d.getDate()); }
+  function check(){
+    try{
+      var s = JSON.parse(localStorage.getItem(&quot;rxzs-exam-v1&quot;) || &quot;null&quot;);
+      var done = !!(s &amp;&amp; s.date === todayStr() &amp;&amp; s.done);
+      parent.postMessage({type:&quot;hy-exam-status&quot;, done:done}, &quot;*&quot;);
+      if (done){
+        var flag = &quot;hy-exam-reported-&quot; + todayStr();
+        if (!localStorage.getItem(flag)){
+          localStorage.setItem(flag, &quot;1&quot;);
+          var correct = 0; (s.ans || []).forEach(function(a){ if (a &amp;&amp; a.ok) correct++; });
+          parent.postMessage({type:&quot;hy-exam-complete&quot;, correct:correct}, &quot;*&quot;);
+        }
+      }
+    }catch(e){}
+  }
+  check(); setInterval(check, 2000);
+  window.addEventListener(&quot;message&quot;, function(e){
+    var d = e.data || {};
+    if (d.type === &quot;hy-theme&quot;){ document.documentElement.setAttribute(&quot;data-theme&quot;, d.dark ? &quot;dark&quot; : &quot;light&quot;); document.documentElement.style.colorScheme = d.dark ? &quot;dark&quot; : &quot;light&quot;; }
+    if (d.type === &quot;hy-start-exam&quot;){
+      var sec = document.getElementById(&quot;examSection&quot;);
+      if (sec) sec.scrollIntoView({ block: &quot;center&quot; });
+      var btn = document.getElementById(&quot;examStart&quot;);
+      if (btn) setTimeout(function(){ btn.click(); }, 250);
+    }
+  });
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe></section>
+
+  <section id="page-lock" class="hidden"><div class="card lockcard"><div class="lock-ico">🔒</div><h3>VIP 已到期</h3><p class="muted">完成今日答题（入市第一课），即可恢复 7 天 VIP 使用时间。</p><button class="btn primary" id="lock-go-quiz" type="button">去答题恢复 VIP</button></div></section>
+
+</div>
+
+<!-- settings sheet -->
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="scrim" id="sheet-scrim"></div>
+  <div class="panelbox" role="dialog" aria-label="定投复刻设置">
+    <header><b>设置</b><button class="btn" id="sheet-x" aria-label="关闭">✕</button></header>
+    <div class="content">
+      <div class="fgroup">
+        <span class="flabel">外观（白天 / 黑夜）</span>
+        <div class="seg" id="theme-seg">
+          <button class="pill on" data-theme-mode="auto">跟随系统</button>
+          <button class="pill" data-theme-mode="light">☀ 白天</button>
+          <button class="pill" data-theme-mode="dark">🌙 黑夜</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">选好立刻生效、自动记住，红鹰登山和定投复刻两页一起切。</div>
+      </div>
+      <div class="fgroup">
+        <label for="sym-input">品种（最多 3 个）</label>
+        <div class="addrow">
+          <input id="sym-input" type="text" placeholder="输代码 / 英文名 / 中文名，如 英伟达、NVDA、贵州茅台、600519" autocomplete="off" />
+          <button class="btn primary" id="btn-add">添加</button>
+          <div class="suggest" id="suggest"></div>
+        </div>
+        <div class="chips" id="sym-chips" style="margin-top:10px"></div>
+        <div class="small muted" id="sym-msg" style="margin-top:6px"></div>
+        <div style="margin-top:10px" class="seg" id="presets">
+          <button class="pill" data-preset="SPY,QQQ">SPY vs QQQ</button>
+          <button class="pill" data-preset="TQQQ,QQQ">TQQQ vs QQQ</button>
+          <button class="pill" data-preset="TQQQ,SPY">TQQQ vs SPY</button>
+          <button class="pill" data-preset="NVDA,QQQ">NVDA vs QQQ</button>
+          <button class="pill" data-preset="SPY,QQQ,DIA">三大指数 SPY/QQQ/DIA</button>
+        </div>
+        <div class="small muted" style="margin-top:8px">最多同时比 3 个；第一个是首选，其他跟着它的上市时间一起跑。设置里改动先暂存，点「完成」关闭后统一拉取一次。</div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">公司名单（搜公司名字时用）</span>
+        <button class="btn" id="btn-updatelist" style="width:100%">⬇ 手动更新公司名单（美股 + A股最新上市）</button>
+        <div class="small muted" style="margin-top:6px">搜不到某家公司时点这个，把最新上市公司名单拉到手机里。</div>
+        <div class="small muted" id="list-status" style="margin-top:6px"></div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">策略开关（至少开一个）</span>
+        <div class="switchrow">
+          <button class="switchbtn on" id="sw-dca"><span class="dot"></span>定投</button>
+          <button class="switchbtn" id="sw-lump"><span class="dot"></span>一次性</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">定投 = 每月固定买一笔；一次性 = 一开始全买入。可以只开一个，也可以两个一起比。</div>
+        <div class="small muted" id="sw-msg" style="margin-top:6px"></div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">周期（定投始终按月买，周期只换行情粒度）</span>
+        <div class="seg" id="period-seg">
+          <button class="pill" data-period="1d">日</button>
+          <button class="pill" data-period="1wk">周</button>
+          <button class="pill on" data-period="1mo">月</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">选日/周看得更细，选月跑得更快；定投都是每月买一次。</div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">金额模式</span>
+        <div class="seg" id="mode-seg">
+          <button class="pill on" data-mode="align">总本金对齐</button>
+          <button class="pill" data-mode="separate">各自定额</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">总本金对齐：两边总共花的钱一样多，比谁赚得多。各自定额：一次性投多少、每月投多少，各填各的，互不影响。</div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">投入币种（金额按什么币种填）</span>
+        <div class="seg" id="amtcur-seg">
+          <button class="pill on" data-amtcur="native">按品种币种</button>
+          <button class="pill" data-amtcur="USD">美元 $</button>
+          <button class="pill" data-amtcur="CNY">人民币 ¥</button>
+        </div>
+        <div class="small muted" id="fx-note" style="margin-top:6px"></div>
+      </div>
+      <div class="fgroup">
+        <label id="dca-amt-label">每月定投金额（美股美元 / A股人民币）</label>
+        <div class="presetrow" id="dca-presets">
+          <button class="pill" data-amt="100">$100</button>
+          <button class="pill on" data-amt="500">$500</button>
+          <button class="pill" data-amt="1000">$1,000</button>
+          <button class="pill" data-amt="5000">$5,000</button>
+        </div>
+        <input type="number" id="dca-custom" min="1" placeholder="自定义每月金额" style="width:100%" />
+        <div class="small muted" style="margin-top:6px">每个月固定买这么多，涨跌都买。</div>
+      </div>
+      <div class="fgroup" id="lump-group">
+        <label id="lump-amt-label">一次性金额（美股美元 / A股人民币）· 选「各自定额」时才算数</label>
+        <div class="presetrow" id="lump-presets">
+          <button class="pill" data-amt="10000">$1万</button>
+          <button class="pill" data-amt="100000">$10万</button>
+          <button class="pill on" data-amt="342000">$34.2万</button>
+        </div>
+        <input type="number" id="lump-custom" min="1" placeholder="自定义一次性金额" style="width:100%" />
+        <div class="small muted" style="margin-top:6px">一开始就把这笔钱全买进去，之后不再加钱。选「总本金对齐」时这笔自动按定投总额算，这里填的不算数。</div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">起止日期</span>
+        <div class="range-chips" id="range-chips">
+          <button class="rchip" data-range="all">上市以来</button>
+          <button class="rchip" data-range="10">近10年</button>
+          <button class="rchip" data-range="5">近5年</button>
+          <button class="rchip" data-range="3">近3年</button>
+          <button class="rchip" data-range="1">近1年</button>
+        </div>
+        <div class="rrow">
+          <div class="rlab"><span>开始</span><b id="range-start-lab">—</b></div>
+          <input type="range" class="rslider" id="range-start" aria-label="开始年月" />
+          <div class="rends"><span id="range-min-lab">上市 —</span><span>今天</span></div>
+        </div>
+        <div class="rrow">
+          <div class="rlab"><span>结束</span><b id="range-end-lab">今天</b></div>
+          <input type="range" class="rslider" id="range-end" aria-label="结束年月" />
+          <div class="rends"><span id="range-min-lab2">上市 —</span><span>今天</span></div>
+        </div>
+        <div class="rsummary" id="range-summary">回放区间：<b>—</b></div>
+        <div class="small muted" style="margin-top:6px">拖滑杆选起止年月；点「上市以来」就是从上市跑到今天。</div>
+        <div class="small muted" id="range-note" style="margin-top:6px"></div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">播放速度</span>
+        <div class="seg" id="speed-seg">
+          <button class="pill" data-speed="0.5">0.5×</button>
+          <button class="pill on" data-speed="1">1×</button>
+          <button class="pill" data-speed="2">2×</button>
+          <button class="pill" data-speed="4">4×</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">动画播放的快慢。</div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">导出视频分辨率</span>
+        <div class="seg" id="videores-seg">
+          <button class="pill on" data-vres="device">本机</button>
+          <button class="pill" data-vres="1080x1920">1080×1920 竖屏</button>
+          <button class="pill" data-vres="720x1280">720×1280 竖屏</button>
+          <button class="pill" data-vres="540x960">540×960 竖屏</button>
+          <button class="pill" data-vres="1080x1080">1080×1080 方形</button>
+          <button class="pill" data-vres="1920x1080">1920×1080 横屏</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">导出的视频有多大，默认按你手机屏幕大小。</div>
+        <div class="small muted" id="videores-note" style="margin-top:6px"></div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">导出画质</span>
+        <div class="seg" id="videoq-seg">
+          <button class="pill on" data-vq="orig">原画</button>
+          <button class="pill" data-vq="super">超清</button>
+          <button class="pill" data-vq="high">高清</button>
+          <button class="pill" data-vq="std">标清</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">原画最清晰、文件最大；高清/标清文件小、方便发微信。导出都是 MP4（H.264）。</div>
+        <div class="small muted" id="videoq-note" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <footer><button class="btn primary" id="sheet-done">完成</button></footer>
+  </div>
+  <!-- ============ 我的（个人页） ============ -->
+  
+  <!-- ============ 入市第一课 ============ -->
+  
+  <!-- ============ VIP 到期锁定 ============ -->
+  
+
+</div>
+
+<script>
+"use strict";
+/* ================= 主题：白天 / 黑夜 / 跟随系统 ================= */
+var THEME_LS_KEY = "hongying-theme";
+var themeMode = "dark";
+try{ themeMode = localStorage.getItem(THEME_LS_KEY) || "dark"; }catch(e){}
+if (["light","dark"].indexOf(themeMode) < 0) themeMode = "dark";
+var sysDarkMQ = window.matchMedia("(prefers-color-scheme: dark)");
+function effectiveDark(){
+  if (themeMode === "dark") return true;
+  if (themeMode === "light") return false;
+  return sysDarkMQ.matches;
+}
+function applyTheme(mode, save){
+  themeMode = mode;
+  if (save){ try{ localStorage.setItem(THEME_LS_KEY, mode); }catch(e){} }
+  var root = document.documentElement;
+  if (mode === "light" || mode === "dark"){
+    root.setAttribute("data-theme", mode);
+    root.style.colorScheme = mode;
+  } else {
+    root.removeAttribute("data-theme");
+    root.style.colorScheme = "";
+  }
+  var dark = effectiveDark();
+  // Keep the Android status/navigation bars in step with the page.
+  if (window.AndroidHttp && typeof window.AndroidHttp.setTheme === "function"){
+    try{ window.AndroidHttp.setTheme(dark); }catch(e){}
+  }
+  var labels = { auto:"🌓 跟随系统", light:"☀ 白天", dark:"🌙 黑夜" };
+  var tb = document.getElementById("btn-theme");
+  if (tb) tb.textContent = labels[mode];
+  var seg = document.getElementById("theme-seg");
+  if (seg) seg.querySelectorAll(".pill").forEach(function(p){
+    p.classList.toggle("on", p.getAttribute("data-theme-mode") === mode);
+  });
+  if (typeof window.__hyBroadcastTheme === "function") window.__hyBroadcastTheme(dark);
+  // Canvas/SVG colors are read from CSS vars / effectiveDark at draw time,
+  // so repaint both pages immediately (no reopen needed).
+  if (typeof drawCrcl === "function") drawCrcl();
+  if (typeof dcaReady !== "undefined" && dcaReady && typeof drawFrame === "function") drawFrame();
+  if (typeof window.__hyWlRedrawKline === "function") window.__hyWlRedrawKline();
+}
+var __bt = document.getElementById("btn-theme"); if (__bt) __bt.addEventListener("click", function(){
+  var order = ["auto","light","dark"];
+  applyTheme(order[(order.indexOf(themeMode) + 1) % order.length], true);
+});
+var __ts = document.getElementById("theme-seg"); if (__ts) __ts.addEventListener("click", function(e){
+  var b = e.target.closest("[data-theme-mode]"); if (!b) return;
+  applyTheme(b.getAttribute("data-theme-mode"), true);
+});
+if (sysDarkMQ.addEventListener) sysDarkMQ.addEventListener("change", function(){
+  if (themeMode === "auto") applyTheme("auto", false);
+});
+window.__hyBroadcastTheme = function(dark){
+  document.querySelectorAll(".modframe").forEach(function(f){
+    if (f && f.contentWindow){ try{ f.contentWindow.postMessage({type:"hy-theme", dark:!!dark}, "*"); }catch(e){} }
+  });
+};
+document.querySelectorAll(".modframe").forEach(function(f){
+  f.addEventListener("load", function(){ window.__hyBroadcastTheme(effectiveDark()); });
+});
+applyTheme(themeMode, false);
+
+/* ================= 公共：跨域拉取（多通道兜底） ================= */
+function withTimeout(promise, ms){
+  return Promise.race([promise, new Promise(function(_,rej){ setTimeout(function(){ rej(new Error("timeout")); }, ms); })]);
+}
+/* Async native bridge: AndroidHttp.getAsync runs the HTTP request on a Java
+   background thread and calls back into JS, so the page never freezes while
+   waiting. (The old synchronous get() blocked JS execution for the whole
+   request — up to 15s+25s — which made refresh feel stuck and repeated
+   taps pile up.) The body travels base64-encoded to avoid JS string
+   escaping issues. */
+window.__nativeCb = {};
+var __nativeSeq = 0;
+function nativeGetAsync(url){
+  return new Promise(function(resolve){
+    var id = "cb" + (++__nativeSeq);
+    var done = false;
+    var timer = setTimeout(function(){
+      if (done) return; done = true; delete window.__nativeCb[id]; resolve(null);
+    }, 40000);
+    window.__nativeCb[id] = function(b64){
+      if (done) return; done = true; clearTimeout(timer); delete window.__nativeCb[id];
+      if (b64 == null){ resolve(null); return; }
+      try{
+        var bin = atob(b64);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        resolve(new TextDecoder("utf-8").decode(bytes));
+      }catch(e){ resolve(null); }
+    };
+    try{ window.AndroidHttp.getAsync(url, id); }
+    catch(e){
+      if (!done){ done = true; clearTimeout(timer); delete window.__nativeCb[id]; resolve(null); }
+    }
+  });
+}
+async function fetchText(url, timeoutMs){
+  timeoutMs = timeoutMs || 20000;
+  // 安卓 App 内优先走原生桥（HttpURLConnection，不受 CORS 限制）
+  if (window.AndroidHttp && typeof window.AndroidHttp.getAsync === "function"){
+    var nat = await nativeGetAsync(url);
+    if (nat && nat.length >= 2) return nat;
+  } else if (window.AndroidHttp && typeof window.AndroidHttp.get === "function"){
+    // Legacy synchronous bridge (desktop test stubs only; the app ships
+    // getAsync). Kept as a fallback so injected stubs still work.
+    try{
+      var nt = window.AndroidHttp.get(url);
+      if (nt && nt.length >= 2) return nt;
+    }catch(eNative){ /* fall through to fetch channels */ }
+  }
+  var attempts = [
+    url,
+    "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
+    "https://corsproxy.io/?url=" + encodeURIComponent(url),
+    "https://api.codetabs.com/v1/proxy/?quest=" + encodeURIComponent(url)
+  ];
+  var lastErr = null;
+  for (var i=0;i<attempts.length;i++){
+    try{
+      var r = await withTimeout(fetch(attempts[i], {headers:{}}), timeoutMs);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      var t = await r.text();
+      if (!t || t.length < 2) throw new Error("empty");
+      return t;
+    }catch(e){ lastErr = e; }
+  }
+  throw lastErr || new Error("fetch failed");
+}
+async function fetchJSON(url, timeoutMs){
+  var t = await fetchText(url, timeoutMs);
+  return JSON.parse(t);
+}
+/* EM-BEGIN 东方财富备选数据源（国内直连，不用梯子）
+   Yahoo 在国内直连基本拉不到，所以每个行情请求先试 Yahoo（短超时），
+   失败自动切东方财富美股接口，两个都失败才走本地缓存/暂缺。
+   字段语义（已用真实响应核对）：
+   - K线 push2his /api/qt/stock/kline/get：data.klines 是 CSV 字符串数组，
+     fields2 顺序 f51日期,f52开,f53收,f54高,f55低,...，价格是明文小数；
+     klt 101日/102周/103月；fqt 0不复权 1前复权 2后复权；
+     单次最多返回 460 根（smplmt），完整历史按 end 日期分段往前拉。
+   - 快照 push2 /api/qt/stock/get：f43 最新价是缩放整数，实际价 = f43 / 10^f59
+     （f59 小数位，美股实测为 3，如 48270/1000=48.27）；f84 总股本（股）；
+     f116 总市值（美元，实测 = 最新价 × 总股本）。
+   - secid 市场号：105 纳斯达克、106 纽交所、107 美交所；代码→secid 先查
+     searchapi 搜索接口的 QuoteID，查不到依次试 105/106/107 并用 f57 校验，
+     命中的 secid 存 localStorage。 */
+var EM_UT = "fa5fd1943c7b386f172d6893dbfba10b";
+var EM_SUGGEST_TOKEN = "D43BF722C8E33BDC906FB84D85E326E8";
+var EM_SECID_LS_KEY = "hongying-em-secid-v1";
+function emStripJSONP(t){
+  if (typeof t !== "string") return t;
+  var s = t.trim();
+  if (s.charAt(0) === "{" || s.charAt(0) === "[") return s;
+  var a = s.indexOf("("), b = s.lastIndexOf(")");
+  if (a >= 0 && b > a) return s.slice(a + 1, b);
+  return s;
+}
+async function emFetchJSON(url, timeoutMs){
+  var t = await withTimeout(fetchText(url, timeoutMs || 20000), (timeoutMs || 20000) + 5000);
+  return JSON.parse(emStripJSONP(t));
+}
+function emSecidCacheGet(sym){
+  try{ var m = JSON.parse(localStorage.getItem(EM_SECID_LS_KEY) || "{}"); return m[sym] || null; }catch(e){ return null; }
+}
+function emSecidCacheSet(sym, secid){
+  try{
+    var m = JSON.parse(localStorage.getItem(EM_SECID_LS_KEY) || "{}");
+    m[sym] = secid;
+    localStorage.setItem(EM_SECID_LS_KEY, JSON.stringify(m));
+  }catch(e){}
+}
+async function emStockGet(secid){
+  var fields = "f43,f44,f45,f46,f57,f58,f59,f60,f84,f85,f86,f116,f117";
+  var hosts = ["https://push2.eastmoney.com", "https://push2delay.eastmoney.com"];
+  for (var i = 0; i < hosts.length; i++){
+    try{
+      var j = await emFetchJSON(hosts[i] + "/api/qt/stock/get?secid=" + encodeURIComponent(secid) + "&ut=" + EM_UT + "&fields=" + fields, 15000);
+      if (j && j.data && j.data.f57) return j.data;
+    }catch(e){ /* try next host */ }
+  }
+  return null;
+}
+/* Parse a stock/get data object. Returns null o

@@ -1,3 +1,331 @@
+
+        color: var(--red);
+      }
+      .sec-toggle .sec-count {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--muted);
+        background: var(--inner);
+        border: 1px solid var(--card-border);
+        border-radius: 999px;
+        padding: 3px 11px;
+        white-space: nowrap;
+      }
+      .sec-toggle .sec-chev {
+        margin-left: auto;
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--red-soft);
+        line-height: 1;
+        transition: transform 0.2s ease;
+      }
+      .sec-toggle.open .sec-chev { transform: rotate(90deg); }
+      .sec-body { margin-top: 12px; }
+      .modal-body h3.sub { font-size: 17px; font-weight: 800; margin: 16px 0 10px; }
+      .card {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-left: 8px solid var(--red);
+        border-radius: 10px;
+        margin-bottom: 16px;
+        padding: 16px 18px 14px;
+        cursor: pointer;
+        color: var(--text);
+        font: inherit;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .card:focus-visible {
+        outline: 2px solid var(--red);
+        outline-offset: 2px;
+      }
+      .card h3 {
+        font-size: 20px;
+        font-weight: 800;
+        margin: 0;
+      }
+      .card .brief {
+        font-size: 16.5px;
+        color: var(--muted);
+        margin: 5px 0 0;
+      }
+      .toggle {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 10px;
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--red-soft);
+      }
+      .detail-source { display: none; }
+      .block { margin-bottom: 18px; }
+      .block:last-child { margin-bottom: 0; }
+      .block h4 {
+        font-size: 16px;
+        font-weight: 800;
+        margin: 0 0 7px;
+        letter-spacing: 0.5px;
+      }
+      .block.case h4 { color: var(--red-soft); }
+      .block.logic h4 { color: var(--text); }
+      .block.flags h4 { color: var(--red-soft); }
+      .block.avoid h4 { color: var(--green); }
+      .block p {
+        font-size: 16px;
+        color: var(--muted);
+        margin: 0;
+      }
+      .block p strong { color: var(--text); font-weight: 700; }
+      .steps {
+        list-style: none;
+        margin: 0 0 10px;
+        padding: 0;
+      }
+      .steps li {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 0 0 12px;
+      }
+      .steps li:last-child { padding-bottom: 0; }
+      .steps li::before {
+        content: &quot;&quot;;
+        position: absolute;
+        left: 15px;
+        top: 36px;
+        bottom: 2px;
+        width: 2px;
+        background: var(--card-border);
+      }
+      .steps li:last-child::before { display: none; }
+      .steps .num {
+        flex: 0 0 auto;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--inner);
+        border: 1px solid var(--card-border);
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+      }
+      .steps .step-text {
+        flex: 1 1 auto;
+        background: var(--inner);
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-size: 15.5px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.5;
+      }
+      .steps li.bad .num {
+        background: var(--red);
+        border-color: var(--red);
+        color: #fff;
+      }
+      .steps li.bad .step-text {
+        border-color: var(--red);
+        color: var(--red-soft);
+      }
+      .flags ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .flags li {
+        position: relative;
+        font-size: 16px;
+        color: var(--muted);
+        padding-left: 22px;
+        margin-bottom: 5px;
+      }
+      .flags li:last-child { margin-bottom: 0; }
+      .flags li::before {
+        content: &quot;✕&quot;;
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: var(--red);
+        font-weight: 800;
+        font-size: 15px;
+      }
+      .avoid {
+        background: var(--green-bg);
+        border: 1px solid var(--green-border);
+        border-radius: 8px;
+        padding: 12px 14px 11px;
+      }
+      .avoid p { color: #c9d8c9; }
+      html[data-theme=&quot;light&quot;] .avoid p { color: var(--text); }
+      .motto {
+        background: var(--green-bg);
+        border: 2px solid var(--green-border);
+        border-radius: 12px;
+        padding: 22px 20px 20px;
+        margin-top: 28px;
+      }
+      .motto .label {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--green);
+        margin: 0 0 10px;
+      }
+      .motto .big {
+        font-size: 32px;
+        font-weight: 900;
+        line-height: 1.3;
+        margin: 0 0 10px;
+      }
+      .motto .detail-text {
+        font-size: 17px;
+        color: #c9d8c9;
+        margin: 0;
+      }
+      html[data-theme=&quot;light&quot;] .motto .detail-text { color: var(--text); }
+      /* 新人三不 */
+      .guard { margin-top: 30px; }
+      .guard-list {
+        list-style: none;
+        margin: 0 0 14px;
+        padding: 0;
+      }
+      .guard-list li {
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-left: 8px solid var(--red);
+        border-radius: 10px;
+        padding: 13px 16px 11px;
+        margin-bottom: 10px;
+      }
+      .guard-list li:last-child { margin-bottom: 0; }
+      .guard-list .g-title {
+        display: block;
+        font-size: 18px;
+        font-weight: 800;
+      }
+      .guard-list .g-desc {
+        display: block;
+        font-size: 15px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .check-note {
+        background: var(--inner);
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        padding: 14px 16px 12px;
+      }
+      .check-note h3 {
+        font-size: 17px;
+        font-weight: 800;
+        margin: 0 0 6px;
+      }
+      .check-note p {
+        font-size: 15.5px;
+        color: var(--muted);
+        margin: 0 0 6px;
+      }
+      .check-note p:last-child { margin-bottom: 0; }
+      .check-note p strong { color: var(--text); font-weight: 700; }
+      /* 问AI */
+      .askai {
+        margin-top: 30px;
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 20px 18px 18px;
+      }
+      .askai h2 { color: var(--text); margin-bottom: 8px; }
+      .askai .intro {
+        font-size: 16px;
+        color: var(--muted);
+        margin: 0 0 16px;
+      }
+      .askai .intro strong { color: var(--text); font-weight: 700; }
+      .ai-group { margin-bottom: 14px; }
+      .ai-group:last-of-type { margin-bottom: 0; }
+      .ai-group .g-label {
+        font-size: 14.5px;
+        font-weight: 800;
+        color: var(--red-soft);
+        letter-spacing: 0.5px;
+        margin: 0 0 8px;
+      }
+      .ai-names {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .ai-names span {
+        background: var(--inner);
+        border: 1px solid var(--card-border);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 15.5px;
+        font-weight: 700;
+      }
+      .template-box {
+        background: var(--inner);
+        border: 1px dashed var(--card-border);
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-top: 18px;
+      }
+      .template-box .t-label {
+        font-size: 14.5px;
+        font-weight: 800;
+        color: var(--muted);
+        margin: 0 0 6px;
+      }
+      .template-box .t-text {
+        font-size: 16.5px;
+        line-height: 1.65;
+        margin: 0 0 12px;
+      }
+      .copy-btn {
+        background: var(--red);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 9px 20px;
+        font-size: 15px;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .copy-btn:focus-visible {
+        outline: 2px solid var(--red);
+        outline-offset: 2px;
+      }
+      .askai .caution {
+        font-size: 14.5px;
+        color: var(--muted);
+        margin: 14px 0 0;
+      }
+      .askai .caution strong { color: var(--red-soft); font-weight: 700; }
+      /* 案例库 */
+      .case-lib { margin-top: 20px; border-top: 1px solid var(--card-border); padding-top: 16px; }
+      .case-lib h4 { font-size: 16px; font-weight: 800; margin: 0 0 4px; color: var(--text); letter-spacing: 0.5px; }
+      .case-lib .cl-sub { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
+      .case-box { background: var(--inner); border: 1px solid var(--card-border); border-radius: 10px; padding: 14px 16px 12px; }
+      .case-row { margin-bottom: 10px; }
+      .case-row:last-child { margin-bottom: 2px; }
+      .case-row .cr-label { display: block; font-size: 13.5px; font-weight: 800; color: var(--red-soft); margin-bottom: 2px; }
+      .case-row.flaw-row .cr-label { color: var(--green); }
+      .case-row p { font-size: 15.5px; color: var(--text); margin: 0; line-height: 1.6; }
+      .pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
       .pager-btn { background: var(--inner); border: 1px solid var(--card-border); color: var(--text); border-radius: 8px; padding: 8px 16px; font-size: 14.5px; font-weight: 700; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
       .pager-btn:disabled { opacity: 0.35; cursor: default; }
       .pager-info { font-size: 14px; color: var(--muted); font-weight: 700; }
@@ -551,3 +879,131 @@
           &lt;span class=&quot;sec-chev&quot; aria-hidden=&quot;true&quot;&gt;›&lt;/span&gt;
         &lt;/button&gt;
         &lt;div class=&quot;sec-body&quot; id=&quot;guardBody&quot; hidden&gt;
+        &lt;p class=&quot;hint&quot;&gt;骗局花样再多，守住这三条，绝大多数都近不了身。点开任意一条，弹窗里看为什么、违反了会出什么事，还有 50 多个案例可翻。最后附一个查平台真假的方法。&lt;/p&gt;
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;g1&quot; data-title=&quot;一不：不给陌生人转账&quot;&gt;
+          &lt;h3&gt;一不：不给陌生人转账&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看为什么 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;这条是什么意思&lt;/h4&gt;
+              &lt;p&gt;没见过面的人、群里认识的人，只要让你转钱，&lt;strong&gt;先默认是骗子&lt;/strong&gt;。转账之前，停下来核实对方到底是谁：用你原来存的联系方式打电话确认，别用对方新给的号码和账号。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;违反了会怎样&lt;/h4&gt;
+              &lt;p&gt;钱一旦转进陌生账户，几分钟内就被分转、取现，追回来的希望很小。更惨的是「帮忙过账」——你以为只是转手帮个忙，实际成了骗子洗钱的一环，还可能惹上官司。下面案例库里，都是违反这一条出的事。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;守住这一条&lt;/h4&gt;
+              &lt;p&gt;凡是催你「马上转、别声张、别打电话核实」的，越急越要停。先停十分钟核实身份，能拦下绝大多数转账诈骗。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;g2&quot; data-title=&quot;二不：不下陌生 App&quot;&gt;
+          &lt;h3&gt;二不：不下陌生 App&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看为什么 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;这条是什么意思&lt;/h4&gt;
+              &lt;p&gt;别人发链接、二维码、安装包让你装的投资、理财、炒股、客服 App，&lt;strong&gt;一律不装&lt;/strong&gt;。软件只从手机官方应用商店和机构官网下载，别的地方来的，再像真的也是假的。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;违反了会怎样&lt;/h4&gt;
+              &lt;p&gt;假 App 里看到的余额、涨跌全是骗子后台改的数字，你转进去的钱直接进了骗子的账户；有的还会偷读短信验证码、盗刷银行卡。装错一个 App，等于把钱包钥匙交到骗子手里。下面案例库里，都是从一个安装包开始出事的。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;守住这一条&lt;/h4&gt;
+              &lt;p&gt;下载之前先停一下：这个软件在官方应用商店里搜得到吗？官网对得上吗？对不上，立刻删掉链接，别点安装。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;g3&quot; data-title=&quot;三不：提现要先交钱的，一律不交&quot;&gt;
+          &lt;h3&gt;三不：提现要先交钱的，一律不交&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看为什么 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;这条是什么意思&lt;/h4&gt;
+              &lt;p&gt;提现、领奖、放款之前，要你先交保证金、税费、解冻费、手续费的，&lt;strong&gt;全是骗局&lt;/strong&gt;。真平台有费用也是直接从余额里扣，从不让你另外打钱——交了第一笔，就有第二笔、第三笔等着你。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;违反了会怎样&lt;/h4&gt;
+              &lt;p&gt;账户里显示的「余额」本来就是假的，是骗子写给你看的数字。你交的每一笔费用，才是真实转出去的钱。很多人为了「把前面的钱捞回来」，连交四五笔、甚至借网贷来交，最后亏得比本金还多。下面案例库里，都是从第一笔「解冻费」开始陷进去的。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;守住这一条&lt;/h4&gt;
+              &lt;p&gt;看到「先交钱才能提现」这句话，立刻停手，一分钱不交。已经交了的，马上报警——继续交，只会亏得更多。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;check&quot; data-title=&quot;怎么查一个平台是真是假&quot;&gt;
+          &lt;h3&gt;附：怎么查一个平台是真是假&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看查询方法 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;查券商牌照&lt;/h4&gt;
+              &lt;p&gt;打开中国证监会官网（csrc.gov.cn），在「合法机构名录」里查这家公司有没有证券、期货经营牌照。查不到的，就是假平台。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;查 App 来源&lt;/h4&gt;
+              &lt;p&gt;银行、券商的 App，只从手机官方应用商店或银行、券商官网下载；官网上一般都有下载二维码和客服电话，对不上就是假的。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;查私募备案&lt;/h4&gt;
+              &lt;p&gt;私募产品在中国证券投资基金业协会官网（amac.org.cn）能查到备案，查不到的不要买。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;section class=&quot;exam&quot; id=&quot;examSection&quot; aria-label=&quot;模拟考试&quot;&gt;
+        &lt;div class=&quot;exam-main&quot;&gt;
+          &lt;h2&gt;模拟考试&lt;/h2&gt;
+          &lt;p class=&quot;exam-status&quot; id=&quot;examStatus&quot;&gt;&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;button type=&quot;button&quot; class=&quot;start-btn&quot; id=&quot;examStart&quot;&gt;开始考试&lt;/button&gt;
+      &lt;/section&gt;
+
+      &lt;section class=&quot;askai&quot; aria-label=&quot;不确定就问AI&quot;&gt;
+        &lt;h2&gt;拿不准？先问 AI&lt;/h2&gt;
+        &lt;p class=&quot;intro&quot;&gt;看完还是不确定自己是不是正在被骗？别急着转钱。&lt;strong&gt;把对方说的话、让你做的事，原样打字讲给 AI 听&lt;/strong&gt;，让它帮你分析是不是骗局、该怎么核实。国内国外主流的 AI 都可以问：&lt;/p&gt;
+        &lt;div class=&quot;ai-group&quot;&gt;
+          &lt;p class=&quot;g-label&quot;&gt;国内热门 AI&lt;/p&gt;
+          &lt;div class=&quot;ai-names&quot;&gt;
+            &lt;span&gt;豆包&lt;/span&gt;
+            &lt;span&gt;DeepSeek&lt;/span&gt;
+            &lt;span&gt;Kimi&lt;/span&gt;
+            &lt;span&gt;通义千问&lt;/span&gt;
+            &lt;span&gt;文心一言&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;ai-group&quot;&gt;
+          &lt;p class=&quot;g-label&quot;&gt;国外热门 AI&lt;/p&gt;
+          &lt;div class=&quot;ai-names&quot;&gt;
+            &lt;span&gt;ChatGPT&lt;/span&gt;
+            &lt;span&gt;Claude&lt;/span&gt;
+            &lt;span&gt;Gemini&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;template-box&quot;&gt;
+          &lt;p class=&quot;t-label&quot;&gt;可以直接复制这句话去问&lt;/p&gt;
+          &lt;p class=&quot;t-text&quot; id=&quot;askTemplate&quot;&gt;有人让我把钱转到一个平台 / 买一个产品，承诺……，这是不是骗局？我该怎么核实？&lt;/p&gt;
+          &lt;button type=&quot;button&quot; class=&quot;copy-btn&quot; id=&quot;copyTemplate&quot;&gt;复制这句话&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;p class=&quot;caution&quot;&gt;提醒：AI 的回答&lt;strong&gt;仅供参考&lt;/strong&gt;，它也可能判断错。涉及大额转账，先停一停：按上面「怎么查真假平台」自己核实一遍，或者打银行、券商的官方电话确认，再不行就报警咨询——钱没转出去，就永远来得及。&lt;/p&gt;
+      &lt;/section&gt;
+
+      &lt;section class=&quot;motto&quot; aria-label=&quot;记住一句话&quot;&gt;
+        &lt;p class=&quot;label&quot;&gt;记住一句话&lt;/p&gt;
+        &lt;p class=&quot;big&quot;&gt;只有正股才是真的&lt;/p&gt;
+        &lt;p class=&quot;detail-text&quot;&gt;在正规交易所上市、能查到财报的公司股票，钱是你的，股是你的。&lt;/p&gt;
+      &lt;/section&gt;
+    &lt;p style=&quot;color:var(--muted);font-size:12px;line-height:1.6;margin-top:16px&quot;&gt;公开版：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在你这台设备的浏览器里，别人打开看到的是他们自己的设置。&lt;/p&gt;
+    &lt;/main&gt;
+
+    &lt;div class=&quot;modal-backdrop&quot; id=&quot;modalBackdrop&quot;&gt;
+      &lt;div class=&quot;modal&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;modalTitle&quot;&gt;
+        &lt;div class=&quot;modal-head&quot;&gt;
+        

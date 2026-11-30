@@ -1,3 +1,49 @@
+cur, prev){ return (cur != null && prev != null && prev !== 0) ? r1((cur / prev - 1) * 100) : null; }
+  return singles.slice(-4).reverse().map(function(s){
+    var label = wlPeriodLabel(s.date);
+    var year = Number(label.slice(0, 4));
+    var prevYear = byKey[(year - 1) + label.slice(4)];
+    return {
+      period: label, revenue: s.rev, netProfit: s.profit,
+      revenueYoy: yoy(s.rev, prevYear && prevYear.rev),
+      netProfitYoy: yoy(s.profit, prevYear && prevYear.profit)
+    };
+  });
+}
+async function wlFetchYahoo52w(symbol){
+  try{
+    var j = await withTimeout(fetchJSON("https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(symbol) + "?range=1y&interval=1d", 20000), 20000);
+    var q = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].indicators &&
+      j.chart.result[0].indicators.quote && j.chart.result[0].indicators.quote[0];
+    var highs = ((q && q.high) || []).filter(function(v){ return v != null && isFinite(v); });
+    var lows = ((q && q.low) || []).filter(function(v){ return v != null && isFinite(v); });
+    if (!highs.length || !lows.length) return null;
+    return { high: Math.max.apply(null, highs), low: Math.min.apply(null, lows) };
+  }catch(e){ return null; }
+}
+async function wlFetchDetail(symbol){
+  var market = wlDetailMarket(symbol);
+  var sources = {};
+  var detail = {
+    intro: null, industry: null, pe: null, pb: null, dividendYield: null,
+    marketCapYi: null,
+    capCurrency: market === "A" ? "元" : market === "HK" ? "港元" : market === "US" ? "美元" : "",
+    finCurrency: "", week52High: null, week52Low: null,
+    quarters: [], lastDividend: null, divThisYear: null, sources: []
+  };
+  var gtPrice = null;
+  var q = wlGtimgQuery(symbol);
+  if (q){
+    var f = await wlFetchGtimg(q);
+    if (f){
+      gtPrice = wlNf(f[3]);
+      var used = false;
+      if (market === "A"){
+        detail.pe = wlNf(f[52]) != null ? wlNf(f[52]) : wlNf(f[39]);
+        detail.pb = wlNf(f[46]);
+        detail.marketCapYi = wlNf(f[45]);
+        detail.week52High = wlNf(f[67]);
+        detail.week52Low = wlNf(f[68]);
         used = detail.pe != null || detail.pb != null || detail.marketCapYi != null || detail.week52High != null;
       } else if (market === "HK"){
         detail.week52High = wlNf(f[48]);
