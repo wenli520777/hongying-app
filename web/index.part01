@@ -69,6 +69,8 @@ button{font:inherit;cursor:pointer}
    MODULES array in JS so adding a module later is a one-line change. */
 .tabs{display:none;flex-direction:column;gap:8px;margin:0 0 10px}
 .tabs.open{display:flex}
+.tabs-placeholder{border:1.5px dashed var(--line);background:var(--panel);border-radius:14px;min-height:180px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;margin:0 0 10px;padding:16px;text-align:center}
+body.tabs-open .wrap>section[id^="page-"]{display:none!important}
 .tab{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--muted);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:58px}
 .tab .tmain{flex:1;min-width:0}
 .tab .seq{flex:0 0 auto;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;opacity:.55}
@@ -82,6 +84,10 @@ button{font:inherit;cursor:pointer}
 .muted{color:var(--muted)} .small{font-size:12.5px} .tiny{font-size:11.5px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .btn{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:600;min-height:44px}
+.btn.ghost{background:transparent;min-height:38px;padding:6px 10px;font-size:13px;color:var(--muted)}
+.skel-card{height:86px;border-radius:14px;margin:10px 0;background:linear-gradient(100deg,var(--panel) 40%,var(--line) 50%,var(--panel) 60%);background-size:200% 100%;animation:skelsh 1.2s infinite}
+@keyframes skelsh{from{background-position:180% 0}to{background-position:-20% 0}}
+@media (prefers-reduced-motion: reduce){.skel-card{animation:none}}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .pill{border:1.5px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;padding:6px 13px;font-weight:600;min-height:40px}
@@ -189,7 +195,30 @@ footer.page{margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6}
 .tabs-hint{font-size:11.5px;color:var(--muted);text-align:center;margin-top:2px}
 .wl-top{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
 .wl-top .wl-status{font-size:12.5px;color:var(--muted)}
+.wl-top{flex-wrap:wrap}
+.wl-top-actions{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.wl-mini-btn{min-height:40px;padding:6px 10px;font-size:13px}
+.wl-mini-btn.on{border-color:var(--accent);color:var(--accent)}
+.wl-manage-bar{display:flex;gap:8px;align-items:center;margin-bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.wl-manage-bar .cnt{flex:1;font-size:13px;color:var(--muted)}
+.wl-card-sel{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent) inset}
+.wl-check{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--line);background:var(--panel2);color:#fff;font-size:15px;font-weight:800;flex:0 0 auto;margin-top:2px}
+.wl-check.on{background:var(--accent);border-color:var(--accent)}
+.wl-move{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+.wl-move button{width:34px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);font-size:14px;font-weight:800;line-height:1}
+.wl-move button:disabled{opacity:.35}
+.wl-auto-opts{display:flex;flex-direction:column;gap:8px}
+.wl-auto-opt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:12px 13px;font-size:15px;font-weight:700;min-height:50px}
+.wl-auto-opt.on{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent) inset}
+.wl-auto-opt .tick{margin-left:auto;color:var(--accent);font-weight:900}
+.wl-auto-opt small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
 .wl-sec{margin-bottom:10px}
+.wl-sec-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.wl-sec-row input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);padding:9px 12px;font-size:16px;min-height:46px}
+.wl-sec-addrow{display:flex;gap:8px;align-items:center;margin-top:10px}
+.wl-sec-addrow input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);padding:9px 12px;font-size:16px;min-height:46px}
+.wl-sec-move{display:flex;gap:8px;align-items:center}
+.wl-sec-move select{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);padding:9px 12px;font-size:16px;min-height:46px}
 .wl-sec-head{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-height:50px;color:var(--ink)}
 .wl-sec-hot{border-color:#f5a623;box-shadow:0 0 0 1.5px #f5a623 inset}
 .wl-sec-title{font-size:16px;font-weight:800}
@@ -234,6 +263,28 @@ footer.page{margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6}
 .wl-bar-green{background:#2fce8f}
 .wl-index-note{font-size:13px;margin-top:8px;line-height:1.55}
 .wl-src{font-size:11.5px;color:var(--muted);margin-top:4px}
+/* 个股悬浮窗设置弹窗 */
+.wl-top .btn{white-space:nowrap;flex:0 0 auto}
+.wlf-sec{margin:14px 0 6px;font-size:14px;font-weight:800}
+.wlf-note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:6px}
+.wlf-stocks{max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.wlf-stock{display:flex;align-items:center;gap:9px;padding:7px 2px;font-size:14px}
+.wlf-stock input{width:19px;height:19px;flex:0 0 auto}
+.wlf-stock .wlf-code{color:var(--muted);font-size:12px;margin-left:auto}
+.wlf-group{font-size:12px;color:var(--muted);font-weight:700;margin:8px 0 2px}
+.wlf-seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.wlf-seg button{border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:600;min-height:40px}
+.wlf-seg button.on{border-color:#e8402f;color:#e8402f;background:transparent}
+.wlf-toggles{display:flex;gap:18px;margin-top:4px}
+.wlf-toggles label{display:flex;align-items:center;gap:7px;font-size:14px}
+.wlf-toggles input{width:19px;height:19px}
+.wlf-actions{display:flex;gap:8px;margin-top:16px}
+.wlf-actions .btn{flex:1}
+.wlf-status{font-size:13px;margin-top:10px;line-height:1.6}
+.wlf-preview{border-radius:14px;padding:10px 12px;margin-top:6px;display:inline-block;min-width:150px}
+.wlf-preview .wlf-p-price{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.wlf-preview .wlf-p-pct{font-size:12.5px;font-weight:700}
+.wlf-preview .wlf-p-name{font-size:12px;margin-top:1px}
 /* CRCL 登山图（拍板版 crcldeng-shan-tu 1:1 复刻，配色/字体/动画同原版） */
 #page-crcl{
   --ds-bg:#f3eee1; --ds-surface:#fffdf6; --ds-surface-alt:#efe8d8;
@@ -405,8 +456,34 @@ html[data-theme="dark"] #page-crcl .ds-hero-night{display:block}
 .wl-modal-body h4{margin:16px 0 8px;font-size:15px}
 .wl-modal-body h4:first-of-type{margin-top:10px}
 .wl-modal-price{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
-.wl-seg{display:flex;gap:6px;margin-bottom:8px}
-.wl-segbtn{border:1.5px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;padding:6px 14px;font-weight:700;min-height:40px}
+/* v1.0.0.17 价格预警 */
+.wl-alert-ico{display:inline-block;margin-left:5px;font-size:13px;vertical-align:1px}
+.wl-alert-modal{z-index:80}
+.wl-alert-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.wl-alert-row:last-child{border-bottom:none}
+.wl-alert-grow{flex:1;min-width:0}
+.wl-alert-dup{background:#f5a623;color:#1a1200;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px;margin-left:5px;white-space:nowrap}
+.wl-alert-del{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:5px 11px;font-weight:700;min-height:36px;flex:0 0 auto}
+.wl-alert-field{margin:10px 0}
+.wl-alert-field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.wl-alert-field input[type=number],.wl-alert-field input[type=text]{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);padding:9px 12px;font-size:16px;min-height:46px}
+.wl-alert-opts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.wl-alert-opts label{display:inline-flex;align-items:center;gap:5px;color:var(--ink);margin:0;font-size:14px}
+.wl-alert-opts input{width:18px;height:18px;flex:0 0 auto}
+.wl-alert-off{opacity:.45}
+.wl-alert-dir{font-weight:800;color:#f5a623}
+.wl-alert-popup{z-index:4000}
+.wl-alert-popup.open{display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+.wl-alert-popup .wl-alert-popbox{position:relative;left:auto;right:auto;bottom:auto;top:auto;transform:none;width:min(88vw,320px);max-width:320px;max-height:86vh;max-height:86dvh;border-radius:18px;box-shadow:0 12px 44px rgba(0,0,0,.45)}
+.wl-alert-popbody{font-size:16px;line-height:1.6;padding:6px 0 12px;word-break:break-word}
+.wl-alert-popok{width:100%}
+.wl-alert-banner{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:200;background:#7a0a12;color:#fff;border-radius:12px;padding:11px 13px;font-size:14px;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,.45);display:none}
+.wl-alert-banner.show{display:block}
+.wl-alert-switch{display:flex;align-items:center;gap:8px;font-size:14.5px;padding:7px 0}
+.wl-alert-switch input{width:20px;height:20px;flex:0 0 auto}
+.wl-alert-sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wl-seg{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.wl-segbtn{border:1.5px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;padding:6px 12px;font-weight:700;min-height:40px;white-space:nowrap}
 .wl-segbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .wl-dist-row{display:flex;align-items:center;gap:8px;font-size:12px;padding:2.5px 0;font-variant-numeric:tabular-nums}
 .wl-dist-range{flex:0 0 118px;color:var(--muted)}
@@ -435,9 +512,12 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
 .wl-kline-legend .sw{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
 .wl-kline-legend b{color:var(--ink);font-weight:700}
 .wl-kline-ohlc{font-size:12px;color:var(--muted);margin:0 2px 4px;font-variant-numeric:tabular-nums}
-canvas.wl-kline-canvas{display:block;width:100%}
+.wl-kline-cvwrap{position:relative}
+.wl-kline-cross{position:absolute;left:0;top:0;width:100%;touch-action:none}
+.wl-kline-crossdate{position:absolute;bottom:2px;display:none;background:#22345c;color:#dbe7ff;font-size:10px;padding:1px 6px;border-radius:4px;pointer-events:none;white-space:nowrap}
+.wl-kline-canvas{display:block;width:100%}
 .wl-index-body h4{margin:14px 0 8px;font-size:15px}
-.wl-ind-btn{border:1.5px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;min-height:40px;margin-left:auto}
+.wl-ind-btn{border:1.5px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;min-height:40px;margin-left:auto;white-space:nowrap}
 .wl-ind-panel{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px;margin-bottom:8px}
 .wl-ind-panel label{display:block;font-size:12.5px;color:var(--muted);font-weight:700;margin-bottom:8px}
 .wl-ind-panel input{display:block;width:100%;margin-top:4px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:8px 10px;font-size:15px;min-height:44px}
@@ -445,6 +525,44 @@ canvas.wl-kline-canvas{display:block;width:100%}
 .wl-ind-macd label{flex:1}
 .wl-ind-actions{display:flex;gap:8px;margin-top:4px}
 .wl-ind-actions .btn{flex:1}
+/* v1.0.0.15: K线全屏 + 指标设置弹窗 */
+.wl-kfull{position:fixed;inset:0;z-index:95;background:var(--bg);display:none;flex-direction:column}
+.wl-kfull.open{display:flex}
+.wl-kfull-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex:0 0 auto;flex-wrap:wrap}
+.wl-kfull-head b{font-size:16px;margin-right:auto}
+.wl-kfull-body{flex:1 1 auto;overflow:auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.wl-ind-pop{z-index:96}
+.wl-ind-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.wl-ind-row .nm{font-weight:800;font-size:15px;flex:1 1 auto}
+.wl-ind-detail{display:none;padding:4px 2px 10px;border-bottom:1px solid var(--line)}
+.wl-ind-detail.open{display:block}
+.wl-ema-row{display:flex;align-items:center;gap:8px;padding:7px 0}
+.wl-ema-row input[type=checkbox]{width:22px;height:22px;flex:0 0 auto;accent-color:var(--accent)}
+.wl-ema-row .sw{width:16px;height:16px;border-radius:4px;flex:0 0 auto}
+.wl-ema-row .lab{font-weight:700;font-size:14px;width:44px;flex:0 0 auto}
+.wl-macd-row{display:flex;align-items:center;gap:8px;padding:7px 0}
+.wl-macd-row .lab{font-weight:700;font-size:14px;width:64px;flex:0 0 auto}
+.wl-step{display:flex;align-items:center;gap:6px;margin-left:auto}
+.wl-step button{width:38px;height:38px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);font-size:18px;font-weight:800;line-height:1}
+.wl-step input{width:64px;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:8px 4px;font-size:15px;min-height:40px}
+.wl-ind-add{width:100%;margin-top:8px}
+.wl-ind-intro{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:6px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.wl-ind-sec{font-weight:800;font-size:13px;color:var(--muted);margin:12px 2px 2px}
+.wl-ema-slider{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.wl-ema-slider input[type=range]{flex:1;min-width:60px;accent-color:var(--accent);height:36px}
+.wl-ema-slider input[type=number]{width:58px;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:7px 2px;font-size:14px;min-height:38px}
+.wl-pro-head{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px;margin-bottom:10px}
+.wl-pro-price-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.wl-pro-price{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.wl-pro-chg{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.wl-pro-time{font-size:12px;color:var(--muted);margin-top:2px}
+.wl-pro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px 10px;margin-top:10px}
+.wl-pro-cell{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px 8px}
+.wl-pro-cell span{display:block;font-size:11px;color:var(--muted)}
+.wl-pro-cell b{font-size:14px;font-variant-numeric:tabular-nums}
+.wlf-p-row{padding:2px 0}
+.wlf-p-row+.wlf-p-row{border-top:1px solid rgba(140,170,220,.25);margin-top:6px;padding-top:8px}
+.wlf-p-note{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
 .wl-note{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:6px}
 .wl-macdrow{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px}
 .wl-macdhead{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;align-items:baseline}
@@ -560,11 +678,12 @@ canvas.wl-kline-canvas{display:block;width:100%}
   <!-- Module list: rendered by JS from the MODULES array (one row per
        module). Add a module = add one entry there + its <section>. -->
   <nav class="tabs" id="tabs" role="tablist" aria-label="板块切换"></nav>
+  <div id="tabs-placeholder" class="tabs-placeholder hidden" aria-hidden="true">请选择上方栏目</div>
 
   <!-- ============ 红鹰登山（拍板版「CRCL登山图」1:1 复刻） ============ -->
   <section id="page-crcl">
     <div class="ds-wrap">
-      <div id="ds-loading" class="ds-center">正在拉取行情与 DefiLlama 稳定币数据，首次打开需要几秒…</div>
+      <div id="ds-loading" class="ds-center"><div class="skel-card"></div><div class="skel-card"></div>正在拉取行情与 DefiLlama 稳定币数据，首次打开需要几秒…</div>
       <div id="ds-error" class="ds-center hidden">
         <p class="ds-err" id="ds-error-msg"></p>
         <button type="button" class="ds-retrybtn" id="ds-retry">重试</button>
@@ -601,14 +720,14 @@ canvas.wl-kline-canvas{display:block;width:100%}
     </div>
   </section>
 
-  <!-- ============ 定投复刻 ============ -->
+  <!-- ============ 定投回放 ============ -->
   <section id="page-dca" class="hidden">
     <div class="dca-head">
       <div>
         <div class="bigdate" id="dca-date">—</div>
         <div class="frameinfo" id="dca-frameinfo">打开不自动播放，按「▶ 播放」从头看</div>
       </div>
-      <button class="btn" id="btn-settings">⚙ 设置</button>
+      <button class="btn ghost" id="btn-settings">⚙ 设置</button>
     </div>
     <div id="dca-err" class="status err hidden"></div>
     <div id="dca-status" class="status ok">行情来自 Yahoo Finance / 东方财富公开接口（复权价），打开时现拉。设置里改完点「完成」统一拉取。</div>
@@ -626,11 +745,12 @@ canvas.wl-kline-canvas{display:block;width:100%}
       <span id="video-link"></span>
     </div>
     <div class="cards" id="cards"></div>
-    <footer class="page">公开版：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在你这台设备的浏览器里，别人打开看到的是他们自己的设置。</footer>
+    <div class="small muted" style="margin-top:8px;line-height:1.7">「收益率」是这段时间一共赚了多少，「平均每年赚」是摊到每一年——就像总路程和平均速度。最大回撤按账户余额算：定投边跌边买，数字比价格本身的跌幅小。</div>
+    <footer class="page">本App：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在这台手机里。</footer>
   </section>
 
 
-  <section id="page-fuli" class="hidden"><iframe class="modframe" title="复利定投未来收益" srcdoc="<!doctype html>
+  <section id="page-fuli" class="hidden"><iframe class="modframe" title="未来收益测算" srcdoc="<!doctype html>
 <html lang=&quot;zh-CN&quot;>
   <head>
     <meta charset=&quot;utf-8&quot; />
@@ -638,7 +758,7 @@ canvas.wl-kline-canvas{display:block;width:100%}
     <meta name=&quot;color-scheme&quot; content=&quot;light dark&quot; />
     <script>try{var __m=localStorage.getItem(&quot;hongying-theme&quot;)||&quot;dark&quot;;if(__m===&quot;light&quot;||__m===&quot;dark&quot;){document.documentElement.setAttribute(&quot;data-theme&quot;,__m);document.documentElement.style.colorScheme=__m;}}catch(e){}</script>
     <link rel=&quot;icon&quot; href=&quot;data:,&quot; />
-    <title>复利定投未来收益</title>
+    <title>未来收益测算</title>
     <style>
       :root {
         --bg: #070b16;
@@ -688,15 +808,16 @@ canvas.wl-kline-canvas{display:block;width:100%}
       .card h2 .tag { color: var(--muted); font-weight: 400; font-size: 13px; }
 
       /* ---- 年化横条 ---- */
-      .bar-row { display: block; width: 100%; background: none; border: 0; padding: 7px 2px; margin: 0; text-align: left; cursor: pointer; font-family: inherit; color: inherit; border-radius: 8px; }
+      .bar-row { display: block; width: 100%; background: none; border: 0; padding: 4px 2px; margin: 0; text-align: left; cursor: pointer; font-family: inherit; color: inherit; border-radius: 8px; }
       .bar-row:active { background: rgba(44,195,238,.08); }
-      .bar-name { font-size: 15px; color: var(--text); margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
-      .bar-name .per { color: var(--muted); font-size: 13px; }
+      .bar-name { font-size: 14px; color: var(--text); margin-bottom: 3px; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+      .bar-nm { white-space: nowrap; flex: 0 0 auto; }
+      .bar-name .per { color: var(--muted); font-size: 12.5px; min-width: 0; }
       .bar-pick { margin-left: auto; font-size: 12px; color: var(--cyan); border: 1px solid var(--cyan); border-radius: 20px; padding: 1px 9px; visibility: hidden; }
       .bar-row.on .bar-pick { visibility: visible; }
       .bar-track { display: flex; align-items: center; gap: 9px; }
-      .bar-fill { height: 26px; border-radius: 6px; min-width: 14px; transition: width .25s ease; }
-      .bar-val { font-size: 19px; font-weight: 800; white-space: nowrap; }
+      .bar-fill { height: 20px; border-radius: 6px; min-width: 14px; transition: width .25s ease; }
+      .bar-val { font-size: 17px; font-weight: 800; white-space: nowrap; }
       .src-note { color: var(--muted); font-size: 12.5px; line-height: 1.7; margin: 10px 0 0; border-top: 1px solid rgba(34,48,79,.55); padding-top: 10px; }
       .src-note b { color: var(--text); }
 
@@ -752,7 +873,7 @@ canvas.wl-kline-canvas{display:block;width:100%}
       .tier-hint { color: var(--orange); font-size: 13px; margin-top: 8px; min-height: 18px; font-weight: 600; }
 
       /* ---- 大数字卡 ---- */
-      .big-cards { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
+      .big-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 14px; }
       @media (min-width: 520px) { .big-cards { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); } }
       .big-card { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--tc, var(--cyan)); border-radius: 14px; padding: 14px 16px; }
       .big-card .tname { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -797,61 +918,22 @@ canvas.wl-kline-canvas{display:block;width:100%}
       tbody tr:last-child td { border-bottom: 0; color: var(--text); font-weight: 800; background: rgba(44,195,238,.06); }
       td.prin { color: var(--muted); font-weight: 500; }
 
-      .note { color: var(--muted); font-size: 12.5px; line-height: 1.7; margin: 4px 2px 0; }
-      .note b { color: var(--text); }
-    </style>
-  </head>
-  <body>
-    <main>
-      <h1>每月投一点，多少年后变多少？</h1>
-      <p class=&quot;sub&quot;>定投复刻看的是<b>过去</b>，这个推的是<b>未来</b>：选个年化假设，看钱滚成什么样。</p>
+      /* ---- 设置入口与弹窗 ---- */
+      .settings-open { width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; color: var(--text); font-size: 16px; font-weight: 700; margin-bottom: 14px; min-height: 52px; }
+      .settings-open .settings-sum { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 3px; }
+      .modal { position: fixed; inset: 0; background: rgba(4,8,18,.62); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+      .modal-panel { background: var(--card); width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 16px 16px 20px; }
+      .modal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+      .modal-head b { font-size: 17px; }
+      .modal-head .tag { color: var(--muted); font-size: 13px; }
+      .modal-x { margin-left: auto; background: var(--card-2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; width: 38px; height: 38px; font-size: 16px; flex: 0 0 auto; }
+      .modal-done { width: 100%; margin-top: 14px; background: var(--cyan); color: #0b1220; border: 0; border-radius: 12px; padding: 13px; font-size: 16px; font-weight: 800; min-height: 48px; }
 
-      <!-- 年化对比横条 -->
-      <section class=&quot;card&quot; aria-label=&quot;年化对比&quot;>
-        <h2>钱放哪，跑得快？ <span class=&quot;tag&quot;>平均每年涨多少 · 点横条直接选这一档</span></h2>
-        <div id=&quot;bars&quot;></div>
-        <p class=&quot;src-note&quot;><b>存款利率是最新数：</b>2026年10月国有六大行整存整取挂牌利率（2025年5月调整后）——活期 0.05%、3个月 0.65%、6个月 0.85%、1年 0.95%、2年 1.05%、3年 1.25%、5年 1.30%，以银行网点为准。其余年化为文档历史数据。</p>
-      </section>
-
-      <!-- 输入 -->
-      <section class=&quot;card&quot; aria-label=&quot;定投设置&quot;>
-        <h2>定投设置 <span class=&quot;tag&quot;>改了立刻重算</span></h2>
-
-        <div class=&quot;field&quot;>
-          <div class=&quot;field-head&quot;><label>投法（两个开关各自独立）</label></div>
-          <div class=&quot;method-row&quot;>
-            <button type=&quot;button&quot; id=&quot;mDca&quot; aria-pressed=&quot;true&quot;>每月定投<span class=&quot;st&quot;>开</span></button>
-            <button type=&quot;button&quot; id=&quot;mLump&quot; aria-pressed=&quot;false&quot;>一次性投<span class=&quot;st&quot;>关</span></button>
-          </div>
-          <div class=&quot;tier-hint&quot; id=&quot;methodHint&quot; role=&quot;status&quot;></div>
-        </div>
-
-        <div class=&quot;field&quot; id=&quot;initField&quot;>
-          <div class=&quot;field-head&quot;>
-            <label for=&quot;initNum&quot;>初始本金（定投一开始先放进去的）</label>
-            <span class=&quot;num-wrap&quot;><input id=&quot;initNum&quot; type=&quot;number&quot; inputmode=&quot;numeric&quot; min=&quot;0&quot; max=&quot;1000000&quot; step=&quot;1000&quot; value=&quot;0&quot; /><span class=&quot;unit&quot;>元</span></span>
-          </div>
-          <input id=&quot;initRange&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1000000&quot; step=&quot;5000&quot; value=&quot;0&quot; aria-label=&quot;初始本金滑杆&quot; />
-        </div>
-
-        <div class=&quot;field&quot; id=&quot;monField&quot;>
-          <div class=&quot;field-head&quot;>
-            <label for=&quot;monNum&quot;>每月定投</label>
-            <span class=&quot;num-wrap&quot;><input id=&quot;monNum&quot; type=&quot;number&quot; inputmode=&quot;numeric&quot; min=&quot;0&quot; max=&quot;50000&quot; step=&quot;100&quot; value=&quot;1000&quot; /><span class=&quot;unit&quot;>元</span></span>
-          </div>
-          <input id=&quot;monRange&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;20000&quot; step=&quot;100&quot; value=&quot;1000&quot; aria-label=&quot;每月定投滑杆&quot; />
-        </div>
-
-        <div class=&quot;field hidden&quot; id=&quot;lumpField&quot;>
-          <div class=&quot;field-head&quot;><label>一次性投多少钱</label></div>
-          <div class=&quot;seg&quot; role=&quot;group&quot; aria-label=&quot;一次性金额方式&quot;>
-            <button type=&quot;button&quot; id=&quot;lmAlign&quot; aria-pressed=&quot;true&quot;>总本金对齐</button>
-            <button type=&quot;button&quot; id=&quot;lmOwn&quot; aria-pressed=&quot;false&quot;>各自定额</button>
-          </div>
-          <div class=&quot;align-val&quot; id=&quot;alignVal&quot;></div>
-          <div id=&quot;lumpOwn&quot; class=&quot;hidden&quot;>
-            <div class=&quot;field-head&quot; style=&quot;margin-top:8px;&quot;>
-              <label for=&quot;lumpNum&quot;>一次性金额</label>
-              <span class=&quot;num-wrap&quot;><input id=&quot;lumpNum&quot; type=&quot;number&quot; inputmode=&quot;numeric&quot; min=&quot;0&quot; max=&quot;5000000&quot; step=&quot;1000&quot; value=&quot;240000&quot; /><span class=&quot;unit&quot;>元</span></span>
-            </div>
-            <input id=&quot;lumpRange&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1000
+      /* ---- 对比卡（双投法合并一档一张） ---- */
+      .cmp-cols { display: flex; gap: 12px; margin-top: 8px; }
+      .cmp-col { flex: 1; min-width: 0; background: var(--card-2); border-radius: 12px; padding: 10px 12px; }
+      .cmp-lab { font-size: 13px; font-weight: 700; color: var(--muted); }
+      .cmp-total { font-size: clamp(16px, 5.6vw, 24px); font-weight: 800; line-height: 1.2; margin: 2px 0; white-space: nowrap; }
+      .cmp-sub { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+      .cmp-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 6px; font-size: 12.5px; padding: 2px 0; }
+      .cmp

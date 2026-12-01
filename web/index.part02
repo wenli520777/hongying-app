@@ -1,4 +1,70 @@
-000&quot; step=&quot;5000&quot; value=&quot;240000&quot; aria-label=&quot;一次性金额滑杆&quot; />
+-row .k { color: var(--muted); white-space: nowrap; }
+      .cmp-row .v { font-weight: 700; white-space: nowrap; margin-left: auto; }
+      .cmp-row .v.earn { color: var(--green); }
+      .cmp-diff { margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--cyan); }
+
+      .note { color: var(--muted); font-size: 12.5px; line-height: 1.7; margin: 4px 2px 0; }
+      .note b { color: var(--text); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>每月投一点，多少年后变多少？</h1>
+      <p class=&quot;sub&quot;>定投回放看的是<b>过去</b>，这个推的是<b>未来</b>：选一个「平均每年涨多少」，看钱滚成什么样。</p>
+
+      <!-- 年化对比横条 -->
+      <section class=&quot;card&quot; aria-label=&quot;年化对比&quot;>
+        <h2>钱放哪，跑得快？ <span class=&quot;tag&quot;>平均每年涨多少 · 只显示已选档 · 点横条取消这一档 · 选档在⚙定投设置（最多3档）</span></h2>
+        <div id=&quot;bars&quot;></div>
+        <p class=&quot;src-note&quot;><b>存款利率是最新数：</b>2026年10月国有六大行整存整取挂牌利率（2025年5月调整后）——活期 0.05%、3个月 0.65%、6个月 0.85%、1年 0.95%、2年 1.05%、3年 1.25%、5年 1.30%，以银行网点为准。其余年化为文档历史数据。巴菲特是股神的历史成绩，普通人别按这个规划；纳指100、标普500是过去平均，未来不一定。</p>
+      </section>
+
+      <!-- 设置入口：点开弹窗改，页面只显示结果 -->
+      <button type=&quot;button&quot; class=&quot;settings-open&quot; id=&quot;settingsOpen&quot;>⚙ 定投设置<span class=&quot;settings-sum&quot; id=&quot;settingsSum&quot;></span></button>
+
+      <!-- 输入弹窗（可关闭：✕ 或点空白或「看结果」） -->
+      <div class=&quot;modal hidden&quot; id=&quot;settingsModal&quot; aria-hidden=&quot;true&quot;>
+        <div class=&quot;modal-panel&quot; role=&quot;dialog&quot; aria-label=&quot;定投设置&quot;>
+          <div class=&quot;modal-head&quot;><b>定投设置</b><span class=&quot;tag&quot;>改了立刻重算</span><button type=&quot;button&quot; class=&quot;modal-x&quot; id=&quot;settingsClose&quot; aria-label=&quot;关闭&quot;>✕</button></div>
+
+        <div class=&quot;field&quot;>
+          <div class=&quot;field-head&quot;><label>投法（两个开关各自独立）</label></div>
+          <div class=&quot;method-row&quot;>
+            <button type=&quot;button&quot; id=&quot;mDca&quot; aria-pressed=&quot;true&quot;>每月定投<span class=&quot;st&quot;>开</span></button>
+            <button type=&quot;button&quot; id=&quot;mLump&quot; aria-pressed=&quot;false&quot;>一次性投<span class=&quot;st&quot;>关</span></button>
+          </div>
+          <div class=&quot;tier-hint&quot; id=&quot;methodHint&quot; role=&quot;status&quot;></div>
+        </div>
+
+        <div class=&quot;field&quot; id=&quot;initField&quot;>
+          <div class=&quot;field-head&quot;>
+            <label for=&quot;initNum&quot;>初始本金（定投一开始先放进去的）</label>
+            <span class=&quot;num-wrap&quot;><input id=&quot;initNum&quot; type=&quot;number&quot; inputmode=&quot;numeric&quot; min=&quot;0&quot; max=&quot;1000000&quot; step=&quot;1000&quot; value=&quot;0&quot; /><span class=&quot;unit&quot;>元</span></span>
+          </div>
+          <input id=&quot;initRange&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1000000&quot; step=&quot;5000&quot; value=&quot;0&quot; aria-label=&quot;初始本金滑杆&quot; />
+        </div>
+
+        <div class=&quot;field&quot; id=&quot;monField&quot;>
+          <div class=&quot;field-head&quot;>
+            <label for=&quot;monNum&quot;>每月定投</label>
+            <span class=&quot;num-wrap&quot;><input id=&quot;monNum&quot; type=&quot;number&quot; inputmode=&quot;numeric&quot; min=&quot;0&quot; max=&quot;50000&quot; step=&quot;100&quot; value=&quot;1000&quot; /><span class=&quot;unit&quot;>元</span></span>
+          </div>
+          <input id=&quot;monRange&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;20000&quot; step=&quot;100&quot; value=&quot;1000&quot; aria-label=&quot;每月定投滑杆&quot; />
+        </div>
+
+        <div class=&quot;field hidden&quot; id=&quot;lumpField&quot;>
+          <div class=&quot;field-head&quot;><label>一次性投多少钱</label></div>
+          <div class=&quot;seg&quot; role=&quot;group&quot; aria-label=&quot;一次性金额方式&quot;>
+            <button type=&quot;button&quot; id=&quot;lmAlign&quot; aria-pressed=&quot;true&quot;>两边花一样多的钱</button>
+            <button type=&quot;button&quot; id=&quot;lmOwn&quot; aria-pressed=&quot;false&quot;>各自定额</button>
+          </div>
+          <div class=&quot;align-val&quot; id=&quot;alignVal&quot;></div>
+          <div id=&quot;lumpOwn&quot; class=&quot;hidden&quot;>
+            <div class=&quot;field-head&quot; style=&quot;margin-top:8px;&quot;>
+              <label for=&quot;lumpNum&quot;>一次性金额</label>
+              <span class=&quot;num-wrap&quot;><input id=&quot;lumpNum&quot; type=&quot;number&quot; inputmode=&quot;numeric&quot; min=&quot;0&quot; max=&quot;5000000&quot; step=&quot;1000&quot; value=&quot;240000&quot; /><span class=&quot;unit&quot;>元</span></span>
+            </div>
+            <input id=&quot;lumpRange&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1000000&quot; step=&quot;5000&quot; value=&quot;240000&quot; aria-label=&quot;一次性金额滑杆&quot; />
           </div>
         </div>
 
@@ -11,19 +77,22 @@
         </div>
 
         <div class=&quot;field&quot;>
-          <div class=&quot;field-head&quot;><label>按哪个年化算（最多选 3 档对比）</label></div>
+          <div class=&quot;field-head&quot;><label>按哪个「平均每年涨多少」算（最多选 3 档对比）</label></div>
           <div class=&quot;tier-chips&quot; id=&quot;tierChips&quot;></div>
           <div class=&quot;tier-hint&quot; id=&quot;tierHint&quot; role=&quot;status&quot;></div>
         </div>
 
         <div class=&quot;field&quot;>
           <div class=&quot;field-head&quot;>
-            <label for=&quot;cusNum&quot;>自定义年化</label>
+            <label for=&quot;cusNum&quot;>自定义（平均每年涨多少）</label>
             <span class=&quot;num-wrap&quot;><input id=&quot;cusNum&quot; class=&quot;sm&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; max=&quot;25&quot; step=&quot;0.1&quot; value=&quot;6&quot; /><span class=&quot;unit&quot;>%</span></span>
           </div>
           <input id=&quot;cusRange&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;25&quot; step=&quot;0.1&quot; value=&quot;6&quot; aria-label=&quot;自定义年化滑杆&quot; />
         </div>
-      </section>
+
+          <button type=&quot;button&quot; class=&quot;modal-done&quot; id=&quot;settingsDone&quot;>看结果</button>
+        </div>
+      </div>
 
       <!-- 大数字卡 -->
       <div class=&quot;big-cards&quot; id=&quot;bigCards&quot;></div>
@@ -45,22 +114,22 @@
       </section>
 
       <p class=&quot;note&quot;>
-        <b>算法口径：</b>按月复利，月利率 ＝ (1＋年化)<sup>1/12</sup> − 1；定投每个月先把钱投进去、再按月利率涨（先投后涨），一次性投是钱一开始全进去、逐月滚到最后。<br />
+        <b>算法：</b>假定每年稳稳涨这个数，按月滚雪球——赚的钱下个月接着一起赚（这就是复利）；定投每个月先把钱投进去再涨，一次性投是钱一开始全进去、逐月滚到最后。<br />
         <b>提醒：</b>上面是假设测算——假定每年都稳稳涨这个数。真实市场有涨有跌，不会每年一样；过去的年化收益不代表未来。本页只帮你算账，不构成投资建议。
       </p>
-      <p style=&quot;margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6&quot;>公开版：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在你这台设备的浏览器里，别人打开看到的是他们自己的设置。</p>
+      <p style=&quot;margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6&quot;>本App：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在这台手机里。</p>
     </main>
 
     <script>
       &quot;use strict&quot;;
 
       var TIERS = [
-        { id: &quot;buffett&quot;, name: &quot;巴菲特&quot;,   rate: 19.8, color: &quot;#f04452&quot;, per: &quot;1965–2023&quot; },
-        { id: &quot;nasdaq&quot;,  name: &quot;纳指100&quot;,  rate: 13.4, color: &quot;#2cc3ee&quot;, per: &quot;1985起&quot; },
-        { id: &quot;sp500&quot;,   name: &quot;标普500&quot;,  rate: 10.2, color: &quot;#43d17c&quot;, per: &quot;1928起&quot; },
-        { id: &quot;gree&quot;,    name: &quot;格力股息&quot;,  rate: 8.0,  color: &quot;#f2a93b&quot;, per: &quot;股息率约&quot; },
-        { id: &quot;dep5&quot;,    name: &quot;银行存款&quot;,  rate: 1.30, color: &quot;#9fb0c9&quot;, per: &quot;5年期&quot; },
         { id: &quot;dep1&quot;,    name: &quot;银行存款&quot;,  rate: 0.95, color: &quot;#7488a5&quot;, per: &quot;1年期&quot; },
+        { id: &quot;dep5&quot;,    name: &quot;银行存款&quot;,  rate: 1.30, color: &quot;#9fb0c9&quot;, per: &quot;5年期&quot; },
+        { id: &quot;sp500&quot;,   name: &quot;标普500&quot;,  rate: 10.2, color: &quot;#43d17c&quot;, per: &quot;1928起&quot; },
+        { id: &quot;nasdaq&quot;,  name: &quot;纳指100&quot;,  rate: 13.4, color: &quot;#2cc3ee&quot;, per: &quot;1985起&quot; },
+        { id: &quot;gree&quot;,    name: &quot;格力分红&quot;,  rate: 8.0,  color: &quot;#f2a93b&quot;, per: &quot;只算分红·没算股价涨跌&quot; },
+        { id: &quot;buffett&quot;, name: &quot;巴菲特&quot;,   rate: 19.8, color: &quot;#8a94a6&quot;, per: &quot;1965–2023·仅供参考&quot; },
         { id: &quot;custom&quot;,  name: &quot;自定义&quot;,   rate: 6.0,  color: &quot;#ef7fa8&quot;, per: &quot;&quot; }
       ];
       var MAX_SEL = 3;
@@ -80,7 +149,10 @@
         mDca: $(&quot;mDca&quot;), mLump: $(&quot;mLump&quot;), methodHint: $(&quot;methodHint&quot;),
         lumpField: $(&quot;lumpField&quot;), lmAlign: $(&quot;lmAlign&quot;), lmOwn: $(&quot;lmOwn&quot;),
         alignVal: $(&quot;alignVal&quot;), lumpOwn: $(&quot;lumpOwn&quot;),
-        lumpNum: $(&quot;lumpNum&quot;), lumpRange: $(&quot;lumpRange&quot;)
+        lumpNum: $(&quot;lumpNum&quot;), lumpRange: $(&quot;lumpRange&quot;),
+        settingsModal: $(&quot;settingsModal&quot;), settingsOpen: $(&quot;settingsOpen&quot;),
+        settingsClose: $(&quot;settingsClose&quot;), settingsDone: $(&quot;settingsDone&quot;),
+        settingsSum: $(&quot;settingsSum&quot;)
       };
 
       function tierById(id) {
@@ -92,6 +164,11 @@
       function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
       function fmtWan(v) {
+        if (Math.abs(v) >= 100000000) {
+          var y = v / 100000000;
+          var sy = (Math.round(y * 100) / 100).toFixed(2).replace(/\.?0+$/, &quot;&quot;);
+          return sy + &quot;亿&quot;;
+        }
         if (Math.abs(v) >= 10000) {
           var w = v / 10000;
           var s = (Math.round(w * 100) / 100).toFixed(2).replace(/\.?0+$/, &quot;&quot;);
@@ -107,13 +184,16 @@
       /* ---------- 横条 ---------- */
       function buildBars() {
         var html = &quot;&quot;;
-        TIERS.slice(0, 6).forEach(function (t) {
-          var w = Math.max(4, t.rate / 19.8 * 100);
+        /* 只显示已选档：没选的档不出结果（选档在⚙定投设置弹窗的 chips 里） */
+        TIERS.filter(function (t) { return selected.indexOf(t.id) >= 0; }).forEach(function (t) {
+          var rr = rateOf(t);
+          var w = Math.max(4, Math.min(100, rr / 19.8 * 100));
           html += '<button type=&quot;button&quot; class=&quot;bar-row&quot; data-tier=&quot;' + t.id + '&quot; aria-pressed=&quot;false&quot;>'
-            + '<span class=&quot;bar-name&quot;>' + t.name + '<span class=&quot;per&quot;>（' + t.per + '）</span><span class=&quot;bar-pick&quot;>已选</span></span>'
+            + '<span class=&quot;bar-name&quot;><span class=&quot;bar-nm&quot;>' + t.name + '</span>' + (t.per ? '<span class=&quot;per&quot;>（' + t.per + '）</span>' : '') + '<span class=&quot;bar-pick&quot;>已选</span></span>'
             + '<span class=&quot;bar-track&quot;><span class=&quot;bar-fill&quot; style=&quot;width:' + w + '%;background:' + t.color + '&quot;></span>'
-            + '<span class=&quot;bar-val&quot; style=&quot;color:' + t.color + '&quot;>' + rateText(t.rate) + '%</span></span></button>';
+            + '<span class=&quot;bar-val&quot; style=&quot;color:' + t.color + '&quot;>' + rateText(rr) + '%</span></span></button>';
         });
+        if (!html) html = '<p class=&quot;src-note&quot;>这一档没有横条，结果看下面卡片。</p>';
         els.bars.innerHTML = html;
         Array.prototype.forEach.call(els.bars.querySelectorAll(&quot;.bar-row&quot;), function (b) {
           b.addEventListener(&quot;click&quot;, function () { toggleTier(b.getAttribute(&quot;data-tier&quot;)); });
@@ -122,7 +202,7 @@
 
       /* ---------- 档位 chips ---------- */
       function buildChips() {
-        var order = [&quot;dep5&quot;, &quot;sp500&quot;, &quot;nasdaq&quot;, &quot;buffett&quot;, &quot;gree&quot;, &quot;custom&quot;];
+        var order = [&quot;dep1&quot;, &quot;dep5&quot;, &quot;sp500&quot;, &quot;nasdaq&quot;, &quot;gree&quot;, &quot;buffett&quot;, &quot;custom&quot;];
         var html = &quot;&quot;;
         order.forEach(function (id) {
           var t = tierById(id);
@@ -202,7 +282,7 @@
         if (lumpMode !== &quot;own&quot;) {
           /* 切到各自定额时，先把金额预填成当前对齐值，改起来顺手 */
           var inp = readInputs();
-          var aligned = inp.mon * 12 * inp.yrs;
+          var aligned = inp.init + inp.mon * 12 * inp.yrs;
           els.lumpNum.value = aligned;
           els.lumpRange.value = clamp(aligned, 0, 1000000);
         }
@@ -242,18 +322,28 @@
         };
       }
       function lumpAmount(inp) {
-        return lumpMode === &quot;align&quot; ? inp.mon * 12 * inp.yrs : inp.lumpOwn;
+        /* 对齐口径含初始本金：一次性 = 初始本金 + 每月×月数，和定投一共掏的钱一样多 */
+        return lumpMode === &quot;align&quot; ? inp.init + inp.mon * 12 * inp.yrs : inp.lumpOwn;
       }
 
       /* ---------- 渲染 ---------- */
       function render() {
+        buildBars();
         syncTierUI();
         setMethodUI();
         var inp = readInputs();
+        if (els.settingsSum) {
+          var sumParts = [];
+          if (methods.dca) sumParts.push(&quot;每月定投 &quot; + inp.mon.toLocaleString(&quot;zh-CN&quot;) + &quot;元&quot;);
+          if (methods.lump) sumParts.push(&quot;一次性 &quot; + fmtWan(lumpAmount(inp)));
+          sumParts.push(inp.yrs + &quot;年&quot;);
+          sumParts.push(&quot;已选 &quot; + selected.length + &quot; 档&quot;);
+          els.settingsSum.textContent = sumParts.join(&quot; · &quot;);
+        }
         var dcaPrincipal = inp.init + inp.mon * 12 * inp.yrs;
         var lump = lumpAmount(inp);
-        els.alignVal.innerHTML = &quot;一次性金额 ＝ 每月 &quot; + inp.mon.toLocaleString(&quot;zh-CN&quot;) + &quot; 元 × &quot;
-          + (inp.yrs * 12) + &quot; 个月 ＝ <b>&quot; + fmtWan(lump) + &quot;</b>（和定投掏的钱一样多）&quot;;
+        els.alignVal.innerHTML = &quot;一次性金额 ＝ &quot; + (inp.init > 0 ? &quot;初始本金 &quot; + fmtWan(inp.init) + &quot; ＋ &quot; : &quot;&quot;) + &quot;每月 &quot; + inp.mon.toLocaleString(&quot;zh-CN&quot;) + &quot; 元 × &quot;
+          + (inp.yrs * 12) + &quot; 个月 ＝ <b>&quot; + fmtWan(lump) + &quot;</b>（和定投一共掏的钱一样多）&quot;;
 
         var results = []; /* {tier, rate, method:'dca'|'lump', yearly, total, principal, earn} */
         selected.forEach(function (id) {
@@ -279,18 +369,40 @@
       function methodName(m) { return m === &quot;dca&quot; ? &quot;每月定投&quot; : &quot;一次性投&quot;; }
 
       function renderCards(results) {
-        els.bigCards.innerHTML = results.map(function (r) {
+        /* 一档一张卡：两种投法都开时合并成对比卡（并排 + 差多少），卡片减半 */
+        var groups = [], byId = {};
+        results.forEach(function (r) {
+          if (!byId[r.tier.id]) { byId[r.tier.id] = { tier: r.tier, rate: r.rate, dca: null, lump: null }; groups.push(byId[r.tier.id]); }
+          byId[r.tier.id][r.method] = r;
+        });
+        function colHTML(r) {
+          return '<div class=&quot;cmp-col&quot;>'
+            + '<div class=&quot;cmp-lab&quot;>' + methodName(r.method) + &quot;</div>&quot;
+            + '<div class=&quot;cmp-total&quot;>' + fmtWan(r.total) + &quot;</div>&quot;
+            + '<div class=&quot;cmp-sub&quot;>期末总资产</div>'
+            + '<div class=&quot;cmp-row&quot;><span class=&quot;k&quot;>掏的本金</span><span class=&quot;v&quot;>' + fmtWan(r.principal) + &quot;</span></div>&quot;
+            + '<div class=&quot;cmp-row&quot;><span class=&quot;k&quot;>赚的收益</span><span class=&quot;v earn&quot;>+' + fmtWan(r.earn) + &quot;</span></div>&quot;
+            + &quot;</div>&quot;;
+        }
+        els.bigCards.innerHTML = groups.map(function (g) {
+          var head = '<div class=&quot;tname&quot; style=&quot;color:' + g.tier.color + '&quot;>' + g.tier.name
+            + '<span class=&quot;rate&quot;>' + rateText(g.rate) + '%</span></div>';
+          if (g.dca &amp;&amp; g.lump) {
+            var diff = g.lump.total - g.dca.total;
+            var diffTxt = &quot;一次性比定投&quot; + (diff >= 0 ? &quot;多 &quot; : &quot;少 &quot;) + fmtWan(Math.abs(diff));
+            return '<div class=&quot;big-card&quot; style=&quot;--tc:' + g.tier.color + '&quot;>' + head
+              + '<div class=&quot;cmp-cols&quot;>' + colHTML(g.dca) + colHTML(g.lump) + &quot;</div>&quot;
+              + '<div class=&quot;cmp-diff&quot;>' + diffTxt + &quot;</div></div>&quot;;
+          }
+          var r = g.dca || g.lump;
           var share = r.total > 0 ? Math.round(r.earn / r.total * 1000) / 10 : 0;
-          return '<div class=&quot;big-card&quot; style=&quot;--tc:' + r.tier.color + '&quot;>'
-            + '<div class=&quot;tname&quot; style=&quot;color:' + r.tier.color + '&quot;>' + r.tier.name
-            + '<span class=&quot;rate&quot;>' + rateText(r.rate) + '%</span>'
-            + '<span class=&quot;mtag' + (r.method === &quot;lump&quot; ? &quot; lump&quot; : &quot;&quot;) + '&quot;>' + methodName(r.method) + &quot;</span></div>&quot;
-            + '<div class=&quot;total&quot;>' + fmtWan(r.total) + '</div>'
-            + '<div class=&quot;total-lab&quot;>期末总资产</div>'
+          return '<div class=&quot;big-card&quot; style=&quot;--tc:' + g.tier.color + '&quot;>' + head
+            + '<div class=&quot;total&quot;>' + fmtWan(r.total) + &quot;</div>&quot;
+            + '<div class=&quot;total-lab&quot;>期末总资产 · ' + methodName(r.method) + &quot;</div>&quot;
             + '<div class=&quot;rows&quot;>'
-            + '<div class=&quot;r&quot;><span class=&quot;k&quot;>自己掏的本金</span><span class=&quot;v&quot;>' + fmtWan(r.principal) + '</span></div>'
-            + '<div class=&quot;r&quot;><span class=&quot;k&quot;>赚的收益</span><span class=&quot;v earn&quot;>+' + fmtWan(r.earn) + '</span></div>'
-            + '<div class=&quot;r&quot;><span class=&quot;k&quot;>收益占总资产</span><span class=&quot;v&quot;>' + share + '%</span></div>'
+            + '<div class=&quot;r&quot;><span class=&quot;k&quot;>自己掏的本金</span><span class=&quot;v&quot;>' + fmtWan(r.principal) + &quot;</span></div>&quot;
+            + '<div class=&quot;r&quot;><span class=&quot;k&quot;>赚的收益</span><span class=&quot;v earn&quot;>+' + fmtWan(r.earn) + &quot;</span></div>&quot;
+            + '<div class=&quot;r&quot;><span class=&quot;k&quot;>最后的钱里，赚的占</span><span class=&quot;v&quot;>' + share + &quot;%</span></div>&quot;
             + &quot;</div></div>&quot;;
         }).join(&quot;&quot;);
       }
@@ -327,8 +439,11 @@
           });
           if (d &amp;&amp; l) {
             var diff = l.total - d.total;
-            var txt3 = &quot;同样按&quot; + d.tier.name + &quot; &quot; + rateText(d.rate) + &quot;%、掏一样多的钱：一次性投最后 <b>&quot; + fmtWan(l.total)
-              + &quot;</b>，比每月定投多 <b>&quot; + fmtWan(diff) + &quot;</b>——因为钱从第一天起就全在场内滚。&quot;
+            var premise = lumpMode === &quot;align&quot;
+              ? &quot;掏一样多的钱（定投一共掏 &quot; + fmtWan(dcaPrincipal) + &quot;）&quot;
+              : &quot;一次性投 &quot; + fmtWan(lump) + &quot;、定投一共掏 &quot; + fmtWan(dcaPrincipal);
+            var txt3 = &quot;同样按&quot; + d.tier.name + &quot; &quot; + rateText(d.rate) + &quot;%、&quot; + premise + &quot;：一次性投最后 <b>&quot; + fmtWan(l.total)
+              + &quot;</b>，比每月定投&quot; + (diff >= 0 ? &quot;多&quot; : &quot;少&quot;) + &quot; <b>&quot; + fmtWan(Math.abs(diff)) + &quot;</b>——因为钱从第一天起就全在场内滚。&quot;
               + &quot;但前提是这笔钱<b>一开始就全拿得出</b>，还得敢一次全投进去；定投是工资月月来、慢慢投，多数人只能这么攒。&quot;;
             ps.push(txt3);
           }
@@ -455,6 +570,14 @@
         els.cusNum.value = v; els.cusRange.value = v; render();
       });
 
+      /* 设置弹窗：✕ / 点空白 / 「看结果」都能关 */
+      function openSettings() { els.settingsModal.classList.remove(&quot;hidden&quot;); els.settingsModal.setAttribute(&quot;aria-hidden&quot;, &quot;false&quot;); }
+      function closeSettings() { els.settingsModal.classList.add(&quot;hidden&quot;); els.settingsModal.setAttribute(&quot;aria-hidden&quot;, &quot;true&quot;); }
+      els.settingsOpen.addEventListener(&quot;click&quot;, openSettings);
+      els.settingsClose.addEventListener(&quot;click&quot;, closeSettings);
+      els.settingsDone.addEventListener(&quot;click&quot;, closeSettings);
+      els.settingsModal.addEventListener(&quot;click&quot;, function (e) { if (e.target === els.settingsModal) closeSettings(); });
+
       buildBars();
       buildChips();
       render();
@@ -466,7 +589,7 @@
 </html>
 "></iframe></section>
 
-  <section id="page-guxi" class="hidden"><iframe class="modframe" title="股息还贷测算器" srcdoc="<!doctype html>
+  <section id="page-guxi" class="hidden"><iframe class="modframe" title="股息还房贷" srcdoc="<!doctype html>
 <html lang=&quot;zh-CN&quot;>
   <head>
     <meta charset=&quot;utf-8&quot; />
@@ -474,7 +597,7 @@
     <meta name=&quot;color-scheme&quot; content=&quot;light dark&quot; />
     <script>try{var __m=localStorage.getItem(&quot;hongying-theme&quot;)||&quot;dark&quot;;if(__m===&quot;light&quot;||__m===&quot;dark&quot;){document.documentElement.setAttribute(&quot;data-theme&quot;,__m);document.documentElement.style.colorScheme=__m;}}catch(e){}</script>
     <link rel=&quot;icon&quot; href=&quot;data:,&quot; />
-    <title>股息还贷测算器</title>
+    <title>股息还房贷</title>
     <style>
       :root {
         --bg: #070b16;
@@ -634,14 +757,15 @@
     <main>
       <h1>贷款买房，股息够还月供吗？</h1>
       <p class=&quot;sub&quot;>先看一眼分红和存款差多少，再往下改数字，马上算给你看。</p>
+      <p style=&quot;margin:0 0 14px&quot;><a href=&quot;#calcInput&quot; style=&quot;display:inline-block;padding:9px 18px;border-radius:10px;background:var(--cyan,#2cc3ee);color:var(--bg,#070b16);font-weight:700;text-decoration:none;font-size:15px&quot;>直接测算 ↓</a></p>
 
       <!-- 顶部小图：格力分红 -->
       <section class=&quot;card&quot; aria-label=&quot;格力每10股分红&quot;>
         <h2>格力每10股分红（元）</h2>
         <div class=&quot;bars&quot; id=&quot;geliBars&quot;></div>
-        <div class=&quot;bar-years&quot;><span>2020</span><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span></div>
+        <div class=&quot;bar-years&quot; id=&quot;geliYears&quot;></div>
         <p class=&quot;chart-note&quot;>股价约 30–44 元时，股息率约 7%–10%</p>
-        <p class=&quot;src-note&quot;>数据来自《三部曲·第二阶段》文档；正式版将拉实时分红数据。</p>
+        <p class=&quot;src-note&quot;>格力历年分红（示例数据）</p>
       </section>
 
       <!-- 存款利率对比 -->
@@ -654,7 +778,7 @@
       </section>
 
       <!-- 输入区 -->
-      <section class=&quot;card&quot; aria-label=&quot;测算输入&quot;>
+      <section class=&quot;card&quot; id=&quot;calcInput&quot; aria-label=&quot;测算输入&quot;>
         <h2>填你的数</h2>
 
         <div class=&quot;field&quot;>
@@ -820,7 +944,7 @@
       <footer>
         口径说明：月供按银行通用公式计算——等额本息月供 = 本金 × 月利率 × (1+月利率)^月数 ÷ [(1+月利率)^月数 − 1]；等额本金每月还固定本金加剩余本金的利息。利率以当地银行 / 公积金中心实际审批为准，组合贷额度各地有上限。股息率是假设值，分红不保证、股价会涨跌，派息能不能年年照付要看公司经营。本页只是测算工具，不构成投资建议。
       </footer>
-      <p style=&quot;margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6&quot;>公开版：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在你这台设备的浏览器里，别人打开看到的是他们自己的设置。</p>
+      <p style=&quot;margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6&quot;>本App：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在这台手机里。</p>
 
   
 
@@ -835,13 +959,21 @@
         &quot;use strict&quot;;
         var $ = function (id) { return document.getElementById(id); };
 
-        /* 格力分红柱状图（文档数据） */
-        var geli = [22, 30, 30, 20, 23.8, 10];
+        /* 格力分红柱状图（示例数据）：按年份映射，只显示到上一个完整年，标签动态生成 */
+        var geliByYear = { 2020: 22, 2021: 30, 2022: 30, 2023: 20, 2024: 23.8, 2025: 10 };
+        var geliYearsAll = Object.keys(geliByYear).map(Number).sort(function (a, b) { return a - b; });
+        var geliEnd = Math.min(new Date().getFullYear() - 1, geliYearsAll[geliYearsAll.length - 1]);
+        var geliYears = [];
+        for (var gy = geliEnd - 5; gy <= geliEnd; gy++) geliYears.push(gy);
         var barsHtml = &quot;&quot;;
-        geli.forEach(function (v) {
+        var yearsHtml = &quot;&quot;;
+        geliYears.forEach(function (y) {
+          var v = geliByYear[y] || 0;
           barsHtml += '<div class=&quot;bar-col&quot;><div class=&quot;bar-val&quot;>' + v + '</div><div class=&quot;bar&quot; style=&quot;height:' + Math.round(v / 30 * 118) + 'px&quot;></div></div>';
+          yearsHtml += '<span>' + y + '</span>';
         });
         $(&quot;geliBars&quot;).innerHTML = barsHtml;
+        $(&quot;geliYears&quot;).innerHTML = yearsHtml;
 
         /* 状态 */
         var state = { loanType: &quot;biz&quot;, years: 30, method: &quot;annuity&quot; };
@@ -1061,4 +1193,4 @@
           latest = { A: stA, P: stP, anA: anA, anP: anP, divYear: divYear, years: years, loan: loan, invest: invest };
           if (optimalMode &amp;&amp; loan > 0) {
             var dec = decideOptimal(stA, stP, anA, anP, divYear);
-            if (dec.pick !== state.
+            if (dec.pick

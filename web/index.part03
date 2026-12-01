@@ -1,4 +1,4 @@
-method) setMethod(dec.pick);
+ !== state.method) setMethod(dec.pick);
             var orEl = $(&quot;optimalResult&quot;);
             orEl.innerHTML = dec.html;
             orEl.classList.remove(&quot;hidden&quot;);
@@ -130,7 +130,7 @@ method) setMethod(dec.pick);
 </html>
 "></iframe></section>
 
-  <section id="page-kangbo" class="hidden"><iframe class="modframe" title="康波周期" srcdoc="<!doctype html>
+  <section id="page-kangbo" class="hidden"><iframe class="modframe" title="经济大周期" srcdoc="<!doctype html>
 <html lang=&quot;zh-CN&quot;>
   <head>
     <meta charset=&quot;utf-8&quot; />
@@ -138,7 +138,7 @@ method) setMethod(dec.pick);
     <meta name=&quot;color-scheme&quot; content=&quot;light dark&quot; />
     <script>try{var __m=localStorage.getItem(&quot;hongying-theme&quot;)||&quot;dark&quot;;if(__m===&quot;light&quot;||__m===&quot;dark&quot;){document.documentElement.setAttribute(&quot;data-theme&quot;,__m);document.documentElement.style.colorScheme=__m;}}catch(e){}</script>
     <link rel=&quot;icon&quot; href=&quot;data:,&quot; />
-    <title>康波周期</title>
+    <title>经济大周期</title>
     <style>
       :root {
         --bg: #060b18;
@@ -310,7 +310,7 @@ method) setMethod(dec.pick);
 
       <section class=&quot;chart-card&quot; aria-label=&quot;康波周期波浪图&quot;>
         <svg class=&quot;wave&quot; id=&quot;waveSvg&quot; viewBox=&quot;0 0 360 216&quot; role=&quot;img&quot; aria-label=&quot;康波周期波浪线：1980年到2060年，顶在2025到2026年，底在2032年，现在2026年在顶部附近，2032年见底后下一轮回升在2041年后开始&quot;></svg>
-        <p class=&quot;caption&quot;>牛熊靠周期判断，复利靠时间。点图上任意位置，看那一年在哪一段。</p>
+        <p class=&quot;caption&quot;>牛熊靠周期判断，复利靠时间。点图上任意位置，看那一年在哪一段。这是周期理论的一种推演，不是预测。</p>
       </section>
 
       <div class=&quot;slider-row&quot;>
@@ -326,7 +326,7 @@ method) setMethod(dec.pick);
       <div class=&quot;cards&quot; id=&quot;cards&quot;></div>
 
       <footer>人的一生只有一次康波周期</footer>
-      <p style=&quot;margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6&quot;>公开版：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在你这台设备的浏览器里，别人打开看到的是他们自己的设置。</p>
+      <p style=&quot;margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6&quot;>本App：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在这台手机里。</p>
     </main>
 
     <script>
@@ -466,7 +466,7 @@ method) setMethod(dec.pick);
 
         // Peak marker
         var pkX = X(PEAK), pkY = Y(waveV(PEAK));
-        var pkLabel = el(&quot;text&quot;, { x: pkX, y: pkY - 16, &quot;text-anchor&quot;: &quot;middle&quot;, fill: cssVar(&quot;--red&quot;) || &quot;#f4536a&quot;, &quot;font-size&quot;: 13, &quot;font-weight&quot;: 700 });
+        var pkLabel = el(&quot;text&quot;, { x: pkX - 12, y: pkY + 18, &quot;text-anchor&quot;: &quot;end&quot;, fill: cssVar(&quot;--red&quot;) || &quot;#f4536a&quot;, &quot;font-size&quot;: 13, &quot;font-weight&quot;: 700 });
         pkLabel.textContent = &quot;顶 2025-26&quot;;
         svg.appendChild(pkLabel);
         var pkDot = el(&quot;circle&quot;, { cx: pkX, cy: pkY, r: 5.5, fill: cssVar(&quot;--red&quot;) || &quot;#f4536a&quot;, stroke: cssVar(&quot;--card&quot;) || &quot;#0d1626&quot;, &quot;stroke-width&quot;: 1.5 });
@@ -476,7 +476,7 @@ method) setMethod(dec.pick);
         var btX = X(BOTTOM), btY = Y(waveV(BOTTOM));
         var btDot = el(&quot;circle&quot;, { cx: btX, cy: btY, r: 5.5, fill: cssVar(&quot;--green&quot;) || &quot;#34d399&quot;, stroke: cssVar(&quot;--card&quot;) || &quot;#0d1626&quot;, &quot;stroke-width&quot;: 1.5 });
         svg.appendChild(btDot);
-        var btLabel = el(&quot;text&quot;, { x: btX - 4, y: btY + 22, &quot;text-anchor&quot;: &quot;middle&quot;, fill: cssVar(&quot;--green&quot;) || &quot;#34d399&quot;, &quot;font-size&quot;: 13, &quot;font-weight&quot;: 700 });
+        var btLabel = el(&quot;text&quot;, { x: btX, y: btY - 12, &quot;text-anchor&quot;: &quot;middle&quot;, fill: cssVar(&quot;--green&quot;) || &quot;#34d399&quot;, &quot;font-size&quot;: 13, &quot;font-weight&quot;: 700 });
         btLabel.textContent = &quot;底 2032&quot;;
         svg.appendChild(btLabel);
 
@@ -605,21 +605,145 @@ method) setMethod(dec.pick);
   <section id="page-watch" class="hidden">
     <div class="wl-top">
       <div class="wl-status" id="wl-status">先显示上次数据，3 秒后自动刷新…</div>
+      <div class="wl-top-actions">
+        <button class="btn wl-mini-btn" id="wl-auto-btn">自动刷新：关</button>
+        <button class="btn wl-mini-btn" id="wl-manage-btn">管理</button>
+        <button class="btn wl-mini-btn" id="wl-sec-btn">分区</button>
+        <button class="btn hidden" id="wl-retry-failed">只重试暂缺的</button>
+        <button class="btn" id="wl-float-open">悬浮窗</button>
+      <button class="btn" id="wl-alerts-open">🔔 我的预警</button>
       <button class="btn" id="wl-refresh">↻ 刷新</button>
+      </div>
+    </div>
+    <div class="wl-manage-bar hidden" id="wl-manage-bar">
+      <span class="cnt" id="wl-manage-cnt">已选 0 只 · 点卡片勾选，↑↓ 改顺序</span>
+      <button class="btn wl-danger" id="wl-manage-del">删除选中</button>
+      <button class="btn primary" id="wl-manage-done">完成</button>
     </div>
     <div id="wl-sections"></div>
     <div class="wl-add">
-      <input id="wl-add-input" type="text" placeholder="加自选：美股代码 / A股6位 / 港股代码" autocomplete="off" />
+      <input id="wl-add-input" type="text" placeholder="加自选：美股代码 / A股6位 / 港股代码 / 币如 BTC、ETH" autocomplete="off" />
       <button class="btn primary" id="wl-add-btn">添加</button>
     </div>
     <div class="wl-note" id="wl-add-note"></div>
     <div class="wl-note" id="wl-fx-note"></div>
-    <footer class="page">公开版：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在你这台设备的浏览器里，别人打开看到的是他们自己的设置。</footer>
+    <footer class="page">本App：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在这台手机里。</footer>
     <div class="wl-modal" id="wl-modal" aria-hidden="true">
       <div class="wl-modal-scrim"></div>
       <div class="wl-modal-box">
         <div class="wl-modal-head"><b id="wl-modal-title">—</b><button class="wl-modal-x">✕ 关闭</button></div>
         <div class="wl-modal-body" id="wl-modal-body"></div>
+      </div>
+    </div>
+    <div class="wl-modal wl-alert-modal" id="wl-alert-modal" aria-hidden="true">
+      <div class="wl-modal-scrim" data-al-close="1"></div>
+      <div class="wl-modal-box">
+        <div class="wl-modal-head"><b id="al-title">创建预警</b><button class="wl-modal-x" data-al-close="1">✕ 关闭</button></div>
+        <div class="wl-modal-body">
+          <div class="wl-modal-price" id="al-cur-price">—</div>
+          <div class="wl-alert-field"><label>提醒类型</label><div>价格达到</div></div>
+          <div class="wl-alert-field"><label>预警价格（数值）</label>
+            <input type="number" step="any" id="al-target" placeholder="输入价格" />
+            <div class="wl-note" id="al-rmb"></div>
+            <div class="wl-note">方向：<span class="wl-alert-dir" id="al-dir">输入价格后自动判定</span></div>
+          </div>
+          <div class="wl-alert-field"><label>预警频率</label>
+            <div class="wl-alert-opts">
+              <label><input type="radio" name="al-freq" value="once" checked /> 仅提醒1次</label>
+              <label><input type="radio" name="al-freq" value="minute" /> 每分钟1次（1分钟内多次到达只提醒1次）</label>
+            </div>
+          </div>
+          <div class="wl-alert-field"><label>通知方式（可多选）</label>
+            <div class="wl-alert-opts">
+              <label><input type="checkbox" id="al-n-app" checked /> APP通知</label>
+              <label><input type="checkbox" id="al-n-vib" checked /> 震动</label>
+              <label><input type="checkbox" id="al-n-music" checked /> 音乐（没选音乐文件时用系统默认提示音）</label>
+              <label class="wl-alert-off"><input type="checkbox" id="al-n-email" disabled /> 邮箱（暂未开通）</label>
+            </div>
+            <div class="wl-alert-sec" style="margin-top:8px">
+              <button class="btn" id="al-music-pick" type="button">选音乐</button>
+              <span class="wl-note" id="al-music-name">还没选音乐</span>
+              <input type="file" id="al-music-file" accept="audio/*" class="hidden" />
+            </div>
+          </div>
+          <div class="wl-alert-field"><label>备注（限30字）</label>
+            <input type="text" id="al-remark" maxlength="30" placeholder="可选" />
+            <div class="wl-note" id="al-remark-count">0/30</div>
+          </div>
+          <button class="btn primary" id="al-create-btn" style="width:100%;min-height:48px">创建预警</button>
+          <div class="wl-note" id="al-msg"></div>
+          <h4>当前预警</h4>
+          <div id="al-cur-list"></div>
+          <div class="wl-note">判定说明：App在前台或悬浮窗开着、价格刷新到新数据时判定；App被系统杀掉后不保证提醒。</div>
+        </div>
+      </div>
+    </div>
+    <div class="wl-modal wl-alert-modal" id="wl-alerts-modal" aria-hidden="true">
+      <div class="wl-modal-scrim" data-alm-close="1"></div>
+      <div class="wl-modal-box">
+        <div class="wl-modal-head"><b>我的预警</b><button class="wl-modal-x" data-alm-close="1">✕ 关闭</button></div>
+        <div class="wl-modal-body">
+          <label class="wl-alert-switch"><input type="checkbox" id="al-set-master" /> 接收预警通知（总开关）</label>
+          <label class="wl-alert-switch"><input type="checkbox" id="al-set-icon" /> 显示预警图标（卡片上给有预警的个股加🔔）</label>
+          <div class="wl-alert-sec" style="margin:8px 0">
+            <span class="wl-note">弹窗提醒时长（不关自动关）：</span>
+            <select id="al-set-popupsec">
+              <option value="5">5秒</option>
+              <option value="10">10秒</option>
+              <option value="15">15秒</option>
+              <option value="30">30秒</option>
+            </select>
+          </div>
+          <div class="wl-alert-sec" style="margin:8px 0">
+            <button class="btn" id="al-m-music-pick" type="button">选音乐</button>
+            <span class="wl-note" id="al-m-music-name">还没选音乐</span>
+            <input type="file" id="al-m-music-file" accept="audio/*" class="hidden" />
+          </div>
+          <div class="wl-alert-sec" style="margin:8px 0">
+            <button class="btn" id="al-perm-btn" type="button">申请通知权限</button>
+            <span class="wl-note" id="al-perm-note"></span>
+          </div>
+          <div class="wl-alert-sec" style="margin:8px 0">
+            <button class="btn" id="al-test-vib" type="button">测震动</button>
+            <button class="btn" id="al-test-music" type="button">测音乐</button>
+            <button class="btn" id="al-test-notify" type="button">测弹窗</button>
+            <span class="wl-note" id="al-test-note"></span>
+          </div>
+          <h4>全部预警</h4>
+          <div id="al-mine-list"></div>
+          <div class="wl-note">判定说明：App在前台或悬浮窗开着、价格刷新到新数据时判定；App被系统杀掉后不保证提醒。邮箱通知暂未开通。</div>
+        </div>
+      </div>
+    </div>
+    <div class="wl-alert-banner" id="wl-alert-banner" role="alert"></div>
+    <div class="wl-modal" id="wl-float-modal" aria-hidden="true">
+      <div class="wl-modal-scrim"></div>
+      <div class="wl-modal-box">
+        <div class="wl-modal-head"><b>个股悬浮窗</b><button class="wl-modal-x">✕ 关闭</button></div>
+        <div class="wl-modal-body" id="wl-float-body"></div>
+      </div>
+    </div>
+    <div class="wl-modal" id="wl-auto-pop" aria-hidden="true">
+      <div class="wl-modal-scrim" data-auto-close="1"></div>
+      <div class="wl-modal-box">
+        <div class="wl-modal-head"><b>自动刷新价格</b><button class="wl-modal-x" data-auto-close="1">✕ 关闭</button></div>
+        <div class="wl-modal-body">
+          <div class="wl-auto-opts" id="wl-auto-opts"></div>
+          <div class="wl-note">只拉报价更新价格，不拉K线和全历史，省流量。页面切走或没网时自动暂停，回来继续。选择只存在这台手机里。</div>
+          <div class="wl-note">自动报价只在各市场交易时段刷，休市不空刷、保留旧价：A股 周一至五 9:30-11:30、13:00-15:00（北京时间）；港股 周一至五 9:30-12:00、13:00-16:00（北京时间）；美股 周一至五 9:30-16:00（美东时间，夏令时自动换算）；加密货币和期货全天刷。节假日没有日历数据，只按星期和时段判断，节假日当天仍会按时段尝试刷新。手动点「刷新」不受时段限制，随时可刷。</div>
+          <div class="wl-note" id="wl-auto-mkt"></div>
+        </div>
+      </div>
+    </div>
+    <div class="wl-modal" id="wl-sec-pop" aria-hidden="true">
+      <div class="wl-modal-scrim" data-sec-close="1"></div>
+      <div class="wl-modal-box">
+        <div class="wl-modal-head"><b>分区管理</b><button class="wl-modal-x" data-sec-close="1">✕ 关闭</button></div>
+        <div class="wl-modal-body">
+          <div id="wl-sec-list"></div>
+          <div class="wl-sec-addrow"><input id="wl-sec-new" type="text" maxlength="12" placeholder="新分区名字，如：港股、ETF" autocomplete="off" /><button class="btn primary" id="wl-sec-add">新增分区</button></div>
+          <div class="wl-note">改名点「保存」生效（名字最长12字）。个股换分区：点开个股详情，在「所属分区」里选。删自加分区时，里面的个股会移到自选区，不会丢；内置两区只能改名、不能删。设置只存在这台手机里。</div>
+        </div>
       </div>
     </div>
   </section>
@@ -797,10 +921,11 @@ method) setMethod(dec.pick);
       }
       .member-icons{ display:flex; align-items:center; gap:4px; flex:1 1 auto; min-width:0; justify-content:space-between; }
       .micon{
-        width:27px; height:27px; flex:0 1 27px; min-width:0; border-radius:8px; padding:0;
-        display:flex; align-items:center; justify-content:center;
+        width:34px; height:auto; min-height:42px; flex:0 1 34px; min-width:0; border-radius:8px; padding:4px 0 3px;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
         background:rgba(255,255,255,.04); border:1px solid rgba(148,170,205,.10);
       }
+      .micon-lab{ font-size:9.5px; line-height:1.2; color:var(--muted); white-space:nowrap; }
       .micon svg{ width:19px; height:19px; flex:none; display:block; filter:drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
       .micon img.micon-img{ width:27px; height:27px; object-fit:contain; flex:none; display:block; filter:drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
       .micon-pop .mp-art img{ width:52px; height:52px; object-fit:contain; display:block; }
@@ -1109,4 +1234,8 @@ method) setMethod(dec.pick);
       }
       .overlay.open{ display:flex; }
       .sheet{
-        background:var(--ca
+        background:var(--card); border:1px solid var(--line); border-radius:16px;
+        width:100%; max-width:360px; padding:20px; max-height:86vh; overflow-y:auto;
+      }
+      .sheet h3{ margin:0 0 8px; font-size:17px; }
+      .sheet p{ margin:0 0 10px; color:var(--muted); font-size:1
