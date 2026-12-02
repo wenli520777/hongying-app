@@ -829,383 +829,7 @@ body.frame-full-open{overflow:hidden}
 .wl-search-add{flex:none;min-width:64px;min-height:36px;border-radius:8px;border:1.5px solid var(--accent);color:var(--accent);background:transparent;font-size:13px;font-weight:700;padding:0 10px}
 .wl-search-add.in{border-color:var(--line);color:var(--muted)}
 .wl-search-empty{padding:22px 0;text-align:center;color:var(--muted);font-size:13px}
-/* 详情页：上一只/下一只箭头 + 位置（第31项） */
-.wl-nav-arrow{width:34px;height:36px;flex:none;display:grid;place-items:center;color:var(--accent);background:none;border:0;font-size:24px;font-weight:700;border-radius:8px;padding:0}
-.wl-nav-arrow:disabled{color:var(--muted);opacity:.35}
-.wl-pro-pos{margin-left:auto;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
-.wl-pro-time{display:flex;align-items:center;gap:8px}
-.wl-pro-price{padding:0 4px;border-radius:8px;margin-left:-4px}
-.wl-pro-chg{padding:0 4px;border-radius:7px}
-/* 详情页六分页（第31/34项，照样板 artifact 定版） */
-.wl-dtabs{display:flex;gap:2px;margin-top:12px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-.wl-dtabs::-webkit-scrollbar{display:none}
-.wl-dtab{flex:0 0 auto;min-height:40px;padding:6px 12px;font-size:13.5px;color:var(--muted);border-bottom:2.5px solid transparent;white-space:nowrap;font-weight:600;background:none;border-top:0;border-left:0;border-right:0}
-.wl-dtab.on{color:var(--ink);border-bottom-color:var(--accent)}
-.wl-ddots{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:8px}
-.wl-ddots .dot{width:7px;height:7px;border-radius:50%;background:var(--line);transition:all .2s}
-.wl-ddots .dot.on{width:18px;border-radius:4px;background:var(--accent)}
-.wl-dpanel{padding:12px 2px 20px}
-.wl-dpanel.slide-l{animation:wlSlideL .26s ease-out}
-.wl-dpanel.slide-r{animation:wlSlideR .26s ease-out}
-@keyframes wlSlideL{from{transform:translateX(44px);opacity:.25}to{transform:none;opacity:1}}
-@keyframes wlSlideR{from{transform:translateX(-44px);opacity:.25}to{transform:none;opacity:1}}
-.wl-dpanel h3.sec{font-size:15.5px;margin:2px 0 12px;font-weight:700}
-.wl-dpanel h3.sec:not(:first-child){margin-top:22px}
-/* MACD 三行等高单行（第34项，照样板） */
-.wl-mrow{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;height:48px;padding:0 2px;border-bottom:1px solid var(--line);font-size:13px}
-.wl-mrow.last{border-bottom:none}
-.wl-mrow .m-per{font-weight:700;font-size:1.04em;flex:0 0 2.55em;white-space:nowrap}
-.wl-mrow .m-col{font-size:.96em;font-weight:700;white-space:nowrap}
-.wl-mrow .m-val{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.wl-mrow .m-date{margin-left:auto;color:var(--muted);font-size:.9em;white-space:nowrap;flex:0 0 auto;font-variant-numeric:tabular-nums}
-.wl-mchip{position:relative;display:inline-flex;align-items:center;font-size:.95em;font-weight:700;padding:.32em .8em;border-radius:999px;background:var(--panel2);white-space:nowrap;min-width:0}
-.wl-mchip .dir-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wl-mchip.fresh{border:1.5px solid #f5a623}
-.wl-fresh-badge{position:absolute;top:-8px;right:-7px;font-size:9px;line-height:1.6;background:#f5a623;color:#231300;border-radius:4px;padding:0 4px;font-weight:800;pointer-events:none}
-/* K线副图标签行贴副图上方（第33项） */
-.wl-kline-subwrap{margin-top:2px}
-.wl-kline-dates{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);padding:2px 6px 0 46px;font-variant-numeric:tabular-nums}
-.wl-kline-subcv{display:block;width:100%}
-.wl-kstage{touch-action:pan-y}
-.wl-kline-sublegend.plain{border-top:1px solid var(--line)}
-/* 涨跌颜色设置行（第30项） */
-.wl-color-seg{display:flex;gap:8px;margin-top:8px}
-.wl-color-seg button{flex:1;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:11px 8px;font-size:14.5px;font-weight:700;min-height:48px}
-.wl-color-seg button.on{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent) inset}
-.wl-color-seg .up-t{color:var(--up-t)} .wl-color-seg .dn-t{color:var(--down-t)}
-/* v1.0.0.50 评审S2：原生 select 套 App 主题色（预警铃声/弹窗时长/分区/K线周期单位） */
-select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13.5px;min-height:36px}
-</style>
-</head>
-<body>
-<div id="splash" role="dialog" aria-label="开屏语录">
-  <img class="splash-icon" src="icon-v50.png" alt="" />
-  <div class="splash-brand">红鹰联盟</div>
-  <p class="splash-quote" id="splash-quote"></p>
-  <div class="splash-hint">正在同步数据…</div>
-</div>
-<div id="login-gate" hidden>
-  <div class="lg-card">
-    <img class="lg-eagle" src="eagle-logo-v50.webp" alt="" />
-    <div class="lg-title">红鹰联盟</div>
-    <div class="lg-quote" id="lg-quote"></div>
-    <div class="lg-tabs"><button id="lg-tab-login" class="on" type="button">登录</button><button id="lg-tab-reg" type="button">注册</button></div>
-    <input id="lg-user" placeholder="用户名" autocomplete="username" maxlength="12" />
-    <input id="lg-code" placeholder="邀请码" hidden />
-    <div class="lg-err" id="lg-err" hidden></div>
-    <button id="lg-go" type="button">登录</button>
-    <div class="lg-tip">账号存在手机本地 · 登录状态保持，下次打开不用再登录</div>
-  </div>
-</div>
-
-<script>
-/* 开屏语录：随机一句（避免连续两次同一句），3 秒自动淡出，点任意处立即关闭。
-   只做视觉覆盖，不阻塞后面的数据加载脚本。 */
-(function(){
-  var QUOTES = ["只有正股才是真的。", "不懂的东西，不要碰。", "好公司+好价格+无杠杆+耐心等待。", "买入之前，先想好为什么卖。", "慢就是快，稳就是赢。", "保住本金，比赚快钱重要。", "市场永远不缺机会，只缺本金。", "别人贪婪时我恐惧，别人恐惧时我贪婪。", "时间是好公司的朋友，是坏公司的敌人。", "复利的威力，藏在耐心里。", "看不懂的涨幅，别追。", "借钱炒股，等于把命交出去。", "提现要先交钱的，都是骗局。", "陌生人带你赚钱，先想想他图什么。", "天上不会掉馅饼，只会掉陷阱。", "收益越高，坑越深。", "先求不败，再求胜。", "现金也是仓位。", "别把鸡蛋放一个篮子里。", "定投的精髓是纪律，不是预测。", "跌的时候敢买，涨的时候敢卖。", "不预测市场，只应对市场。", "赚自己认知之内的钱。", "听消息炒股，不如听自己的。", "一次大亏，能吃掉十次小赚。", "止损不可耻，扛单才可怕。", "牛市赚的钱，熊市别还回去。", "长期持有优质资产，胜过频繁交易。", "每天进步一点点，复利自然来。", "不跟风，不攀比，不焦虑。", "账面浮盈不是钱，落袋才是。", "看好公司，更要看好价格。", "贵了不买，便宜了敢买。", "投资先投自己：多读书，多思考。", "情绪是交易最大的敌人。", "计划你的交易，交易你的计划。", "没有只涨不跌的市场。", "熊市攒筹码，牛市收果子。", "别在最热闹的时候冲进去。", "冷门时布局，热门时收割。", "每一笔买入都要有理由。", "每一笔卖出都要有纪律。", "少看盘，多生活。", "短期的波动，长期的趋势。", "好价格是等出来的。", "耐心是最稀缺的本金。", "不借钱，不杠杆，不赌博。", "稳定比暴利更长久。", "回撤控制好，才能活得久。", "活得久，比赚得快重要。", "市场上最贵的四个字：这次不同。", "最危险的四个字：再涨一点。", "贪心是亏损的开始。", "恐惧是机会的信号。", "分批买入，心里不慌。", "分批卖出，不留遗憾。", "仓位决定心态。", "心态决定成败。", "记录每一次交易，复盘每一次错误。", "错误不可怕，重复错误才可怕。", "只做自己看得懂的生意。", "护城河越宽，睡得越香。", "现金流是公司的命。", "没有业绩支撑的涨，都是烟花。", "烟花再美，也会熄灭。", "选股如选人，品行第一。", "远离造假，远离故事。", "数据会说话，故事会骗人。", "估值高了，再好也贵。", "估值低了，再差也有价值。", "周期轮回，没有永远的王者。", "底部是磨出来的，顶部是吹出来的。", "在别人放弃时坚持，在别人疯狂时冷静。", "投资是一场马拉松，不是百米冲刺。", "配速比冲刺重要。", "终点比起点重要。", "不怕慢，就怕站。", "站稳了，再迈步。", "小步快跑，积少成多。", "每天攒一点，十年一大笔。", "定投不择时，时间会择时。", "微笑曲线，笑到最后。", "下跌是定投的朋友。", "上涨是定投的果实。", "别让短期噪音干扰长期计划。", "把投资当种树：浇水，等待，收获。", "急着收获的人，种不好树。", "十年树木，百年树人。", "好资产值得等十年。", "耐心等待，终有回响。", "心静，自然凉；心稳，自然赢。", "不慌，不忙，不乱。", "有计划，有纪律，有耐心。", "先活下来，再谈赚钱。", "守住钱包，守住幸福。", "骗子的套路千千万，捂紧钱包是关键。", "不转账，不下载，不贪心。", "问一句：这钱从哪来？", "想一下：这钱到哪去？", "查一下：这平台有没有牌照？", "多问多查少上当。", "守住本金，就是守住未来。", "红鹰联盟，与你同行。"];
-  var el = document.getElementById("splash");
-  var qEl = document.getElementById("splash-quote");
-  if (!el || !qEl) return;
-  /* v1.0.0.49: 只冷启动出开屏——同一 WebView 会话内（回桌面再进/重载）不再出 */
-  try{
-    if (sessionStorage.getItem("hy-splash-shown")){ el.style.display = "none"; return; }
-    sessionStorage.setItem("hy-splash-shown", "1");
-  }catch(e){}
-  var last = -1;
-  try { last = parseInt(localStorage.getItem("hongying-splash-last"), 10); if (isNaN(last)) last = -1; } catch(e){}
-  var idx = Math.floor(Math.random() * QUOTES.length);
-  if (QUOTES.length > 1 && idx === last) idx = (idx + 1) % QUOTES.length;
-  try { localStorage.setItem("hongying-splash-last", String(idx)); } catch(e){}
-  qEl.textContent = QUOTES[idx];
-  var closed = false;
-  function close(){
-    if (closed) return; closed = true;
-    el.classList.add("hide");
-    setTimeout(function(){ el.style.display = "none"; }, 500);
-  }
-  var timer = setTimeout(close, 3000);
-  el.addEventListener("click", function(){ clearTimeout(timer); close(); });
-  el.addEventListener("touchend", function(){ clearTimeout(timer); close(); }, {passive:true});
-})();
-</script>
-<div class="wrap">
-  <div class="appbar">
-    <button class="brand" id="brand-theme" aria-label="切换黑夜白天"><span>红鹰联盟</span></button>
-    <button class="modsel" id="brand-toggle" aria-expanded="false" aria-controls="tabs"><span class="cur" id="brand-cur">红鹰登山</span><span class="chev">▾</span></button>
-    <span class="spacer" aria-hidden="true"></span>
-    <button class="userchip" id="user-chip" aria-label="个人页面"><span class="uavatar" id="user-avatar">鹰</span><span class="uname" id="user-name">未登录</span></button>
-    <span class="topicons">
-      <span class="vipbadge off" id="icon-vip" title="VIP">V</span>
-      <img class="rdicon off" id="icon-red" src="assets/red-diamond-v17c.webp" alt="红钻" />
-      <img class="medalicon" id="icon-medal" src="assets/medal-genesis-v30c.webp" alt="勋章" title="勋章" />
-      <button class="quizbtn" id="btn-quiz" aria-label="每日答题">📝<span class="reddot" id="quiz-dot" hidden></span></button>
-    </span>
-  </div>
-  <!-- Module list: rendered by JS from the MODULES array (one row per
-       module). Add a module = add one entry there + its <section>. -->
-  <nav class="tabs" id="tabs" role="tablist" aria-label="板块切换"></nav>
-  <div id="tabs-placeholder" class="tabs-placeholder hidden" aria-hidden="true"><img src="assets/ad-genius-v40c.webp" alt="广告位" /><div class="ph-cap">请选择上方栏目</div></div>
-
-  <!-- ============ 红鹰登山（拍板版「CRCL登山图」1:1 复刻） ============ -->
-  <section id="page-crcl">
-    <div class="ds-wrap">
-      <div id="ds-loading" class="ds-center"><div class="skel-card"></div><div class="skel-card"></div>正在拉取行情与稳定币数据，首次打开需要几秒…</div>
-      <div id="ds-error" class="ds-center hidden">
-        <p class="ds-err" id="ds-error-msg"></p>
-        <p class="ds-err" id="ds-error-when" style="font-size:12px;opacity:.75"></p>
-        <button type="button" class="ds-retrybtn" id="ds-retry">重试</button>
-      </div>
-      <div id="ds-main" class="hidden" style="display:flex;flex-direction:column;gap:12px">
-        <div id="ds-topbar" class="ds-topbar hidden"><span id="ds-topbar-msg"></span><button type="button" class="ds-retrybtn" id="ds-topretry">重试</button></div>
-        <section class="ds-hero-card" aria-label="CRCL 市值登山图">
-          <div class="ds-hero" id="ds-hero">
-            <div class="ds-hero-inner" id="ds-hero-inner">
-              <img class="ds-hero-day" src="assets/crcl-mtn-day-v26c.webp" alt="白天登山图底图：山路从山脚蜿蜒而上，路旁三处营地，雪顶空无一物" />
-              <img class="ds-hero-night" src="assets/crcl-mtn-night-v26c.webp" alt="" aria-hidden="true" />
-              <svg id="ds-svg" viewBox="0 0 1200 800" role="img" aria-label="登山图"></svg>
-            </div>
-            <div class="ds-viewtoggle" role="group" aria-label="登山图视图切换">
-              <button type="button" id="ds-view-local" class="on" aria-pressed="true">局部</button>
-              <button type="button" id="ds-view-full" aria-pressed="false">全图</button>
-            </div>
-          </div>
-          <div class="ds-hero-info" id="ds-hero-info"></div>
-        </section>
-        <section class="ds-miles" id="ds-miles" aria-label="三个里程碑"></section>
-        <section class="ds-card" id="ds-cross" aria-label="过一千亿记录"></section>
-        <h2 class="ds-dash-head">山脚仪表盘<span>山是目标，发行量是体力，倍数是估值的折价</span></h2>
-        <div class="ds-dash-grid">
-          <section class="ds-card" id="ds-tier"></section>
-          <section class="ds-card" id="ds-ratio"></section>
-        </div>
-        <section class="ds-card" id="ds-total"></section>
-        <section class="ds-card" id="ds-anom"></section>
-        <section class="ds-card" id="ds-area"></section>
-        <section class="ds-card" id="ds-share"></section>
-        <section class="ds-card" id="ds-coins"></section>
-        <p class="ds-footnote">口径说明：稳定币市值为 DefiLlama 统计的流通量（美元锚定），与 CoinMarketCap 等口径可能略有差异；「其他」= 总量 − 上列六币。登山图 1 点 = 100 亿美元市值，历史最高按当前股本 × 历史日收盘价估算，之后以实际行情单调更新。山图与仪表盘共用同一份数据，每日自动更新一次，也可手动刷新。</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 定投回放 ============ -->
-  <section id="page-dca" class="hidden">
-    <div class="dca-head">
-      <div>
-        <div class="bigdate" id="dca-date">—</div>
-        <div class="frameinfo" id="dca-frameinfo">打开不自动播放，按「▶ 播放」从头看</div>
-      </div>
-      <button class="btn ghost" id="btn-settings">⚙ 设置</button>
-    </div>
-    <div id="dca-err" class="status err hidden"></div>
-    <div id="dca-status" class="status ok">行情来自 Yahoo Finance / 东方财富公开接口（复权价），打开时现拉。设置里改完点「完成」统一拉取。</div>
-    <div class="card canvasbox" id="canvasbox" style="margin-top:10px">
-      <canvas id="chart" height="380"></canvas>
-    </div>
-    <div class="transport">
-      <button class="playbtn" id="btn-play">▶ 播放</button>
-      <button class="btn" id="btn-latest">跳到最新</button>
-      <input type="range" id="scrub" min="0" max="0" value="0" step="1" aria-label="播放进度" />
-    </div>
-    <div class="transport">
-      <button class="btn" id="btn-video">⬇ 保存视频</button>
-      <span class="small muted" id="video-note">录制当前回放，录完保存到手机相册</span>
-      <span id="video-link"></span>
-    </div>
-    <div class="cards" id="cards"></div>
-    <div class="small muted" style="margin-top:8px;line-height:1.7">「收益率」是这段时间一共赚了多少，「平均每年赚」是摊到每一年——就像总路程和平均速度。最大回撤按账户余额算：定投边跌边买，数字比价格本身的跌幅小。</div>
-    <footer class="page">数据打开时现拉，拉不到显示「暂缺」；设置只存本机。</footer>
-  </section>
-
-
-  <section id="page-fuli" class="hidden"><iframe class="modframe" title="未来收益测算" srcdoc="<!doctype html>
-<html lang=&quot;zh-CN&quot;>
-  <head>
-    <meta charset=&quot;utf-8&quot; />
-    <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot; />
-    <meta name=&quot;color-scheme&quot; content=&quot;light dark&quot; />
-    <script>try{var __m=localStorage.getItem(&quot;hongying-theme&quot;)||&quot;dark&quot;;if(__m===&quot;light&quot;||__m===&quot;dark&quot;){document.documentElement.setAttribute(&quot;data-theme&quot;,__m);document.documentElement.style.colorScheme=__m;}}catch(e){}</script>
-    <link rel=&quot;icon&quot; href=&quot;data:,&quot; />
-    <title>未来收益测算</title>
-    <style>
-      :root {
-        --bg: #0a1120;
-        --card: #101828;
-        --card-2: #0c1322;
-        --line: #22304f;
-        --text: #eef2f8;
-        --muted: #93a1b8;
-        --cyan: #2cc3ee;
-        --orange: #f2a93b;
-        --green: #43d17c;
-        --red: #f04452;
-      }
-      html[data-theme=&quot;light&quot;] {
-        --bg: #eef1f7;
-        --card: #ffffff;
-        --card-2: #f4f6fb;
-        --line: #d7deeb;
-        --text: #131a29;
-        --muted: #5b6a84;
-        --cyan: #0e7fd6;
-        --orange: #b97e14;
-        --green: #0a8f5b;
-        --red: #d43a31;
-      }
-      * { box-sizing: border-box; }
-      html { -webkit-text-size-adjust: 100%; }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--text);
-        font-family: &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, system-ui, sans-serif;
-        line-height: 1.5;
-      }
-      main { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
-      h1 { font-size: 20px; line-height: 1.25; margin: 6px 0 6px; font-weight: 800; }
-      .sub { color: var(--muted); font-size: 15px; margin: 0 0 18px; }
-      .sub b { color: var(--cyan); font-weight: 700; }
-      .card {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 16px;
-        margin-bottom: 14px;
-      }
-      .card h2 { font-size: 16px; margin: 0 0 12px; font-weight: 700; color: var(--text); }
-      .card h2 .tag { color: var(--muted); font-weight: 400; font-size: 13px; }
-
-      /* ---- 年化横条 ---- */
-      .bar-row { display: block; width: 100%; background: none; border: 0; padding: 4px 2px; margin: 0; text-align: left; cursor: default; font-family: inherit; color: inherit; border-radius: 8px; }
-      
-      .bar-name { font-size: 14px; color: var(--text); margin-bottom: 3px; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
-      .bar-nm { white-space: nowrap; flex: 0 0 auto; }
-      .bar-name .per { color: var(--muted); font-size: 12.5px; min-width: 0; }
-      .bar-pick { margin-left: auto; font-size: 12px; color: var(--cyan); visibility: hidden; }
-      .bar-row.on .bar-pick { visibility: visible; }
-      .bar-track { display: flex; align-items: center; gap: 9px; }
-      .bar-fill { height: 20px; border-radius: 6px; min-width: 14px; transition: width .25s ease; }
-      .bar-val { font-size: 17px; font-weight: 800; white-space: nowrap; }
-      .src-note { color: var(--muted); font-size: 12.5px; line-height: 1.7; margin: 10px 0 0; border-top: 1px solid rgba(34,48,79,.55); padding-top: 10px; }
-      .src-note b { color: var(--text); }
-
-      /* ---- 输入 ---- */
-      .field { padding: 10px 0; }
-      .field + .field { border-top: 1px solid rgba(34,48,79,.55); }
-      .field-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
-      .field-head label { font-size: 15px; color: var(--text); font-weight: 600; }
-      .num-wrap { display: flex; align-items: center; gap: 5px; }
-      .num-wrap input {
-        width: 96px; text-align: right; font-size: 16px; font-weight: 700;
-        background: var(--card-2); color: var(--text);
-        border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; min-height: 38px;
-      }
-      .num-wrap input.sm { width: 72px; }
-      .num-wrap .unit { color: var(--muted); font-size: 13px; }
-      input[type=&quot;range&quot;] { width: 100%; accent-color: var(--cyan); height: 36px; margin: 0; }
-      .hidden { display: none !important; }
-
-      /* 投法开关 */
-      .method-row { display: flex; gap: 8px; }
-      .method-row button {
-        flex: 1; min-height: 48px; padding: 8px 10px;
-        background: var(--card-2); color: var(--text);
-        border: 1px solid var(--line); border-radius: 10px;
-        font-size: 15px; font-family: inherit; cursor: pointer;
-        display: flex; align-items: center; justify-content: center; gap: 8px;
-      }
-      .method-row button .st { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 20px; padding: 1px 8px; }
-      .method-row button[aria-pressed=&quot;true&quot;] { background: var(--card-2); color: var(--text); border-color: var(--cyan); font-weight: 700; }
-      .method-row button[aria-pressed=&quot;true&quot;] .st { color: var(--cyan); border-color: var(--cyan); }
-      .seg { display: flex; gap: 8px; }
-      .seg button {
-        flex: 1; min-height: 42px; padding: 8px 10px;
-        background: var(--card-2); color: var(--text);
-        border: 1px solid var(--line); border-radius: 10px;
-        font-size: 14px; font-family: inherit; cursor: pointer;
-      }
-      .seg button[aria-pressed=&quot;true&quot;] { background: var(--card-2); color: var(--text); border-color: var(--cyan); font-weight: 700; }
-      .align-val { font-size: 15px; color: var(--text); padding: 8px 0 2px; }
-      .align-val b { color: var(--orange); font-size: 17px; }
-
-      .tier-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-      .tier-chips button {
-        min-height: 42px; padding: 8px 13px;
-        background: var(--card-2); color: var(--text);
-        border: 1px solid var(--line); border-radius: 10px;
-        font-size: 14px; font-family: inherit; cursor: pointer;
-        display: inline-flex; align-items: center; gap: 7px;
-      }
-      .tier-chips button .dot { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
-      .tier-chips button[aria-pressed=&quot;true&quot;] { color: var(--text); font-weight: 700; border-color: currentColor; background: var(--card-2); }
-      .tier-hint { color: var(--orange); font-size: 13px; margin-top: 8px; min-height: 18px; font-weight: 600; }
-
-      /* ---- 大数字卡 ---- */
-      .big-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 14px; }
-      @media (min-width: 520px) { .big-cards { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); } }
-      .big-card { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--tc, var(--cyan)); border-radius: 14px; padding: 14px 16px; }
-      .big-card .tname { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .big-card .tname .rate { font-size: 20px; font-weight: 800; }
-      .big-card .mtag { font-size: 12px; font-weight: 600; color: #0b1220; background: #c3cfe2; border-radius: 20px; padding: 2px 9px; }
-      .big-card .mtag.lump { background: var(--orange); }
-      .big-card .total { font-size: 32px; font-weight: 800; line-height: 1.15; margin: 6px 0 2px; }
-      .big-card .total-lab { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
-      .big-card .rows { border-top: 1px solid rgba(34,48,79,.55); padding-top: 8px; }
-      .big-card .r { display: flex; justify-content: space-between; font-size: 14px; padding: 3px 0; }
-      .big-card .r .k { color: var(--muted); }
-      .big-card .r .v { font-weight: 700; }
-      .big-card .r .v.earn { color: var(--green); }
-
-      /* ---- 结论 ---- */
-      .conclusion {
-        background: var(--card-2); border: 1px solid var(--line); border-radius: 14px;
-        padding: 15px 16px; margin-bottom: 14px; font-size: 16px; line-height: 1.75;
-      }
-      .conclusion p { margin: 0 0 8px; }
-      .conclusion p:last-child { margin-bottom: 0; }
-      .conclusion b { color: var(--orange); }
-      .conclusion .hl { color: var(--cyan); font-weight: 800; }
-
-      /* ---- 图表 ---- */
-      .chart-wrap { width: 100%; }
-      svg.chart { width: 100%; height: auto; display: block; }
-      .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; color: var(--text); }
-      .legend .li { display: inline-flex; align-items: center; gap: 6px; }
-      .legend .sw { width: 18px; height: 0; border-top: 3px solid; border-radius: 2px; }
-      .legend .sw.dash { border-top-style: dashed; border-top-width: 2px; }
-      .legend .sw.dot { border-top-style: dotted; border-top-width: 2px; }
-
-      /* ---- 里程碑表 ---- */
-      .tbl-sub { font-size: 14px; font-weight: 700; color: var(--text); margin: 14px 0 6px; }
-      .tbl-sub:first-of-type { margin-top: 2px; }
-      table { width: 100%; border-collapse: collapse; font-size: 14px; }
-      th, td { padding: 8px 6px; text-align: right; white-space: nowrap; }
-      th:first-child, td:first-child { text-align: left; }
-      thead th { color: var(--muted); font-weight: 600; font-size: 13px; border-bottom: 1px solid var(--line); }
-      tbody td { border-bottom: 1px solid rgba(34,48,79,.45); font-weight: 600; }
-      tbody tr:last-child td { border-bottom: 0; color: var(--text); font-weight: 800; background: rgba(44,195,238,.06); }
-      td.prin { color: var(--muted); font-weight: 500; }
-
-      /* ---- 设置入口与弹窗 ---- */
-      .settings-open { width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; color: var(--text); font-size: 16px; font-weight: 700; margin-bottom: 14px; min-height: 52px; }
-      .settings-open .settings-sum { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 3px; }
-      .modal { position: fixed; inset: 0; background: rgba(4,8,18,.62); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
-      .modal-panel { background: var(--card); width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 16px 16px 20px; }
-      .modal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-      .modal-head b { font-size: 17px; }
-      .modal-head .tag { color: var(--muted); font-size: 13px; }
-      .modal-head .modal-x { margin-left: 0; font-size: 24px; line-height: 1; padding: 2px 10px 6px 2px; color: var(--muted); }
-      .modal-x { margin-left: auto; background: var(--card-2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; width: 38px; height: 38px; font-size: 16px; flex: 0 0 auto; }
-      .modal-done { width: 100%; margin-top: 14px; background: var(--cyan); color: #0b1220; border: 0; border-radius: 12px; padding: 13px; font-size: 16px; font-weight: 800; min-height: 48px; }
-
-      /* ---- 对比卡（双投法合并一档一张） ---- */
-      .cmp-cols { display: flex; gap: 12px; margin-top: 8px; }
-      .cmp-col { flex: 1; min-width: 0; background: var(--card-2); border-radius: 12px; padding: 10px 12px; }
-      .cmp-lab { font-size: 13px; font-weight: 700; color: var(--muted); }
-      .cmp-total { font-size: clamp(16px, 5.6vw, 24px); font-weight: 800; line-height: 1.2; margin: 2px 0; white-space: nowrap; }
-      .cmp-sub { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-      .cmp-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 6px; font-size: 12.5px; padding: 2px 0; }
-      .cmp-row .k { color: var(--muted); white-space: nowrap; }
+-row .k { color: var(--muted); white-space: nowrap; }
       .cmp-row .v { font-weight: 700; white-space: nowrap; margin-left: auto; }
       .cmp-row .v.earn { color: var(--green); }
       .cmp-diff { margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--cyan); }
@@ -1219,13 +843,20 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
       <h1>每月投一点，多少年后变多少？</h1>
       <p class=&quot;sub&quot;>定投回放看的是<b>过去</b>，这个推的是<b>未来</b>：选一个「平均每年涨多少」，看钱滚成什么样。</p>
 
+      <!-- 年化对比横条 -->
+      <section class=&quot;card&quot; aria-label=&quot;年化对比&quot;>
+        <h2>钱放哪，跑得快？ <span class=&quot;tag&quot;>平均每年涨多少 · 只显示已选档 · 点横条取消这一档 · 选档在⚙定投设置（最多3档）</span></h2>
+        <div id=&quot;bars&quot;></div>
+        <p class=&quot;src-note&quot;><b>存款利率是最新数：</b>2026年10月国有六大行整存整取挂牌利率（2025年5月调整后）——活期 0.05%、3个月 0.65%、6个月 0.85%、1年 0.95%、2年 1.05%、3年 1.25%、5年 1.30%，以银行网点为准。其余年化为文档历史数据。巴菲特是股神的历史成绩，普通人别按这个规划；纳指100、标普500是过去平均，未来不一定。</p>
+      </section>
+
       <!-- 设置入口：点开弹窗改，页面只显示结果 -->
       <button type=&quot;button&quot; class=&quot;settings-open&quot; id=&quot;settingsOpen&quot;>⚙ 定投设置<span class=&quot;settings-sum&quot; id=&quot;settingsSum&quot;></span></button>
 
       <!-- 输入弹窗（可关闭：✕ 或点空白或「看结果」） -->
       <div class=&quot;modal hidden&quot; id=&quot;settingsModal&quot; aria-hidden=&quot;true&quot;>
         <div class=&quot;modal-panel&quot; role=&quot;dialog&quot; aria-label=&quot;定投设置&quot;>
-          <div class=&quot;modal-head&quot;><button type=&quot;button&quot; class=&quot;modal-x&quot; id=&quot;settingsClose&quot; aria-label=&quot;返回&quot;>‹</button><b>定投设置</b><span class=&quot;tag&quot;>改了立刻重算</span></div>
+          <div class=&quot;modal-head&quot;><b>定投设置</b><span class=&quot;tag&quot;>改了立刻重算</span><button type=&quot;button&quot; class=&quot;modal-x&quot; id=&quot;settingsClose&quot; aria-label=&quot;关闭&quot;>✕</button></div>
 
         <div class=&quot;field&quot;>
           <div class=&quot;field-head&quot;><label>投法（两个开关各自独立）</label></div>
@@ -1294,13 +925,6 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
         </div>
       </div>
 
-      <!-- 年化对比横条 -->
-      <section class=&quot;card&quot; aria-label=&quot;年化对比&quot;>
-        <h2>钱放哪，跑得快？ <span class=&quot;tag&quot;>平均每年涨多少 · 只显示已选档 · 选档在⚙定投设置（最多3档）</span></h2>
-        <div id=&quot;bars&quot;></div>
-        <p class=&quot;src-note&quot;><b>存款利率是最新数：</b>2026年10月国有六大行整存整取挂牌利率（2025年5月调整后）——活期 0.05%、3个月 0.65%、6个月 0.85%、1年 0.95%、2年 1.05%、3年 1.25%、5年 1.30%，以银行网点为准。其余年化为文档历史数据。巴菲特是股神的历史成绩，普通人别按这个规划；纳指100、标普500是过去平均，未来不一定。</p>
-      </section>
-
       <!-- 大数字卡 -->
       <div class=&quot;big-cards&quot; id=&quot;bigCards&quot;></div>
 
@@ -1324,7 +948,7 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
         <b>算法：</b>假定每年稳稳涨这个数，按月滚雪球——赚的钱下个月接着一起赚（这就是复利）；定投每个月先把钱投进去再涨，一次性投是钱一开始全进去、逐月滚到最后。<br />
         <b>提醒：</b>上面是假设测算——假定每年都稳稳涨这个数。真实市场有涨有跌，不会每年一样；过去的年化收益不代表未来。本页只帮你算账，不构成投资建议。
       </p>
-      <p style=&quot;margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6&quot;>数据打开时现拉，拉不到显示「暂缺」；设置只存本机。</p>
+      <p style=&quot;margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6&quot;>本App：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在这台手机里。</p>
     </main>
 
     <script>
@@ -1391,20 +1015,20 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
       /* ---------- 横条 ---------- */
       function buildBars() {
         var html = &quot;&quot;;
-        /* 只显示已选档：没选的档不出结果（选档在⚙定投设置弹窗的 chips 里）
-           v1.0.0.42 (B-F2): 横条按年化从高到低排，快的在上 */
-        TIERS.filter(function (t) { return selected.indexOf(t.id) >= 0; })
-          .slice().sort(function (a, b) { return rateOf(b) - rateOf(a); }).forEach(function (t) {
+        /* 只显示已选档：没选的档不出结果（选档在⚙定投设置弹窗的 chips 里） */
+        TIERS.filter(function (t) { return selected.indexOf(t.id) >= 0; }).forEach(function (t) {
           var rr = rateOf(t);
           var w = Math.max(4, Math.min(100, rr / 19.8 * 100));
-          html += '<div class=&quot;bar-row&quot; data-tier=&quot;' + t.id + '&quot;>'
-            + '<span class=&quot;bar-name&quot;><span class=&quot;bar-nm&quot;>' + t.name + '</span>' + (t.per ? '<span class=&quot;per&quot;>（' + t.per + '）</span>' : '') + '<span class=&quot;bar-pick&quot;>✓ 已选</span></span>'
+          html += '<button type=&quot;button&quot; class=&quot;bar-row&quot; data-tier=&quot;' + t.id + '&quot; aria-pressed=&quot;false&quot;>'
+            + '<span class=&quot;bar-name&quot;><span class=&quot;bar-nm&quot;>' + t.name + '</span>' + (t.per ? '<span class=&quot;per&quot;>（' + t.per + '）</span>' : '') + '<span class=&quot;bar-pick&quot;>已选</span></span>'
             + '<span class=&quot;bar-track&quot;><span class=&quot;bar-fill&quot; style=&quot;width:' + w + '%;background:' + t.color + '&quot;></span>'
-            + '<span class=&quot;bar-val&quot; style=&quot;color:' + t.color + '&quot;>' + rateText(rr) + '%</span></span></div>';
+            + '<span class=&quot;bar-val&quot; style=&quot;color:' + t.color + '&quot;>' + rateText(rr) + '%</span></span></button>';
         });
         if (!html) html = '<p class=&quot;src-note&quot;>这一档没有横条，结果看下面卡片。</p>';
         els.bars.innerHTML = html;
-        /* 横条只展示已选档，不可点选；选档只在定投设置里 */
+        Array.prototype.forEach.call(els.bars.querySelectorAll(&quot;.bar-row&quot;), function (b) {
+          b.addEventListener(&quot;click&quot;, function () { toggleTier(b.getAttribute(&quot;data-tier&quot;)); });
+        });
       }
 
       /* ---------- 档位 chips ---------- */
@@ -1792,26 +1416,6 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
     </script>
   
 
-<style>
-/* v1.0.0.48 弹窗改全屏页 */
-.modal{align-items:stretch;justify-content:stretch}
-.modal-panel{max-width:none;max-height:none;border-radius:0}
-</style>
-<script>
-(function(){
-  function hyOpen(){ var m = document.getElementById(&quot;settingsModal&quot;); return !!(m && !m.classList.contains(&quot;hidden&quot;)); }
-  function hyNotify(){ try{ parent.postMessage({type:&quot;hy-popup&quot;, open: hyOpen()}, &quot;*&quot;); }catch(e){} }
-  window.__hongyingBack = function(){
-    if (!hyOpen()) return false;
-    var m = document.getElementById(&quot;settingsModal&quot;);
-    m.classList.add(&quot;hidden&quot;); m.setAttribute(&quot;aria-hidden&quot;, &quot;true&quot;);
-    hyNotify();
-    return true;
-  };
-  var m = document.getElementById(&quot;settingsModal&quot;);
-  if (m && window.MutationObserver) new MutationObserver(hyNotify).observe(m, {attributes:true, attributeFilter:[&quot;class&quot;]});
-})();
-</script>
 </body>
 </html>
 "></iframe></section>
@@ -1827,7 +1431,7 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
     <title>股息还房贷</title>
     <style>
       :root {
-        --bg: #0a1120;
+        --bg: #070b16;
         --card: #101828;
         --card-2: #0c1322;
         --line: #22304f;
@@ -1857,7 +1461,570 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
       body {
- !== state.method) setMethod(dec.pick);
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, system-ui, sans-serif;
+        line-height: 1.5;
+      }
+      main { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
+      h1 { font-size: 27px; line-height: 1.25; margin: 6px 0 6px; font-weight: 800; letter-spacing: .01em; }
+      .sub { color: var(--muted); font-size: 15px; margin: 0 0 18px; }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+      .card h2 { font-size: 16px; margin: 0 0 12px; font-weight: 700; color: var(--text); }
+      .card h2 .tag { color: var(--muted); font-weight: 400; font-size: 13px; }
+
+      /* ---- 格力分红柱状图 ---- */
+      .bars { display: flex; align-items: flex-end; gap: 10px; height: 168px; padding: 0 4px; }
+      .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+      .bar-val { color: var(--cyan); font-weight: 700; font-size: 15px; margin-bottom: 5px; }
+      .bar { width: 100%; max-width: 52px; background: var(--cyan); border-radius: 6px 6px 3px 3px; }
+      .bar-years { display: flex; gap: 10px; padding: 8px 4px 0; }
+      .bar-years span { flex: 1; text-align: center; color: var(--muted); font-size: 13px; }
+      .chart-note { color: var(--orange); font-size: 14px; margin: 10px 0 0; font-weight: 600; }
+      .src-note { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+
+      .kv { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; }
+      .kv + .kv { border-top: 1px solid rgba(34,48,79,.55); }
+      .kv .k { color: var(--text); font-size: 15px; }
+      .kv .v { font-size: 17px; font-weight: 700; white-space: nowrap; }
+      .kv .v.green { color: var(--green); }
+      .kv .v.big { font-size: 20px; }
+
+      /* ---- 输入 ---- */
+      .field { padding: 10px 0; }
+      .field + .field { border-top: 1px solid rgba(34,48,79,.55); }
+      .field-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+      .field-head label { font-size: 15px; color: var(--text); font-weight: 600; }
+      .num-wrap { display: flex; align-items: center; gap: 5px; }
+      .num-wrap input {
+        width: 92px; text-align: right; font-size: 16px; font-weight: 700;
+        background: var(--card-2); color: var(--text);
+        border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; min-height: 38px;
+      }
+      .num-wrap .unit { color: var(--muted); font-size: 13px; }
+      input[type=&quot;range&quot;] { width: 100%; accent-color: var(--cyan); height: 36px; margin: 0; }
+      .field-hint { color: var(--muted); font-size: 13px; margin-top: 2px; }
+      .field-hint b { color: var(--orange); font-weight: 700; }
+
+      .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+      .seg button {
+        flex: 1 1 auto; min-height: 42px; padding: 8px 10px;
+        background: var(--card-2); color: var(--text);
+        border: 1px solid var(--line); border-radius: 10px;
+        font-size: 15px; font-family: inherit; cursor: pointer;
+      }
+      .seg button[aria-pressed=&quot;true&quot;] {
+        background: var(--card-2); color: var(--text); border-color: var(--cyan); font-weight: 700;
+      }
+      .chips button { flex: 0 1 auto; min-width: 56px; }
+      .hidden { display: none !important; }
+
+      /* ---- 最优按钮 ---- */
+      .method-row { display: flex; gap: 8px; align-items: stretch; }
+      .method-row .seg { flex: 1; }
+      .optimal-btn {
+        flex: 0 0 auto; min-height: 42px; padding: 8px 16px;
+        background: var(--orange); color: #231600;
+        border: 1px solid var(--orange); border-radius: 10px;
+        font-size: 16px; font-weight: 800; font-family: inherit; cursor: pointer;
+      }
+      .optimal-btn:active { transform: scale(.97); }
+      .optimal-result {
+        margin-top: 10px; padding: 11px 12px;
+        background: var(--gold-bg); border: 1px solid var(--gold-line); border-radius: 10px;
+        color: var(--text); font-size: 14px; line-height: 1.65;
+      }
+      .optimal-result b { color: var(--orange); }
+      .optimal-result .pick { font-size: 16px; font-weight: 800; color: var(--text); }
+
+      /* ---- 逐年总结 ---- */
+      .year-summary {
+        margin-top: 12px; padding: 12px; border-radius: 10px;
+        background: var(--card-2); border: 1px solid var(--line);
+      }
+      .year-summary .kv .v { color: var(--cyan); }
+      .year-summary .kv .v.pos { color: var(--green); }
+      .year-summary .kv .v.neg { color: var(--red); }
+      .year-conclusion { margin: 10px 0 0; font-size: 15px; line-height: 1.65; color: var(--text); }
+      .year-conclusion b { color: var(--orange); }
+
+      /* ---- 结果 ---- */
+      .verdict { text-align: center; padding: 6px 0 2px; }
+      .verdict .big { font-size: 30px; font-weight: 800; line-height: 1.3; }
+      .verdict .big.ok { color: var(--green); }
+      .verdict .big.no { color: var(--red); }
+      .verdict .detail { color: var(--muted); font-size: 14px; margin-top: 4px; }
+      .verdict .detail b { color: var(--text); }
+
+      .reverse { background: var(--card-2); border-color: var(--line); }
+      .reverse .kv .v { color: var(--cyan); }
+
+      table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      th, td { padding: 8px 6px; text-align: right; }
+      th { color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); }
+      td { border-bottom: 1px solid rgba(34,48,79,.45); }
+      th:first-child, td:first-child { text-align: left; }
+      td.pos { color: var(--green); }
+      td.neg { color: var(--red); }
+
+      .example { background: var(--gold-bg); border-color: var(--gold-line); }
+      .example h2 { color: var(--orange); font-size: 17px; }
+      .example .kv .k { color: var(--text); }
+      .example .kv .v { color: var(--green); }
+      .example p { margin: 8px 0 0; color: var(--text); font-size: 14px; }
+
+      .warn { color: var(--red); font-size: 14px; font-weight: 600; margin-top: 6px; }
+      footer { color: var(--muted); font-size: 12px; line-height: 1.7; padding: 4px 2px 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>贷款买房，股息够还月供吗？</h1>
+      <p class=&quot;sub&quot;>先看一眼分红和存款差多少，再往下改数字，马上算给你看。</p>
+      <p style=&quot;margin:0 0 14px&quot;><a href=&quot;#calcInput&quot; style=&quot;display:inline-block;padding:9px 18px;border-radius:10px;background:var(--cyan,#2cc3ee);color:var(--bg,#070b16);font-weight:700;text-decoration:none;font-size:15px&quot;>直接测算 ↓</a></p>
+
+      <!-- 顶部小图：格力分红 -->
+      <section class=&quot;card&quot; aria-label=&quot;格力每10股分红&quot;>
+        <h2>格力每10股分红（元）</h2>
+        <div class=&quot;bars&quot; id=&quot;geliBars&quot;></div>
+        <div class=&quot;bar-years&quot; id=&quot;geliYears&quot;></div>
+        <p class=&quot;chart-note&quot;>股价约 30–44 元时，股息率约 7%–10%</p>
+        <p class=&quot;src-note&quot;>格力历年分红（示例数据）</p>
+      </section>
+
+      <!-- 存款利率对比 -->
+      <section class=&quot;card&quot; aria-label=&quot;银行存款利率对比&quot;>
+        <h2>银行存款利息 <span class=&quot;tag&quot;>（文档数据）</span></h2>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot;>1 年期定期</span><span class=&quot;v&quot;>1.1%</span></div>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot;>3 年期定期</span><span class=&quot;v&quot;>1.5%</span></div>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot;>5 年期定期</span><span class=&quot;v&quot;>1.55%</span></div>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot;>格力股息率</span><span class=&quot;v green&quot;>约 7%–10%</span></div>
+      </section>
+
+      <!-- 输入区 -->
+      <section class=&quot;card&quot; id=&quot;calcInput&quot; aria-label=&quot;测算输入&quot;>
+        <h2>填你的数</h2>
+
+        <div class=&quot;field&quot;>
+          <div class=&quot;field-head&quot;>
+            <label for=&quot;priceNum&quot;>房价</label>
+            <span class=&quot;num-wrap&quot;><input id=&quot;priceNum&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;20&quot; max=&quot;2000&quot; step=&quot;1&quot; value=&quot;100&quot;><span class=&quot;unit&quot;>万元</span></span>
+          </div>
+          <input id=&quot;priceRange&quot; type=&quot;range&quot; min=&quot;20&quot; max=&quot;500&quot; step=&quot;1&quot; value=&quot;100&quot; aria-label=&quot;房价滑杆&quot;>
+        </div>
+
+        <div class=&quot;field&quot;>
+          <div class=&quot;field-head&quot;>
+            <label for=&quot;downNum&quot;>首付比例</label>
+            <span class=&quot;num-wrap&quot;><input id=&quot;downNum&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;10&quot; max=&quot;60&quot; step=&quot;1&quot; value=&quot;15&quot;><span class=&quot;unit&quot;>%</span></span>
+          </div>
+          <input id=&quot;downRange&quot; type=&quot;range&quot; min=&quot;10&quot; max=&quot;60&quot; step=&quot;1&quot; value=&quot;15&quot; aria-label=&quot;首付比例滑杆&quot;>
+          <p class=&quot;field-hint&quot;>首付要掏 <b id=&quot;downAmount&quot;>15.0 万</b>，贷款 <b id=&quot;loanAmountHint&quot;>85.0 万</b></p>
+        </div>
+
+        <div class=&quot;field&quot;>
+          <div class=&quot;field-head&quot;><label>贷款类型</label></div>
+          <div class=&quot;seg&quot; id=&quot;loanTypeSeg&quot; role=&quot;group&quot; aria-label=&quot;贷款类型&quot;>
+            <button type=&quot;button&quot; data-v=&quot;fund&quot;>公积金贷</button>
+            <button type=&quot;button&quot; data-v=&quot;biz&quot; aria-pressed=&quot;true&quot;>商业贷</button>
+            <button type=&quot;button&quot; data-v=&quot;mix&quot;>组合贷</button>
+          </div>
+        </div>
+
+        <div class=&quot;field hidden&quot; id=&quot;fundAmtField&quot;>
+          <div class=&quot;field-head&quot;>
+            <label for=&quot;fundAmtNum&quot;>其中公积金贷款额</label>
+            <span class=&quot;num-wrap&quot;><input id=&quot;fundAmtNum&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; step=&quot;1&quot; value=&quot;50&quot;><span class=&quot;unit&quot;>万元</span></span>
+          </div>
+          <p class=&quot;field-hint&quot;>剩下的部分自动走商业贷。</p>
+        </div>
+
+        <div class=&quot;field&quot; id=&quot;fundRateField&quot;>
+          <div class=&quot;field-head&quot;>
+            <label for=&quot;fundRateNum&quot;>公积金年利率</label>
+            <span class=&quot;num-wrap&quot;><input id=&quot;fundRateNum&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; max=&quot;10&quot; step=&quot;0.05&quot; value=&quot;2.6&quot;><span class=&quot;unit&quot;>%</span></span>
+          </div>
+        </div>
+
+        <div class=&quot;field&quot; id=&quot;bizRateField&quot;>
+          <div class=&quot;field-head&quot;>
+            <label for=&quot;bizRateNum&quot;>商业贷年利率</label>
+            <span class=&quot;num-wrap&quot;><input id=&quot;bizRateNum&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; max=&quot;12&quot; step=&quot;0.05&quot; value=&quot;3.1&quot;><span class=&quot;unit&quot;>%</span></span>
+          </div>
+          <p class=&quot;field-hint&quot;>利率以当地银行 / 公积金中心实际为准。</p>
+        </div>
+
+        <div class=&quot;field&quot;>
+          <div class=&quot;field-head&quot;><label>贷款年限</label></div>
+          <div class=&quot;seg chips&quot; id=&quot;yearsSeg&quot; role=&quot;group&quot; aria-label=&quot;贷款年限&quot;>
+            <button type=&quot;button&quot; data-v=&quot;10&quot;>10年</button>
+            <button type=&quot;button&quot; data-v=&quot;15&quot;>15年</button>
+            <button type=&quot;button&quot; data-v=&quot;20&quot;>20年</button>
+            <button type=&quot;button&quot; data-v=&quot;25&quot;>25年</button>
+            <button type=&quot;button&quot; data-v=&quot;30&quot; aria-pressed=&quot;true&quot;>30年</button>
+          </div>
+        </div>
+
+        <div class=&quot;field&quot;>
+          <div class=&quot;field-head&quot;><label>还款方式</label></div>
+          <div class=&quot;method-row&quot;>
+            <div class=&quot;seg&quot; id=&quot;methodSeg&quot; role=&quot;group&quot; aria-label=&quot;还款方式&quot;>
+              <button type=&quot;button&quot; data-v=&quot;annuity&quot; aria-pressed=&quot;true&quot;>等额本息</button>
+              <button type=&quot;button&quot; data-v=&quot;principal&quot;>等额本金</button>
+            </div>
+            <button type=&quot;button&quot; class=&quot;optimal-btn&quot; id=&quot;optimalBtn&quot; aria-label=&quot;一键选最优还款方式&quot;>★ 最优</button>
+          </div>
+          <p class=&quot;field-hint&quot; id=&quot;methodHint&quot;>每月还一样多，前期利息占大头。</p>
+          <div class=&quot;optimal-result hidden&quot; id=&quot;optimalResult&quot; role=&quot;status&quot;></div>
+        </div>
+
+        <div class=&quot;field&quot;>
+          <div class=&quot;field-head&quot;>
+            <label for=&quot;cashNum&quot;>手头总现金</label>
+            <span class=&quot;num-wrap&quot;><input id=&quot;cashNum&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; step=&quot;1&quot; value=&quot;100&quot;><span class=&quot;unit&quot;>万元</span></span>
+          </div>
+          <input id=&quot;cashRange&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;500&quot; step=&quot;1&quot; value=&quot;100&quot; aria-label=&quot;手头总现金滑杆&quot;>
+        </div>
+
+        <div class=&quot;field&quot;>
+          <div class=&quot;field-head&quot;>
+            <label for=&quot;reserveNum&quot;>预留生活款</label>
+            <span class=&quot;num-wrap&quot;><input id=&quot;reserveNum&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; step=&quot;1&quot; value=&quot;10&quot;><span class=&quot;unit&quot;>万元</span></span>
+          </div>
+          <p class=&quot;field-hint&quot;>留一笔应急的钱，不投股票。</p>
+        </div>
+
+        <div class=&quot;field&quot;>
+          <div class=&quot;field-head&quot;>
+            <label for=&quot;yieldNum&quot;>假设股息率</label>
+            <span class=&quot;num-wrap&quot;><input id=&quot;yieldNum&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;1&quot; max=&quot;12&quot; step=&quot;0.1&quot; value=&quot;6&quot;><span class=&quot;unit&quot;>%</span></span>
+          </div>
+          <input id=&quot;yieldRange&quot; type=&quot;range&quot; min=&quot;1&quot; max=&quot;12&quot; step=&quot;0.1&quot; value=&quot;6&quot; aria-label=&quot;股息率滑杆&quot;>
+          <p class=&quot;field-hint&quot;>买入的高股息股票，每年按这个比例派现金。</p>
+        </div>
+      </section>
+
+      <!-- 结果 1：贷款 -->
+      <section class=&quot;card&quot; aria-label=&quot;贷款结果&quot;>
+        <h2>① 贷款要还多少</h2>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot;>贷款总额</span><span class=&quot;v&quot; id=&quot;rLoan&quot;>—</span></div>
+        <div class=&quot;kv&quot; id=&quot;rSplitRow&quot;><span class=&quot;k&quot; id=&quot;rSplitK&quot;>其中</span><span class=&quot;v&quot; id=&quot;rSplit&quot;>—</span></div>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot; id=&quot;rMonthlyK&quot;>每月月供</span><span class=&quot;v big&quot; id=&quot;rMonthly&quot;>—</span></div>
+        <div class=&quot;kv hidden&quot; id=&quot;rDecreaseRow&quot;><span class=&quot;k&quot;>每月递减</span><span class=&quot;v&quot; id=&quot;rDecrease&quot;>—</span></div>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot; id=&quot;rYearK&quot;>一年还款</span><span class=&quot;v&quot; id=&quot;rYear&quot;>—</span></div>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot;>总还款</span><span class=&quot;v&quot; id=&quot;rTotal&quot;>—</span></div>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot;>总利息</span><span class=&quot;v&quot; id=&quot;rInterest&quot;>—</span></div>
+      </section>
+
+      <!-- 结果 2：本金 -->
+      <section class=&quot;card&quot; aria-label=&quot;需要准备的本金&quot;>
+        <h2>② 买房前要先准备多少本金</h2>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot;>首付</span><span class=&quot;v&quot; id=&quot;rDown&quot;>—</span></div>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot;>预留生活款</span><span class=&quot;v&quot; id=&quot;rReserve&quot;>—</span></div>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot;>合计要准备</span><span class=&quot;v big&quot; id=&quot;rPrepare&quot;>—</span></div>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot;>剩下能投股票的钱</span><span class=&quot;v&quot; id=&quot;rInvest&quot;>—</span></div>
+        <p class=&quot;warn hidden&quot; id=&quot;investWarn&quot;>手头现金不够付首付 + 预留生活款，先补上这一块再谈股息还贷。</p>
+      </section>
+
+      <!-- 结果 3：派息 vs 还款 -->
+      <section class=&quot;card&quot; aria-label=&quot;派息够不够还贷款&quot;>
+        <h2>③ 股息够不够还</h2>
+        <div class=&quot;verdict&quot;>
+          <div class=&quot;big&quot; id=&quot;rVerdict&quot;>—</div>
+          <div class=&quot;detail&quot; id=&quot;rVerdictDetail&quot;>—</div>
+        </div>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot;>每年派息（投入 × 股息率）</span><span class=&quot;v&quot; id=&quot;rDivYear&quot;>—</span></div>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot; id=&quot;rRepayYearK&quot;>每年还款</span><span class=&quot;v&quot; id=&quot;rRepayYear&quot;>—</span></div>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot;>每年差额</span><span class=&quot;v&quot; id=&quot;rGap&quot;>—</span></div>
+      </section>
+
+      <!-- 结果 4：反算 -->
+      <section class=&quot;card reverse&quot; aria-label=&quot;反算&quot;>
+        <h2>④ 反过来算：差多少才够</h2>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot;>就投现在这笔钱，股息率要达到</span><span class=&quot;v big&quot; id=&quot;rNeedYield&quot;>—</span></div>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot;>按现在的股息率，要投入</span><span class=&quot;v big&quot; id=&quot;rNeedPrincipal&quot;>—</span></div>
+        <div class=&quot;kv&quot;><span class=&quot;k&quot;>也就是说总现金要备到</span><span class=&quot;v&quot; id=&quot;rNeedCash&quot;>—</span></div>
+        <p class=&quot;field-hint&quot; id=&quot;rNeedNote&quot;>—</p>
+      </section>
+
+      <!-- 结果 5：逐年表 -->
+      <section class=&quot;card&quot; aria-label=&quot;逐年对比&quot;>
+        <h2>⑤ 逐年看：还款 vs 派息</h2>
+        <table>
+          <thead><tr><th>年份</th><th>年还款</th><th>年派息</th><th>差额</th></tr></thead>
+          <tbody id=&quot;yearTable&quot;></tbody>
+        </table>
+        <div class=&quot;year-summary&quot; aria-label=&quot;逐年差额总结&quot;>
+          <div class=&quot;kv&quot;><span class=&quot;k&quot; id=&quot;ysDivK&quot;>全期总派息</span><span class=&quot;v&quot; id=&quot;ysDivTotal&quot;>—</span></div>
+          <div class=&quot;kv&quot;><span class=&quot;k&quot;>全期总还款</span><span class=&quot;v&quot; id=&quot;ysRepayTotal&quot;>—</span></div>
+          <div class=&quot;kv&quot;><span class=&quot;k&quot;>全期总差额（派息 − 还款）</span><span class=&quot;v big&quot; id=&quot;ysGapTotal&quot;>—</span></div>
+          <div class=&quot;kv&quot;><span class=&quot;k&quot;>派息不够还的年份</span><span class=&quot;v&quot; id=&quot;ysDeficitYears&quot;>—</span></div>
+          <div class=&quot;kv&quot;><span class=&quot;k&quot;>派息从哪年起够还</span><span class=&quot;v&quot; id=&quot;ysFromYear&quot;>—</span></div>
+          <p class=&quot;year-conclusion&quot; id=&quot;ysConclusion&quot;>—</p>
+        </div>
+        <p class=&quot;src-note&quot;>差额 = 当年派息 − 当年还款，正数绿色、负数红色。派息按假设股息率不变估算；等额本金年还款逐年变少，差额会越拉越大。</p>
+      </section>
+
+      <footer>
+        口径说明：月供按银行通用公式计算——等额本息月供 = 本金 × 月利率 × (1+月利率)^月数 ÷ [(1+月利率)^月数 − 1]；等额本金每月还固定本金加剩余本金的利息。利率以当地银行 / 公积金中心实际审批为准，组合贷额度各地有上限。股息率是假设值，分红不保证、股价会涨跌，派息能不能年年照付要看公司经营。本页只是测算工具，不构成投资建议。
+      </footer>
+      <p style=&quot;margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6&quot;>本App：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在这台手机里。</p>
+
+  
+
+  
+
+  
+
+    </main>
+
+    <script>
+      (function () {
+        &quot;use strict&quot;;
+        var $ = function (id) { return document.getElementById(id); };
+
+        /* 格力分红柱状图（示例数据）：按年份映射，只显示到上一个完整年，标签动态生成 */
+        var geliByYear = { 2020: 22, 2021: 30, 2022: 30, 2023: 20, 2024: 23.8, 2025: 10 };
+        var geliYearsAll = Object.keys(geliByYear).map(Number).sort(function (a, b) { return a - b; });
+        var geliEnd = Math.min(new Date().getFullYear() - 1, geliYearsAll[geliYearsAll.length - 1]);
+        var geliYears = [];
+        for (var gy = geliEnd - 5; gy <= geliEnd; gy++) geliYears.push(gy);
+        var barsHtml = &quot;&quot;;
+        var yearsHtml = &quot;&quot;;
+        geliYears.forEach(function (y) {
+          var v = geliByYear[y] || 0;
+          barsHtml += '<div class=&quot;bar-col&quot;><div class=&quot;bar-val&quot;>' + v + '</div><div class=&quot;bar&quot; style=&quot;height:' + Math.round(v / 30 * 118) + 'px&quot;></div></div>';
+          yearsHtml += '<span>' + y + '</span>';
+        });
+        $(&quot;geliBars&quot;).innerHTML = barsHtml;
+        $(&quot;geliYears&quot;).innerHTML = yearsHtml;
+
+        /* 状态 */
+        var state = { loanType: &quot;biz&quot;, years: 30, method: &quot;annuity&quot; };
+        var optimalMode = false; /* 点过「最优」后为 true，手动切换还款方式后取消 */
+        var latest = null; /* 最近一次 calc 的两种方式对比数据 */
+
+        function segWire(id, key, after) {
+          var seg = $(id);
+          seg.addEventListener(&quot;click&quot;, function (e) {
+            var btn = e.target.closest(&quot;button&quot;);
+            if (!btn) return;
+            seg.querySelectorAll(&quot;button&quot;).forEach(function (b) { b.removeAttribute(&quot;aria-pressed&quot;); });
+            btn.setAttribute(&quot;aria-pressed&quot;, &quot;true&quot;);
+            state[key] = btn.getAttribute(&quot;data-v&quot;);
+            if (after) after();
+            calc();
+          });
+        }
+        segWire(&quot;loanTypeSeg&quot;, &quot;loanType&quot;, syncLoanTypeUI);
+        segWire(&quot;yearsSeg&quot;, &quot;years&quot;, null);
+        segWire(&quot;methodSeg&quot;, &quot;method&quot;, function () {
+          optimalMode = false;
+          $(&quot;optimalResult&quot;).classList.add(&quot;hidden&quot;);
+          syncMethodUI();
+        });
+        state.years = 30;
+
+        function syncLoanTypeUI() {
+          $(&quot;fundAmtField&quot;).classList.toggle(&quot;hidden&quot;, state.loanType !== &quot;mix&quot;);
+          $(&quot;fundRateField&quot;).classList.toggle(&quot;hidden&quot;, state.loanType === &quot;biz&quot;);
+          $(&quot;bizRateField&quot;).classList.toggle(&quot;hidden&quot;, state.loanType === &quot;fund&quot;);
+        }
+        function syncMethodUI() {
+          $(&quot;methodHint&quot;).textContent = state.method === &quot;annuity&quot;
+            ? &quot;每月还一样多，前期利息占大头。&quot;
+            : &quot;每月还的本金一样多，月供逐月变少，总利息更省。&quot;;
+        }
+
+        /* 滑杆 <-> 数字框 */
+        function pair(rangeId, numId) {
+          var r = $(rangeId), n = $(numId);
+          r.addEventListener(&quot;input&quot;, function () { n.value = r.value; calc(); });
+          n.addEventListener(&quot;input&quot;, function () {
+            var v = parseFloat(n.value);
+            if (!isNaN(v)) r.value = v;
+            calc();
+          });
+        }
+        pair(&quot;priceRange&quot;, &quot;priceNum&quot;);
+        pair(&quot;downRange&quot;, &quot;downNum&quot;);
+        pair(&quot;cashRange&quot;, &quot;cashNum&quot;);
+        pair(&quot;yieldRange&quot;, &quot;yieldNum&quot;);
+        [&quot;fundAmtNum&quot;, &quot;fundRateNum&quot;, &quot;bizRateNum&quot;, &quot;reserveNum&quot;].forEach(function (id) {
+          $(id).addEventListener(&quot;input&quot;, calc);
+        });
+
+        function num(id, dflt) {
+          var v = parseFloat($(id).value);
+          return isNaN(v) || v < 0 ? dflt : v;
+        }
+        function fmtYuan(x) {
+          return Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, &quot;,&quot;) + &quot; 元&quot;;
+        }
+        function fmtWan(x) {
+          return (x / 10000).toFixed(2).replace(/\.?0+$/, &quot;&quot;) + &quot; 万&quot;;
+        }
+
+        /* 单笔贷款：返回月供序列汇总 */
+        function loanCalc(P, annualRate, months, method) {
+          var r = annualRate / 100 / 12;
+          var res = { first: 0, last: 0, decrease: 0, total: 0, interest: 0, yearly: [] };
+          if (P <= 0 || months <= 0) return res;
+          var i, pay, bal = P, yearSum = 0;
+          if (method === &quot;annuity&quot;) {
+            var m = r === 0 ? P / months : P * r * Math.pow(1 + r, months) / (Math.pow(1 + r, months) - 1);
+            res.first = m; res.last = m;
+            for (i = 0; i < months; i++) {
+              res.total += m; yearSum += m;
+              if ((i + 1) % 12 === 0 || i === months - 1) { res.yearly.push(yearSum); yearSum = 0; }
+            }
+          } else {
+            var pp = P / months, prev = null;
+            for (i = 0; i < months; i++) {
+              pay = pp + bal * r;
+              if (i === 0) res.first = pay;
+              if (prev !== null &amp;&amp; res.decrease === 0) res.decrease = prev - pay;
+              prev = pay; res.last = pay;
+              res.total += pay; yearSum += pay; bal -= pp;
+              if ((i + 1) % 12 === 0 || i === months - 1) { res.yearly.push(yearSum); yearSum = 0; }
+            }
+          }
+          res.interest = res.total - P;
+          return res;
+        }
+
+        /* 组合贷两笔合并成一种还款方式的汇总 */
+        function mergeLoan(fundP, bizP, fundRate, bizRate, months, method) {
+          var a = loanCalc(fundP, fundRate, months, method);
+          var b = loanCalc(bizP, bizRate, months, method);
+          var yearly = [], n = Math.max(a.yearly.length, b.yearly.length), i;
+          for (i = 0; i < n; i++) yearly.push((a.yearly[i] || 0) + (b.yearly[i] || 0));
+          return {
+            first: a.first + b.first, last: a.last + b.last, decrease: a.decrease + b.decrease,
+            total: a.total + b.total, interest: a.interest + b.interest, yearly: yearly
+          };
+        }
+
+        /* 一种方式下，派息覆盖得怎么样 */
+        function analyze(st, divYear, years) {
+          var deficit = 0, worst = null, fromYear = null, y, y2, ok;
+          for (y = 1; y <= years; y++) {
+            var d = divYear - (st.yearly[y - 1] || 0);
+            if (d < -0.01) deficit++;
+            if (worst === null || d < worst) worst = d;
+          }
+          for (y = 1; y <= years; y++) {
+            ok = true;
+            for (y2 = y; y2 <= years; y2++) {
+              if (divYear - (st.yearly[y2 - 1] || 0) < -0.01) { ok = false; break; }
+            }
+            if (ok) { fromYear = y; break; }
+          }
+          return { deficit: deficit, fromYear: fromYear, worstGap: worst, totalGap: divYear * years - st.total };
+        }
+
+        function setMethod(m) {
+          state.method = m;
+          $(&quot;methodSeg&quot;).querySelectorAll(&quot;button&quot;).forEach(function (b) {
+            if (b.getAttribute(&quot;data-v&quot;) === m) b.setAttribute(&quot;aria-pressed&quot;, &quot;true&quot;);
+            else b.removeAttribute(&quot;aria-pressed&quot;);
+          });
+          syncMethodUI();
+        }
+
+        /* 比较口径：总利息、前期月供压力、派息覆盖稳不稳 */
+        function decideOptimal(A, P, anA, anP, divYear) {
+          var interestDiff = A.interest - P.interest; /* 等额本金省下的利息 */
+          var firstDiff = P.first - A.first; /* 等额本金首月多还的钱 */
+          var pick;
+          if (anA.deficit === 0 &amp;&amp; anP.deficit === 0) {
+            pick = interestDiff >= 3000 ? &quot;principal&quot; : &quot;annuity&quot;;
+          } else if (anA.deficit < anP.deficit) {
+            pick = &quot;annuity&quot;;
+          } else if (anP.deficit < anA.deficit) {
+            pick = &quot;principal&quot;;
+          } else {
+            pick = interestDiff >= 10000 ? &quot;principal&quot; : &quot;annuity&quot;;
+          }
+          var close = anA.deficit === anP.deficit &amp;&amp; interestDiff < 3000;
+          var html = &quot;&quot;;
+          if (pick === &quot;principal&quot;) {
+            html = '<span class=&quot;pick&quot;>选等额本金。</span>';
+            if (close) html += &quot;先说清楚：两种其实很接近，硬要选就选它——&quot;;
+            html += &quot;总利息 <b>&quot; + fmtWan(P.interest) + &quot;</b>，比等额本息少 <b>&quot; + fmtWan(interestDiff) + &quot;</b>。&quot;;
+            html += &quot;代价是头几年月供高：首月 <b>&quot; + fmtYuan(P.first) + &quot;</b>，比等额本息多 <b>&quot; + fmtYuan(firstDiff) + &quot;</b>，好在每月递减约 &quot; + fmtYuan(P.decrease) + &quot;，越还越轻。&quot;;
+            if (divYear <= 0) html += &quot;现在还没有派息进来，先按省利息选它。&quot;;
+            else if (anP.deficit === 0) html += &quot;而且每年派息 <b>&quot; + fmtWan(divYear) + &quot;</b>，年年够还，省利息又不用自己贴钱。&quot;;
+            else if (anP.fromYear) html += &quot;派息前 <b>&quot; + anP.deficit + &quot; 年</b>还不够、要自己贴一点，从第 <b>&quot; + anP.fromYear + &quot; 年</b>起就够还了。&quot;;
+            else html += &quot;派息一直不够还，最难的一年差 <b>&quot; + fmtWan(-anP.worstGap) + &quot;</b>，但全期总缺口还是比等额本息小。&quot;;
+          } else {
+            html = '<span class=&quot;pick&quot;>选等额本息。</span>';
+            if (close) html += &quot;先说清楚：两种其实很接近，总利息只差 <b>&quot; + fmtWan(interestDiff) + &quot;</b>，那就图个稳——&quot;;
+            html += &quot;每月月供都是 <b>&quot; + fmtYuan(A.first) + &quot;</b>，不高不低、好安排；等额本金首月要 <b>&quot; + fmtYuan(P.first) + &quot;</b>，头几年压力明显大。&quot;;
+            if (divYear <= 0) html += &quot;现在还没有派息进来，先图月供稳。&quot;;
+            else if (anA.deficit === 0 &amp;&amp; anP.deficit > 0) html += &quot;派息 <b>&quot; + fmtWan(divYear) + &quot;／年</b>，年年够还等额本息；换等额本金的话，前 <b>&quot; + anP.deficit + &quot; 年</b>派息不够、得自己贴钱。&quot;;
+            else if (anA.deficit === 0) html += &quot;派息 <b>&quot; + fmtWan(divYear) + &quot;／年</b>，两种都年年够还，没必要为省 <b>&quot; + fmtWan(interestDiff) + &quot;</b> 利息去扛前期高月供。&quot;;
+            else html += &quot;两种派息都不够还（都有 <b>&quot; + anA.deficit + &quot; 年</b>有缺口），等额本息每月压力更匀，先稳住现金流。&quot;;
+            if (!close &amp;&amp; interestDiff > 0) html += &quot;代价是总利息多 <b>&quot; + fmtWan(interestDiff) + &quot;</b>（&quot; + fmtWan(A.interest) + &quot; 对 &quot; + fmtWan(P.interest) + &quot;）。&quot;;
+          }
+          return { pick: pick, html: html };
+        }
+
+        $(&quot;optimalBtn&quot;).addEventListener(&quot;click&quot;, function () {
+          optimalMode = true;
+          calc();
+          if (latest &amp;&amp; latest.loan <= 0) {
+            var el = $(&quot;optimalResult&quot;);
+            el.innerHTML = '<span class=&quot;pick&quot;>不用贷款。</span>首付就是全款，没有月供要还，两种还款方式都没区别。';
+            el.classList.remove(&quot;hidden&quot;);
+          }
+        });
+
+        function calc() {
+          var price = num(&quot;priceNum&quot;, 100) * 10000;
+          var downPct = Math.min(90, num(&quot;downNum&quot;, 15));
+          var down = price * downPct / 100;
+          var loan = price - down;
+          var years = parseInt(state.years, 10) || 30;
+          var months = years * 12;
+          var fundRate = num(&quot;fundRateNum&quot;, 2.6);
+          var bizRate = num(&quot;bizRateNum&quot;, 3.1);
+          var cash = num(&quot;cashNum&quot;, 100) * 10000;
+          var reserve = num(&quot;reserveNum&quot;, 10) * 10000;
+          var yld = num(&quot;yieldNum&quot;, 6);
+
+          $(&quot;downAmount&quot;).textContent = fmtWan(down);
+          $(&quot;loanAmountHint&quot;).textContent = fmtWan(loan);
+
+          /* 拆分贷款 */
+          var fundP = 0, bizP = 0;
+          if (state.loanType === &quot;fund&quot;) fundP = loan;
+          else if (state.loanType === &quot;biz&quot;) bizP = loan;
+          else {
+            fundP = Math.min(loan, num(&quot;fundAmtNum&quot;, 50) * 10000);
+            bizP = loan - fundP;
+          }
+          /* 本金与派息（与还款方式无关，先算） */
+          var prepare = down + reserve;
+          var invest = Math.max(0, cash - prepare);
+          var divYear = invest * yld / 100;
+
+          /* 两种还款方式都算出来：当前方式用来展示，两种一起供「最优」比较 */
+          var stA = mergeLoan(fundP, bizP, fundRate, bizRate, months, &quot;annuity&quot;);
+          var stP = mergeLoan(fundP, bizP, fundRate, bizRate, months, &quot;principal&quot;);
+          var anA = analyze(stA, divYear, years);
+          var anP = analyze(stP, divYear, years);
+          latest = { A: stA, P: stP, anA: anA, anP: anP, divYear: divYear, years: years, loan: loan, invest: invest };
+          if (optimalMode &amp;&amp; loan > 0) {
+            var dec = decideOptimal(stA, stP, anA, anP, divYear);
+            if (dec.pick !== state.method) setMethod(dec.pick);
             var orEl = $(&quot;optimalResult&quot;);
             orEl.innerHTML = dec.html;
             orEl.classList.remove(&quot;hidden&quot;);
