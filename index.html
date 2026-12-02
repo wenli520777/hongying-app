@@ -241,6 +241,11 @@ footer.page{margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6}
 .wl-sec-title{font-size:16px;font-weight:800}
 .wl-sec-sum{flex:1;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wl-sec-chev{color:var(--muted);font-size:14px}
+/* v1.0.0.52 第44项：大盘指数单独一行小条放名单上方 */
+.wl-index-strip-wrap{margin-bottom:10px}
+.wl-index-strip{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 12px;min-height:36px;color:var(--ink);white-space:nowrap}
+.wl-index-strip-title{font-size:13.5px;font-weight:800;flex:0 0 auto}
+.wl-index-strip-sum{flex:1;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wl-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .wl-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 11px;cursor:pointer}
 .wl-card-top{display:flex;align-items:flex-start;gap:8px}
@@ -267,8 +272,6 @@ footer.page{margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6}
 .wl-chip-flat{border-color:var(--muted);color:var(--muted)}
 .wl-chip-na{color:var(--muted)}
 .wl-chip-hit{border-color:#f5a623;color:#f5a623;font-weight:800}
-.wl-card-flip{border-color:#f5a623;box-shadow:0 0 0 1.5px #f5a623 inset}
-.wl-flip-badge{display:inline-block;margin-left:6px;background:#f5a623;color:#1a1200;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;vertical-align:2px}
 .wl-chip-flipbadge{display:inline-block;background:#f5a623;color:#fff;font-size:10px;font-weight:800;border-radius:999px;padding:0 5px;margin-left:4px;line-height:1.6}
 .wl-c-red{color:#ff4b42}
 .wl-c-green{color:#2fce8f}
@@ -812,7 +815,8 @@ body.frame-full-open{overflow:hidden}
 .wl-zonemenu{position:absolute;right:8px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:var(--shadow)}
 .wl-zonemenu button{display:block;width:100%;background:none;border:none;color:var(--ink);font-size:13px;text-align:left;padding:8px 14px;cursor:pointer;border-radius:7px;min-height:0}
 .wl-zonemenu button:hover{background:var(--panel2)}
-.wl-vtag{display:inline-block;font-size:10px;font-weight:700;color:#fbbf24;border:1px solid rgba(251,191,36,.55);border-radius:4px;padding:1px 4px;line-height:1.4;margin-left:5px;vertical-align:2px}
+/* v1.0.0.53 第47项 优质股金盾「优」徽缩小（照样板 value-icon-sample2.html .you 逐值：18x20 与角标同高、名字同行居中） */
+.wl-ybadge{flex:0 0 auto;width:18px;height:20px;background:linear-gradient(160deg,#ffd964,#f0a81c 60%,#c47f08);clip-path:polygon(50% 0,100% 12%,100% 55%,50% 100%,0 55%,0 12%);color:#4a2f00;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding-bottom:2px;line-height:1;margin-left:5px;vertical-align:-1px}
 .wl-empty{text-align:center;color:var(--muted);font-size:13px;padding:26px 0}
 #wl-sections{position:relative}
 /* 搜索弹窗（第27项） */
@@ -4011,7 +4015,7 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
                   &lt;div class=&quot;entry vercard&quot; id=&quot;verCard&quot;&gt;
             &lt;span class=&quot;entry-main&quot;&gt;
               &lt;span class=&quot;entry-title&quot;&gt;🔄 版本更新 &lt;span class=&quot;ver-badge&quot; id=&quot;verBadge&quot; hidden&gt;有新版&lt;/span&gt;&lt;/span&gt;
-              &lt;span class=&quot;entry-sub&quot; id=&quot;verCur&quot;&gt;当前版本 v1.0.0.51（52）&lt;/span&gt;
+              &lt;span class=&quot;entry-sub&quot; id=&quot;verCur&quot;&gt;当前版本 v1.0.0.53（54）&lt;/span&gt;
               &lt;span class=&quot;entry-sub&quot; id=&quot;verLatest&quot;&gt;已是最新版&lt;/span&gt;
               &lt;span class=&quot;entry-sub&quot; id=&quot;verNotes&quot; hidden&gt;&lt;/span&gt;
             &lt;/span&gt;
@@ -6201,7 +6205,7 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
 &lt;/script&gt;
 &lt;script&gt;
 (function(){
-  var CUR_CODE=52;
+  var CUR_CODE=54;
   var VER_URL=&quot;https://wenzi520777.dpdns.org/hongying/version.json&quot;;
   var APK_URL=&quot;https://wenzi520777.dpdns.org/hongying/hongying.apk&quot;;
   var LS_LAST=&quot;hongying-ver-lastcheck&quot;;
@@ -13114,8 +13118,8 @@ function wlMktBadge(sym){
 }
 var WL_FUT_FOR = { "^GSPC": "ES=F", "^IXIC": "NQ=F", "^DJI": "YM=F" }; /* 指数→期指（第26项） */
 var wlLastPrice = {}; /* v1.0.0.49: 价格变动闪烁用（只闪价格数字和胶囊） */
-/* v1.0.0.51 第41项：价值标签——沿用已有「优质股」分区为价值股来源，其余默认不标；item.value===true 可单独标记 */
-function wlIsValue(item, sec){ return !!(item && (item.value === true || sec === "quality")); }
+/* v1.0.0.52 第45项：优质股金盾「优」徽——只认优质区分区：在优质区自动出徽，移出即消失（替换原「价值」金标签） */
+function wlIsValue(item, sec){ return !!(item && sec === "quality"); }
 /* v1.0.0.51 第42项：名单行左滑露出 移分区/置顶/删除（照样板 v6 .swipe：三钮总宽192px、钮宽64px、灰/蓝/红） */
 var WL_ACTW = 192;
 function wlCloseZoneMenu(){ var m = document.querySelector(".wl-zonemenu"); if (m) m.remove(); }
@@ -13213,7 +13217,6 @@ function wlCardHTML(item, sec, idx, total){
   }
   var chgTxt = ok ? wlFmtPct(chg) : (snap && snap.changePct != null ? wlFmtPct(snap.changePct) : "—");
   var alIcon = (WL_ALERT_SET.showIcon && wlAlertHas(item.sym)) ? "<span class='wl-alert-ico' title='已设预警'>🔔</span>" : "";
-  var anyFlip = !!(macd && ((macd.day && macd.day.flippedNow) || (macd.week && macd.week.flippedNow) || (macd.month && macd.month.flippedNow)));
   var sel = wlManage && !!wlManageSel[item.sym];
   var checkHtml = wlManage ? "<span class='wl-check" + (sel ? " on" : "") + "'>" + (sel ? "✓" : "") + "</span>" : "";
   var moveHtml = wlManage
@@ -13222,9 +13225,9 @@ function wlCardHTML(item, sec, idx, total){
     : "";
   return "<div class='wl-swipe' data-sym='" + item.sym + "' data-sec='" + sec + "'>" +
     "<div class='wl-acts'><button type='button' class='wl-act move' data-act='move'>移分区</button><button type='button' class='wl-act pin' data-act='pin'>置顶</button><button type='button' class='wl-act del' data-act='del'>删除</button></div>" +
-    "<div class='wl-card" + (anyFlip ? " wl-card-flip" : "") + (sel ? " wl-card-sel" : "") + "' data-sym='" + item.sym + "' role='button' tabindex='0'>" +
+    "<div class='wl-card" + (sel ? " wl-card-sel" : "") + "' data-sym='" + item.sym + "' role='button' tabindex='0'>" +
     "<div class='wl-card-top'>" + checkHtml +
-      "<div class='wl-name'><span class='wl-name-main'>" + wlMktBadge(item.sym) + loc.name + (wlIsValue(item, sec) ? "<span class='wl-vtag'>价值</span>" : "") + alIcon + (anyFlip ? "<span class='wl-flip-badge'>刚变色</span>" : "") + "</span>" +
+      "<div class='wl-name'><span class='wl-name-main'>" + wlMktBadge(item.sym) + loc.name + (wlIsValue(item, sec) ? "<span class='wl-ybadge'>优</span>" : "") + alIcon + "</span>" +
       "<span class='wl-code'>" + item.code + (loc.nameEn ? " · " + loc.nameEn : "") + "</span></div>" +
       "<div class='wl-pricebox'><div class='wl-price" + (priceTxt === "暂缺" ? " wl-price-na" : "") + flashCls + "'>" + priceTxt + "</div>" +
       (rmb ? "<div class='wl-rmb'>" + rmb + "</div>" : "") + "</div>" +
@@ -13318,9 +13321,10 @@ function wlIndexHTML(){
       body = "<div class='wl-index-body'><div class='wl-muted'>数据暂缺，点刷新再试。</div><h4>K线图</h4>" + wlKlineHTML("idx-", WL_INDEX_KEY) + "</div>";
     }
   }
-  return "<div class='wl-sec'>" +
-    "<button class='wl-sec-head" + (flipHot ? " wl-sec-hot" : "") + "' data-sec='index'><span class='wl-sec-title'>A股大盘指数</span>" +
-    "<span class='wl-sec-sum'>" + status + (flipHot ? " · 月线绿转红" : "") + "</span><span class='wl-sec-chev'>" + (open ? "▾" : "▸") + "</span></button>" +
+  /* v1.0.0.52 第44项：大盘指数改单独一行小条放名单上方（指数不是分区，不混卡），点小条展开/收起详情 */
+  return "<div class='wl-index-strip-wrap'>" +
+    "<button class='wl-index-strip" + (flipHot ? " wl-sec-hot" : "") + "' data-sec='index'><span class='wl-index-strip-title'>A股大盘指数</span>" +
+    "<span class='wl-index-strip-sum'>" + status + (flipHot ? " · 月线绿转红" : "") + "</span><span class='wl-sec-chev'>" + (open ? "▾" : "▸") + "</span></button>" +
     body + "</div>";
 }
 function wlManageCount(){
@@ -13371,7 +13375,7 @@ function wlDeleteSelected(){
   wlSyncManageBar();
   wlRender();
 }
-/* v1.0.0.51 第41项：分区 tab（全部+用户分区横滑），点 tab 只看区内股票；全部=原样全部分区+大盘指数 */
+/* v1.0.0.51 第41项：分区 tab（全部+用户分区横滑），点 tab 只看区内股票；v1.0.0.52 第44项：全部/分区点开直接名单，指数小条在名单上方 */
 var WL_ZONE_LS = "hongying-watch-zone-v1";
 var wlCurZone = "all";
 function wlZoneLoad(){ try{ var v = localStorage.getItem(WL_ZONE_LS); if (v) wlCurZone = v; }catch(e){} }
@@ -13393,16 +13397,24 @@ function wlRender(){
   wlRenderTabs();
   if (wlCurZone !== "all" && !wlSecItems(wlCurZone)) wlCurZone = "all"; /* 分区被删后回全部 */
   if (wlCurZone === "all"){
-    box.innerHTML = wlIndexHTML() + wlSections().map(function(sec){ return wlSectionHTML(sec.id, wlSecEsc(sec.name), sec.items); }).join("");
+    /* v1.0.0.52 第44项：撤分区卡——全部视图直接平铺名单（每行带所属分区，徽章/移分区/管理↑↓按所属分区算），指数小条在名单上方 */
+    var _pairs = [];
+    wlSections().forEach(function(sec){ sec.items.forEach(function(it, ix){ _pairs.push({ it: it, sec: sec.id, secIdx: ix, secTotal: sec.items.length }); }); });
+    var _dispPairs = _pairs;
+    if (!wlManage){
+      var _bySym = {};
+      _pairs.forEach(function(p){ _bySym[p.it.sym] = p; });
+      _dispPairs = wlSortItems(_pairs.map(function(p){ return p.it; })).map(function(it){ return _bySym[it.sym]; });
+    }
+    box.innerHTML = wlIndexHTML() + (_dispPairs.length ? "<div class='wl-list'>" + _dispPairs.map(function(p){ return wlCardHTML(p.it, p.sec, wlManage ? p.secIdx : 0, wlManage ? p.secTotal : 1); }).join("") + "</div>" : "<div class='wl-empty'>暂无股票，点「添加股票」添加</div>");
   } else {
     var _secItems = wlSecItems(wlCurZone) || [];
     var _disp = wlManage ? _secItems : wlSortItems(_secItems);
-    box.innerHTML = _disp.length ? "<div class='wl-list'>" + _disp.map(function(it, ix){ return wlCardHTML(it, wlCurZone, ix, _disp.length); }).join("") + "</div>" : "<div class='wl-empty'>这个分区暂无股票</div>";
+    box.innerHTML = wlIndexHTML() + (_disp.length ? "<div class='wl-list'>" + _disp.map(function(it, ix){ return wlCardHTML(it, wlCurZone, ix, _disp.length); }).join("") + "</div>" : "<div class='wl-empty'>这个分区暂无股票</div>" );
   }
-  box.querySelectorAll(".wl-sec-head").forEach(function(btn){
+  box.querySelectorAll(".wl-index-strip").forEach(function(btn){
     btn.addEventListener("click", function(){
-      var sec = btn.getAttribute("data-sec");
-      wlOpen[sec] = !wlOpen[sec];
+      wlOpen.index = !wlOpen.index;
       wlRender();
     });
   });
