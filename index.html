@@ -32,7 +32,7 @@ try{
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#070d18; --panel:#0e1626; --panel2:#111c31; --ink:#eef3fb; --muted:#93a5c0;
+    --bg:#0a1120; --panel:#101828; --panel2:#0c1322; --ink:#eef3fb; --muted:#93a5c0;
     --line:#22314d; --accent:#2ec5e8; --red:#ff4b42; --good:#2fce8f; --bad:#ff6a61;
     --chip:#182540; --shadow:0 6px 24px rgba(0,0,0,.45);
     --c1:#2ec5e8; --c2:#ffb02e; --c3:#ff7ab8;
@@ -41,7 +41,7 @@ try{
 /* Manual theme override (settings 白天/黑夜）: wins over the system media
    query in both directions. */
 html[data-theme="dark"]{
-  --bg:#070d18; --panel:#0e1626; --panel2:#111c31; --ink:#eef3fb; --muted:#93a5c0;
+  --bg:#0a1120; --panel:#101828; --panel2:#0c1322; --ink:#eef3fb; --muted:#93a5c0;
   --line:#22314d; --accent:#2ec5e8; --red:#ff4b42; --good:#2fce8f; --bad:#ff6a61;
   --chip:#182540; --shadow:0 6px 24px rgba(0,0,0,.45);
   --c1:#2ec5e8; --c2:#ffb02e; --c3:#ff7ab8;
@@ -52,6 +52,18 @@ html[data-theme="light"]{
   --chip:#e7edf7; --shadow:0 6px 24px rgba(20,35,70,.10);
   --c1:#0e9fd8; --c2:#e8930c; --c3:#d64f92;
 }
+/* v1.0.0.49 涨跌颜色（第30项）：默认红涨绿跌(cn)，可选绿涨红跌(us)；
+   只换价格方向色（胶囊/价格字/K线蜡烛/闪烁），MACD红绿柱口径不变 */
+:root{--up:#e5322d;--down:#0a9e63;--up-t:var(--red);--down-t:var(--good);--up-bg:rgba(229,50,45,.16);--down-bg:rgba(10,158,99,.16)}
+html[data-colormode="us"]{--up:#0a9e63;--down:#e5322d;--up-t:var(--good);--down-t:var(--red);--up-bg:rgba(10,158,99,.16);--down-bg:rgba(229,50,45,.16)}
+.wl-t-up{color:var(--up-t)}
+.wl-t-dn{color:var(--down-t)}
+@keyframes wlFlashBgUp{0%{filter:brightness(2)}100%{filter:none}}
+@keyframes wlFlashBgDn{0%{filter:brightness(2)}100%{filter:none}}
+@keyframes wlFlashPill{0%{filter:brightness(1.65)}100%{filter:none}}
+.wl-flash-up{animation:wlFlashBgUp .7s ease-out}
+.wl-flash-dn{animation:wlFlashBgDn .7s ease-out}
+.wl-chg.wl-flash-up,.wl-chg.wl-flash-dn{animation:wlFlashPill .7s ease-out}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
@@ -69,7 +81,9 @@ button{font:inherit;cursor:pointer}
    MODULES array in JS so adding a module later is a one-line change. */
 .tabs{display:none;flex-direction:column;gap:8px;margin:0 0 10px}
 .tabs.open{display:flex}
-.tabs-placeholder{border:1.5px dashed var(--line);background:var(--panel);border-radius:14px;min-height:180px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;margin:0 0 10px;padding:16px;text-align:center}
+.tabs-placeholder{border:1.5px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden;margin:0 0 10px;text-align:center}
+.tabs-placeholder img{display:block;width:100%;height:auto}
+.tabs-placeholder .ph-cap{padding:8px 10px;color:var(--muted);font-size:13px}
 body.tabs-open .wrap>section[id^="page-"]{display:none!important}
 .tab{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--muted);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:58px}
 .tab .tmain{flex:1;min-width:0}
@@ -85,7 +99,8 @@ body.tabs-open .wrap>section[id^="page-"]{display:none!important}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .btn{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:600;min-height:44px}
 .btn.ghost{background:transparent;min-height:38px;padding:6px 10px;font-size:13px;color:var(--muted)}
-.skel-card{height:86px;border-radius:14px;margin:10px 0;background:linear-gradient(100deg,var(--panel) 40%,var(--line) 50%,var(--panel) 60%);background-size:200% 100%;animation:skelsh 1.2s infinite}
+.skel-card{height:86px;border-radius:14px;margin:10px 0;background:linear-gradient(100deg,var(--panel) 40%,var(--line) 50%,var(--panel) 60%);background-size:200% 100%;animation:skelsh 1.2s infinite;display:flex;align-items:center;justify-content:center}
+.skel-txt{color:var(--muted);font-size:13px}
 @keyframes skelsh{from{background-position:180% 0}to{background-position:-20% 0}}
 @media (prefers-reduced-motion: reduce){.skel-card{animation:none}}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -141,7 +156,8 @@ input[type="range"]{flex:1;min-width:110px;accent-color:var(--accent);min-height
 .sheet .scrim{position:absolute;inset:0;background:rgba(4,8,16,.55)}
 .sheet .panelbox{position:absolute;left:0;right:0;bottom:0;max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.35)}
 @media(min-width:760px){.sheet .panelbox{left:50%;right:auto;transform:translateX(-50%);width:680px}}
-.sheet header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.sheet header{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.sheet header #sheet-x{font-size:24px;line-height:1;padding:2px 10px 6px 2px;color:var(--muted)}
 .sheet header b{font-size:17px}
 .sheet .content{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 16px 16px;flex:1 1 auto;min-height:0;touch-action:pan-y}
 .sheet footer{flex:0 0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
@@ -196,8 +212,9 @@ footer.page{margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6}
 .wl-top{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
 .wl-top .wl-status{font-size:12.5px;color:var(--muted)}
 .wl-top{flex-wrap:wrap}
-.wl-top-actions{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-items:center}
-.wl-mini-btn{min-height:40px;padding:6px 10px;font-size:13px}
+.wl-top-actions{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 100%;align-items:center;justify-content:flex-start}
+.wl-top-actions .btn,.wl-top-actions .wl-mini-btn{height:34px;min-height:34px;padding:0 10px;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;box-sizing:border-box}
+.wl-mini-btn{min-height:34px;padding:0 10px;font-size:13px}
 .wl-mini-btn.on{border-color:var(--accent);color:var(--accent)}
 .wl-manage-bar{display:flex;gap:8px;align-items:center;margin-bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .wl-manage-bar .cnt{flex:1;font-size:13px;color:var(--muted)}
@@ -228,28 +245,31 @@ footer.page{margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6}
 .wl-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 11px;cursor:pointer}
 .wl-card-top{display:flex;align-items:flex-start;gap:8px}
 .wl-name{flex:1;min-width:0}
-.wl-name-main{display:block;font-size:16.5px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-name-main{display:block;font-size:15px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wl-name-en{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wl-code{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
-.wl-pricebox{flex:0 0 auto;text-align:right}
-.wl-price{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.wl-code{display:block;font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-pricebox{flex:0 0 auto;text-align:right;margin-right:10px;min-width:70px}
+.wl-price{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2;padding:0 3px;border-radius:5px;margin-right:-3px}
+.wl-price-na{color:var(--muted)}
 .wl-rmb{font-size:11px;color:var(--muted);margin-top:1px}
-.wl-chg{flex:0 0 auto;min-width:76px;text-align:center;color:#fff;font-weight:800;font-size:14.5px;border-radius:9px;padding:8px 6px;font-variant-numeric:tabular-nums}
-.wl-chg-up{background:#e5322d}
-.wl-chg-down{background:#0a9e63}
+.wl-chg{flex:0 0 auto;min-width:68px;text-align:center;color:#fff;font-weight:600;font-size:14px;border-radius:6px;padding:6px 4px;font-variant-numeric:tabular-nums}
+.wl-chg-up{background:var(--up)}
+.wl-chg-down{background:var(--down)}
 .wl-chg-na{background:var(--chip);color:var(--muted)}
+.wl-chgbox{display:flex;flex-direction:column;gap:2px;flex:0 0 auto;align-items:stretch}
+.al-sound-sel{background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;min-height:36px}
+.wl-ext{font-size:10.5px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:1px}
 .wl-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
-.wl-macd-group{display:flex;flex-wrap:nowrap;gap:4px;flex:0 0 auto}
-.wl-chip{flex:0 0 auto;white-space:nowrap;font-size:11px;border:1.5px solid var(--line);border-radius:999px;padding:3px 7px;color:var(--ink);background:var(--panel2)}
-.wl-chip-up{border-color:#ff4b42;color:#ff4b42}
-.wl-chip-down{border-color:#2fce8f;color:#2fce8f}
+.wl-macd-group{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.wl-chip{flex:0 0 auto;display:inline-flex;align-items:center;min-height:22px;white-space:nowrap;font-size:11px;border:1.5px solid var(--line);border-radius:999px;padding:3px 7px;color:var(--ink);background:var(--panel2)}
+.wl-chip-red{border-color:#ff4b42;background:rgba(229,50,45,.16)}
+.wl-chip-green{border-color:#2fce8f;background:rgba(10,158,99,.16)}
 .wl-chip-flat{border-color:var(--muted);color:var(--muted)}
 .wl-chip-na{color:var(--muted)}
 .wl-chip-hit{border-color:#f5a623;color:#f5a623;font-weight:800}
 .wl-card-flip{border-color:#f5a623;box-shadow:0 0 0 1.5px #f5a623 inset}
 .wl-flip-badge{display:inline-block;margin-left:6px;background:#f5a623;color:#1a1200;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;vertical-align:2px}
-.wl-chip-flip{box-shadow:0 0 0 2px #f5a623}
-.wl-chip-color{margin:0 1px}
+.wl-chip-flipbadge{display:inline-block;background:#f5a623;color:#fff;font-size:10px;font-weight:800;border-radius:999px;padding:0 5px;margin-left:4px;line-height:1.6}
 .wl-c-red{color:#ff4b42}
 .wl-c-green{color:#2fce8f}
 .wl-stale{flex:0 0 auto;font-size:11px;color:var(--muted);align-self:center}
@@ -303,6 +323,9 @@ html[data-theme="dark"] #page-crcl{
 #page-crcl .ds-num{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:-0.01em}
 #page-crcl .ds-wrap{display:flex;flex-direction:column;gap:12px}
 #page-crcl .ds-center{padding:64px 0;text-align:center;font-size:14px;color:var(--ds-dim)}
+#page-crcl #ds-error{padding:28px 16px}
+#page-crcl .ds-topbar{display:flex;align-items:center;gap:10px;background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--ds-down)}
+#page-crcl .ds-topbar .ds-retrybtn{margin-top:0;flex-shrink:0}
 #page-crcl .ds-center .ds-err{color:var(--ds-down)}
 #page-crcl .ds-retrybtn{margin-top:16px;border:1px solid var(--ds-border);background:var(--ds-surface);color:var(--ds-text);border-radius:8px;padding:8px 16px;font-size:14px}
 #page-crcl .ds-card{border-radius:var(--ds-radius);border:1px solid var(--ds-border);background:var(--ds-surface);padding:12px}
@@ -483,8 +506,19 @@ html[data-theme="dark"] #page-crcl .ds-hero-night{display:block}
 .wl-alert-switch input{width:20px;height:20px;flex:0 0 auto}
 .wl-alert-sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .wl-seg{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
-.wl-segbtn{border:1.5px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;padding:6px 12px;font-weight:700;min-height:40px;white-space:nowrap}
+.wl-kbar{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:5px}
+.wl-seg-row{display:flex;gap:5px;flex-wrap:nowrap;align-items:stretch}
+.wl-seg-row .wl-ind-btn{margin-left:0}
+.wl-kbar .wl-seg-row>button{flex:1 1 0;min-width:0}
+  .wl-kp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+#wl-draw-pop .wl-kp-grid{grid-template-columns:repeat(2,1fr)}
+#wl-draw-pop .wl-kp-grid .btn{white-space:nowrap;min-height:44px}
+  .wl-kp-add{display:flex;gap:8px;align-items:center;margin:8px 0}
+  .wl-kp-add input{width:90px;padding:9px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px}
+  .wl-kp-add select{padding:9px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px}
+.wl-segbtn{border:1.5px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;min-height:32px;white-space:nowrap}
 .wl-segbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.wl-ind-vis.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .wl-dist-row{display:flex;align-items:center;gap:8px;font-size:12px;padding:2.5px 0;font-variant-numeric:tabular-nums}
 .wl-dist-range{flex:0 0 118px;color:var(--muted)}
 .wl-dist-barwrap{flex:1;height:13px;background:var(--panel2);border-radius:4px;overflow:hidden}
@@ -496,8 +530,8 @@ html[data-theme="light"] .wl-chip-hit{border-color:#b97e00;color:#9a6a00}
 html[data-theme="light"] .wl-dist-cur{color:#9a6a00}
 html[data-theme="light"] #splash .splash-quote{color:#a35c00}
 /* v1.0.0.7: light-theme contrast for watchlist chips/bars + MACD lines + K-line */
-html[data-theme="light"] .wl-chip-up{border-color:#c22e20;color:#c22e20}
-html[data-theme="light"] .wl-chip-down{border-color:#067a4d;color:#067a4d}
+html[data-theme="light"] .wl-chip-red{border-color:#c22e20;background:rgba(194,46,32,.08)}
+html[data-theme="light"] .wl-chip-green{border-color:#067a4d;background:rgba(6,122,77,.08)}
 html[data-theme="light"] .wl-c-red{color:#c22e20}
 html[data-theme="light"] .wl-c-green{color:#067a4d}
 html[data-theme="light"] .wl-bar-red{background:#e5322d}
@@ -511,13 +545,51 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
 .wl-kline-legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;margin:2px 2px 6px;font-variant-numeric:tabular-nums;color:var(--muted)}
 .wl-kline-legend .sw{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
 .wl-kline-legend b{color:var(--ink);font-weight:700}
+.wl-main-switch{cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--ink);background:var(--panel2);font-weight:700;user-select:none;-webkit-user-select:none}
+.wl-ema-row input[type=color],.wl-macd-row input[type=color]{width:34px;height:26px;padding:0;border:1px solid var(--line);border-radius:6px;background:transparent;flex:0 0 auto;cursor:pointer}
 .wl-kline-ohlc{font-size:12px;color:var(--muted);margin:0 2px 4px;font-variant-numeric:tabular-nums}
 .wl-kline-cvwrap{position:relative}
 .wl-kline-cross{position:absolute;left:0;top:0;width:100%;touch-action:none}
 .wl-kline-crossdate{position:absolute;bottom:2px;display:none;background:#22345c;color:#dbe7ff;font-size:10px;padding:1px 6px;border-radius:4px;pointer-events:none;white-space:nowrap}
 .wl-kline-canvas{display:block;width:100%}
+/* v1.0.0.45 紧凑K线（照样板 kxian-jin-cou-yang-ban）：图例一行、圆钮、画线条、菜单、底部一行 */
+.wl-kline-legend{flex-wrap:nowrap;overflow:hidden;white-space:nowrap;align-items:center}
+.wl-kline-legend .vals{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.wl-kline-legend .right{margin-left:auto;flex:none;color:var(--muted)}
+.wl-kline-sublegend{display:flex;align-items:center;gap:6px;font-size:11.5px;margin:5px 2px 0;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap;overflow:hidden;border-top:1px solid var(--line);padding-top:5px}
+.wl-kline-sublegend .vals{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.wl-kline-sublegend b{color:var(--ink);font-weight:700}
+.wl-lg-name{cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink);background:var(--panel2);font-weight:700;font-size:11.5px;flex:none;min-height:24px;user-select:none;-webkit-user-select:none}
+.wl-kbtns{position:absolute;left:6px;display:flex;gap:6px;z-index:5}
+.wl-kbtns button{width:32px;height:32px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-size:14px;display:grid;place-items:center;opacity:.92}
+.wl-kbtns button:active{border-color:var(--accent);color:var(--accent)}
+.wl-kbtn-fs{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-size:14px;display:grid;place-items:center;z-index:5;opacity:.92}
+.wl-ktoast{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-size:13px;padding:6px 14px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .18s;z-index:6}
+.wl-ktoast.show{opacity:1}
+.wl-drawbar{display:none;align-items:center;gap:6px;padding:6px 8px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;font-size:11.5px;color:var(--muted);margin:0 0 6px}
+.wl-drawbar.show{display:flex}
+.wl-drawbar .tip{flex:1;min-width:0;line-height:1.35}
+.wl-drawbar button{min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:6px;font-size:12px;color:var(--ink);background:var(--panel);flex:none}
+.wl-drawbar button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.wl-drawbar button:disabled{opacity:.4}
+.wl-drawbar button.danger{color:#e5322d}
+.wl-kmenu{position:absolute;z-index:120;background:var(--panel2);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.45);padding:4px;min-width:120px;display:none}
+.wl-kmenu.show{display:block}
+.wl-kmenu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;min-height:36px;padding:0 10px;font-size:13px;border-radius:5px;text-align:left;color:var(--ink);background:none;border:0}
+.wl-kmenu button.on{color:var(--accent);font-weight:700}
+.wl-kfoot{font-size:10.5px;color:var(--muted);line-height:1.5;margin-top:7px}
+.wl-kfoot button{color:var(--muted);font-size:10.5px;min-height:24px;padding:0 2px;text-decoration:underline;text-underline-offset:2px;background:none;border:0}
+.wl-kkoujing{display:none;font-size:10.5px;color:var(--muted);line-height:1.65;margin-top:2px}
+.wl-kkoujing.show{display:block}
+.wl-pro-ext{display:flex;align-items:baseline;gap:8px;padding:6px 2px 0;font-size:12.5px}
+.wl-pro-ext .lab{color:var(--muted)}
+.wl-pro-ext b{font-variant-numeric:tabular-nums}
+.wl-pro-ext .r{margin-left:auto;color:var(--muted);font-size:11px}
+.wl-kbar-one{display:flex;align-items:center;gap:4px}
+.wl-kbar-one .wl-segbtn{flex:1 1 0;min-width:0;padding:4px 2px}
+.wl-kbar-one .wl-ind-btn{flex:none;margin-left:0;padding:4px 8px}
 .wl-index-body h4{margin:14px 0 8px;font-size:15px}
-.wl-ind-btn{border:1.5px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;min-height:40px;margin-left:auto;white-space:nowrap}
+.wl-ind-btn{border:1.5px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700;min-height:32px;margin-left:auto;white-space:nowrap}
 .wl-ind-panel{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px;margin-bottom:8px}
 .wl-ind-panel label{display:block;font-size:12.5px;color:var(--muted);font-weight:700;margin-bottom:8px}
 .wl-ind-panel input{display:block;width:100%;margin-top:4px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:8px 10px;font-size:15px;min-height:44px}
@@ -528,8 +600,12 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
 /* v1.0.0.15: K线全屏 + 指标设置弹窗 */
 .wl-kfull{position:fixed;inset:0;z-index:95;background:var(--bg);display:none;flex-direction:column}
 .wl-kfull.open{display:flex}
-.wl-kfull-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex:0 0 auto;flex-wrap:wrap}
-.wl-kfull-head b{font-size:16px;margin-right:auto}
+.wl-kfull-head{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.wl-kfull-head b{font-size:16px}
+.wl-kfull-titlerow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wl-kfull-btnrow{display:flex;gap:5px;flex-wrap:nowrap;align-items:stretch}
+.wl-kfull-btnrow .wl-ind-btn{margin-left:0}
+.wl-kfull-btnrow>button{flex:1 1 0;min-width:0}
 .wl-kfull-body{flex:1 1 auto;overflow:auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
 .wl-ind-pop{z-index:96}
 .wl-ind-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
@@ -560,6 +636,77 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
 .wl-pro-cell{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px 8px}
 .wl-pro-cell span{display:block;font-size:11px;color:var(--muted)}
 .wl-pro-cell b{font-size:14px;font-variant-numeric:tabular-nums}
+/* v1.0.0.47 照样板 kxian-jin-cou-yang-ban 逐项对齐：周期文字tab/图标钮/报价无框/图例10.5不截断/画线薄条/缩放chip小钮/详情全屏namebar */
+.wl-ptabs{display:flex;align-items:stretch;flex:1;min-width:0}
+.wl-ptab{flex:1;min-height:38px;font-size:13.5px;color:var(--muted);position:relative;padding:0 2px;white-space:nowrap;background:none;border:0}
+.wl-ptab.on{color:var(--accent);font-weight:600}
+.wl-ptab.on::after{content:"";position:absolute;left:22%;right:22%;bottom:0;height:2px;border-radius:2px;background:var(--accent)}
+.wl-ptools{display:flex;align-items:center;gap:2px;padding-left:4px;border-left:1px solid var(--line);flex:none}
+.wl-iconbtn{width:38px;height:38px;display:grid;place-items:center;color:var(--muted);border-radius:8px;background:none;border:0}
+.wl-iconbtn:active{background:var(--panel2)}
+.wl-iconbtn.on{color:var(--accent)}
+.wl-iconbtn svg{width:19px;height:19px}
+.wl-kbar-one{align-items:stretch;gap:0;padding:0 6px;border-bottom:1px solid var(--line);margin-bottom:0}
+.wl-kline-wrap{border:none;border-radius:0;padding:0;background:transparent}
+.wl-kline-ohlc{height:17px;line-height:17px;font-size:10.5px;margin:0;padding:0 10px;visibility:hidden;white-space:nowrap;overflow:hidden}
+.wl-kline-ohlc.show{visibility:visible}
+.wl-kline-legend{font-size:10.5px;padding:1px 10px 3px;margin:0;gap:6px}
+.wl-kline-sublegend{font-size:10.5px;padding:3px 10px 1px;margin:0}
+.wl-lg-name{border-radius:4px;padding:2px 6px;font-size:11px;min-height:24px;display:inline-flex;align-items:center;gap:2px}
+.wl-drawbar{padding:5px 8px;border:none;border-radius:0;border-bottom:1px solid var(--line);margin:0}
+.wl-drawbar .tip{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wl-drawbar button{min-height:30px}
+.wl-kbtns button{width:30px;height:30px;opacity:.88;backdrop-filter:blur(2px)}
+.wl-kbtn-fs{width:30px;height:30px;opacity:.88;backdrop-filter:blur(2px)}
+.wl-pro-head{border:none;background:transparent;padding:0;margin-bottom:0}
+.wl-pro-price{font-size:34px;font-weight:700}
+.wl-pro-chg{font-size:16px;font-weight:600}
+.wl-pro-time{font-size:11px;margin-top:1px}
+.wl-pro-grid{column-gap:10px;row-gap:3px;margin-top:2px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.wl-pro-cell{background:none;border:none;border-radius:0;padding:0;display:flex;align-items:baseline;gap:7px;min-width:0}
+.wl-pro-cell span{display:inline;font-size:11px;flex:none}
+.wl-pro-cell b{font-size:13px;font-weight:500;white-space:nowrap}
+.wl-pro-ext{padding:5px 0 7px;font-size:12px;border-bottom:1px solid var(--line)}
+#wl-modal .wl-modal-box{top:0;height:100%;max-height:none;border-radius:0}
+#wl-modal .wl-modal-body{padding:8px 14px calc(16px + env(safe-area-inset-bottom))}
+#wl-modal .wl-modal-head{padding:10px 12px 2px;border-bottom:none;align-items:center;gap:8px;justify-content:flex-start}
+/* v1.0.0.51 第40项 详情页顶栏照样板 detail-header-sample.html（只作用于详情页 .wl-detail-head） */
+#wl-modal .wl-modal-head.wl-detail-head{position:relative;height:64px;padding:0 10px;gap:0}
+#wl-modal .wl-detail-head .wl-namebar-back{width:44px;height:44px;margin-left:0;display:flex;align-items:center;justify-content:center;color:#ffffff;flex:0 0 auto}
+#wl-modal .wl-detail-head .wl-namebar-back svg{flex:none}
+.wl-detail-titlewrap{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px}
+#wl-modal .wl-detail-head .wl-nav-arrow{width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:#22d3ee}
+#wl-modal .wl-detail-head .wl-namebar-nm{flex:none}
+#wl-modal .wl-detail-head .wl-namebar-nm b{font-size:20px;font-weight:700;letter-spacing:1px}
+#wl-modal .wl-detail-head .wl-namebar-nm span{display:block;font-size:13px;color:#8b96ab;text-align:center;margin-top:2px}
+.wl-detail-rightsp{flex:1}
+.wl-namebar-back{width:36px;height:36px;margin-left:-8px;display:grid;place-items:center;color:var(--muted);background:none;border:0;flex:none;border-radius:8px}
+.wl-modal-head.wl-head-back{justify-content:flex-start;gap:8px}
+.wl-head-ttl{flex:1;text-align:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-modal-head.wl-head-back .wl-namebar-back{margin-left:-6px}
+.wl-kfull-titlerow{display:flex;align-items:center;gap:8px}
+.wl-kfull-titlerow b{flex:1;text-align:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-kfull-titlerow .wl-namebar-back{margin-left:-6px}
+.wl-namebar-nm{flex:1;min-width:0;text-align:center}
+.wl-namebar-nm b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-namebar-nm span{font-size:11px;color:var(--muted)}
+.wl-namebar-sp{width:36px;height:36px;flex:none}
+body.wl-detail-open .appbar{display:none}
+.wl-kfull-btnrow{border-bottom:1px solid var(--line)}
+/* v1.0.0.48 全板块弹窗改全屏页（用户定：全部板块可关闭弹窗换全屏+滑动返回）+ 全屏画线窗 */
+.wl-modal-box{top:0;bottom:0;height:auto;max-height:none;border-radius:0;box-shadow:none}
+.wl-alert-popup.open{padding:0}
+.wl-alert-popup .wl-alert-popbox{width:100%;max-width:none;height:100%;max-height:none;border-radius:0}
+.sheet .panelbox{top:0;height:100%;max-height:none;border-radius:0;box-shadow:none}
+.wl-drawfull{position:fixed;inset:0;z-index:97;background:var(--bg);display:none;flex-direction:column}
+.wl-drawfull.open{display:flex}
+.wl-drawfull-head{display:flex;align-items:baseline;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.wl-drawfull-head b{font-size:16px}
+.wl-drawfull-tip{font-size:11.5px;color:var(--muted)}
+.wl-drawfull-body{flex:1 1 auto;overflow:auto;padding:6px 8px calc(10px + env(safe-area-inset-bottom))}
+#wl-draw-pop{z-index:98}
+.modframe.frame-full{position:fixed;inset:0;width:100%;height:100dvh;z-index:90;border:0;border-radius:0}
+body.frame-full-open{overflow:hidden}
 .wlf-p-row{padding:2px 0}
 .wlf-p-row+.wlf-p-row{border-top:1px solid rgba(140,170,220,.25);margin-top:6px;padding-top:8px}
 .wlf-p-note{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
@@ -588,10 +735,10 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
 .modsel .chev{font-size:11px;color:var(--muted)}
 .appbar .spacer{flex:1 1 0;min-width:2px}
 .userchip{display:inline-flex;align-items:center;justify-content:flex-start;text-align:left;gap:3px;border:none;background:none;color:var(--ink);padding:0;min-height:48px;min-width:0;flex:0 1 auto}
-.uavatar{width:48px;height:48px;flex:none;border-radius:50%;background:#22345c;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;overflow:hidden}
-.uname{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0;text-align:left}
+.uavatar{width:40px;height:40px;flex:none;border-radius:50%;background:#22345c;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;overflow:hidden}
+.uname{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0;max-width:88px;text-align:left}
 .topicons{display:inline-flex;align-items:center;gap:1px;flex:none}
-.vipbadge{background:#ffaa00;color:#fff;border-radius:6px;padding:1px 4px;font-weight:800;font-size:11px;line-height:1.5}
+.vipbadge{background:#ffaa00;color:#3a2400;border-radius:6px;padding:1px 4px;font-weight:800;font-size:11px;line-height:1.5}
 .vipbadge.off{background:#8a8a8a}
 .rdicon{width:13px;height:13px;object-fit:contain}
 .rdicon.off{filter:grayscale(1);opacity:.55}
@@ -614,18 +761,132 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
 .lockcard{padding:36px 20px;text-align:center;margin-top:20px}
 .lock-ico{font-size:40px}
 .lockcard h3{margin:10px 0 6px}
+
+/* ===== v1.0.0.49 新增样式 ===== */
+/* 市场角标（第26项，照样板 watchlist-twolines-v3） */
+.wl-mkt{font-size:9px;padding:1px 3px;border-radius:3px;margin-right:5px;color:#fff;vertical-align:2px;font-weight:600}
+.wl-mkt-us{background:#3ec6ff;color:#06324a}.wl-mkt-sh{background:#c9a227}.wl-mkt-sz{background:#4a7fd6}
+.wl-mkt-qi{background:#e05555}.wl-mkt-zhi{background:#8a6d3b}.wl-mkt-ji{background:#d64f92}
+.wl-mkt-hk{background:#c96a27}.wl-mkt-bi{background:#2ea6d6}
+/* 底部「添加股票」大按钮（第26项） */
+.wl-add-big{width:100%;margin-top:10px;background:var(--panel2);color:var(--accent);text-align:center;padding:12px;border-radius:8px;font-size:14px;font-weight:600;border:1px solid var(--line);min-height:46px}
+/* 排序钮（第26项） */
+.wl-sort-btn.on{border-color:var(--accent);color:var(--accent)}
+/* v1.0.0.51 第41/42项 观察名单顶栏+左滑（照样板 watchlist-toolbar-sample.html v6 版式/字号/间距；颜色用 App 主题变量） */
+.wl-status-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.wl-status-row .wl-status{flex:1;min-width:0;color:var(--muted);font-size:11.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-auto-chip{flex:none;background:none;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px;padding:3px 9px;min-height:26px;white-space:nowrap}
+.wl-auto-chip.on{border-color:var(--accent);color:var(--accent)}
+.wl-tabs{display:flex;align-items:stretch;border-bottom:1px solid var(--line);margin-bottom:10px}
+.wl-tabscroll{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none}
+.wl-tabscroll::-webkit-scrollbar{display:none}
+.wl-tab{flex:none;background:none;border:none;color:var(--muted);font-size:15px;padding:6px 13px 9px;cursor:pointer;position:relative;white-space:nowrap;min-height:0}
+.wl-tab.on{color:var(--ink);font-weight:700}
+.wl-tab.on::after{content:'';position:absolute;left:13px;right:13px;bottom:0;height:3px;border-radius:2px;background:var(--accent)}
+.wl-tabmenu{flex:none;background:none;border:none;color:var(--muted);font-size:19px;padding:2px 2px 6px 10px;cursor:pointer;min-height:0}
+.wl-tools{display:flex;border-bottom:1px solid var(--line);padding-bottom:10px}
+.wl-tool{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:var(--ink);cursor:pointer;padding:2px 0;min-height:0}
+.wl-tool .ic{width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
+.wl-tool .ic svg{width:21px;height:21px;stroke:var(--ink);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wl-tool .tx{font-size:10.5px;white-space:nowrap}
+.wl-tool.add{color:var(--accent)}
+.wl-tool.add .ic svg{stroke:var(--accent)}
+.wl-tool.add .tx{font-weight:700}
+.wl-tool.on{color:var(--accent)}
+.wl-tool.on .ic svg{stroke:var(--accent)}
+.wl-tool:disabled{opacity:.5}
+.wl-thead{display:grid;grid-template-columns:1fr 92px 84px;padding:9px 2px 7px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.wl-thead .th{cursor:pointer;user-select:none}
+.wl-thead .th.r{text-align:right}
+.wl-thead .th .sa{font-size:10px;margin-left:2px;color:var(--muted);opacity:.7}
+.wl-thead .th.on{color:#fbbf24;font-weight:700}
+.wl-thead .th.on .sa{color:#fbbf24;opacity:1}
+.wl-swipe{position:relative;overflow:hidden;border-radius:12px}
+.wl-acts{position:absolute;top:0;right:0;bottom:0;width:192px;display:flex}
+.wl-act{flex:1;border:none;color:#fff;font-size:13px;font-weight:700;cursor:pointer;min-height:0}
+.wl-act.move{background:#334155}
+.wl-act.pin{background:#0369a1}
+.wl-act.del{background:#e11d48}
+.wl-swipe .wl-card{position:relative;transition:transform .18s ease;touch-action:pan-y}
+.wl-swipe .wl-card.drag{transition:none}
+.wl-zonemenu{position:absolute;right:8px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:var(--shadow)}
+.wl-zonemenu button{display:block;width:100%;background:none;border:none;color:var(--ink);font-size:13px;text-align:left;padding:8px 14px;cursor:pointer;border-radius:7px;min-height:0}
+.wl-zonemenu button:hover{background:var(--panel2)}
+.wl-vtag{display:inline-block;font-size:10px;font-weight:700;color:#fbbf24;border:1px solid rgba(251,191,36,.55);border-radius:4px;padding:1px 4px;line-height:1.4;margin-left:5px;vertical-align:2px}
+.wl-empty{text-align:center;color:var(--muted);font-size:13px;padding:26px 0}
+#wl-sections{position:relative}
+/* 搜索弹窗（第27项） */
+.wl-search-input{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);padding:9px 12px;font-size:16px;min-height:46px;box-sizing:border-box}
+.wl-search-list{margin-top:10px;display:flex;flex-direction:column}
+.wl-search-row{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.wl-search-row:last-child{border-bottom:none}
+.wl-search-nm{flex:1;min-width:0}
+.wl-search-n1{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-search-n2{font-size:11px;color:var(--muted);margin-top:2px}
+.wl-search-pr{text-align:right;min-width:70px;margin-right:8px}
+.wl-search-p1{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.wl-search-pct{font-size:11.5px;font-variant-numeric:tabular-nums;margin-top:1px}
+.wl-search-add{flex:none;min-width:64px;min-height:36px;border-radius:8px;border:1.5px solid var(--accent);color:var(--accent);background:transparent;font-size:13px;font-weight:700;padding:0 10px}
+.wl-search-add.in{border-color:var(--line);color:var(--muted)}
+.wl-search-empty{padding:22px 0;text-align:center;color:var(--muted);font-size:13px}
+/* 详情页：上一只/下一只箭头 + 位置（第31项） */
+.wl-nav-arrow{width:34px;height:36px;flex:none;display:grid;place-items:center;color:var(--accent);background:none;border:0;font-size:24px;font-weight:700;border-radius:8px;padding:0}
+.wl-nav-arrow:disabled{color:var(--muted);opacity:.35}
+.wl-pro-pos{margin-left:auto;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+.wl-pro-time{display:flex;align-items:center;gap:8px}
+.wl-pro-price{padding:0 4px;border-radius:8px;margin-left:-4px}
+.wl-pro-chg{padding:0 4px;border-radius:7px}
+/* 详情页六分页（第31/34项，照样板 artifact 定版） */
+.wl-dtabs{display:flex;gap:2px;margin-top:12px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.wl-dtabs::-webkit-scrollbar{display:none}
+.wl-dtab{flex:0 0 auto;min-height:40px;padding:6px 12px;font-size:13.5px;color:var(--muted);border-bottom:2.5px solid transparent;white-space:nowrap;font-weight:600;background:none;border-top:0;border-left:0;border-right:0}
+.wl-dtab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.wl-ddots{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:8px}
+.wl-ddots .dot{width:7px;height:7px;border-radius:50%;background:var(--line);transition:all .2s}
+.wl-ddots .dot.on{width:18px;border-radius:4px;background:var(--accent)}
+.wl-dpanel{padding:12px 2px 20px}
+.wl-dpanel.slide-l{animation:wlSlideL .26s ease-out}
+.wl-dpanel.slide-r{animation:wlSlideR .26s ease-out}
+@keyframes wlSlideL{from{transform:translateX(44px);opacity:.25}to{transform:none;opacity:1}}
+@keyframes wlSlideR{from{transform:translateX(-44px);opacity:.25}to{transform:none;opacity:1}}
+.wl-dpanel h3.sec{font-size:15.5px;margin:2px 0 12px;font-weight:700}
+.wl-dpanel h3.sec:not(:first-child){margin-top:22px}
+/* MACD 三行等高单行（第34项，照样板） */
+.wl-mrow{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;height:48px;padding:0 2px;border-bottom:1px solid var(--line);font-size:13px}
+.wl-mrow.last{border-bottom:none}
+.wl-mrow .m-per{font-weight:700;font-size:1.04em;flex:0 0 2.55em;white-space:nowrap}
+.wl-mrow .m-col{font-size:.96em;font-weight:700;white-space:nowrap}
+.wl-mrow .m-val{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wl-mrow .m-date{margin-left:auto;color:var(--muted);font-size:.9em;white-space:nowrap;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.wl-mchip{position:relative;display:inline-flex;align-items:center;font-size:.95em;font-weight:700;padding:.32em .8em;border-radius:999px;background:var(--panel2);white-space:nowrap;min-width:0}
+.wl-mchip .dir-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wl-mchip.fresh{border:1.5px solid #f5a623}
+.wl-fresh-badge{position:absolute;top:-8px;right:-7px;font-size:9px;line-height:1.6;background:#f5a623;color:#231300;border-radius:4px;padding:0 4px;font-weight:800;pointer-events:none}
+/* K线副图标签行贴副图上方（第33项） */
+.wl-kline-subwrap{margin-top:2px}
+.wl-kline-dates{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);padding:2px 6px 0 46px;font-variant-numeric:tabular-nums}
+.wl-kline-subcv{display:block;width:100%}
+.wl-kstage{touch-action:pan-y}
+.wl-kline-sublegend.plain{border-top:1px solid var(--line)}
+/* 涨跌颜色设置行（第30项） */
+.wl-color-seg{display:flex;gap:8px;margin-top:8px}
+.wl-color-seg button{flex:1;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:11px 8px;font-size:14.5px;font-weight:700;min-height:48px}
+.wl-color-seg button.on{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent) inset}
+.wl-color-seg .up-t{color:var(--up-t)} .wl-color-seg .dn-t{color:var(--down-t)}
+/* v1.0.0.50 评审S2：原生 select 套 App 主题色（预警铃声/弹窗时长/分区/K线周期单位） */
+select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13.5px;min-height:36px}
 </style>
 </head>
 <body>
 <div id="splash" role="dialog" aria-label="开屏语录">
-  <img class="splash-icon" src="icon.png" alt="" />
+  <img class="splash-icon" src="icon-v50.png" alt="" />
   <div class="splash-brand">红鹰联盟</div>
   <p class="splash-quote" id="splash-quote"></p>
   <div class="splash-hint">正在同步数据…</div>
 </div>
 <div id="login-gate" hidden>
   <div class="lg-card">
-    <img class="lg-eagle" src="eagle-logo2c.webp" alt="" />
+    <img class="lg-eagle" src="eagle-logo-v50.webp" alt="" />
     <div class="lg-title">红鹰联盟</div>
     <div class="lg-quote" id="lg-quote"></div>
     <div class="lg-tabs"><button id="lg-tab-login" class="on" type="button">登录</button><button id="lg-tab-reg" type="button">注册</button></div>
@@ -645,6 +906,11 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
   var el = document.getElementById("splash");
   var qEl = document.getElementById("splash-quote");
   if (!el || !qEl) return;
+  /* v1.0.0.49: 只冷启动出开屏——同一 WebView 会话内（回桌面再进/重载）不再出 */
+  try{
+    if (sessionStorage.getItem("hy-splash-shown")){ el.style.display = "none"; return; }
+    sessionStorage.setItem("hy-splash-shown", "1");
+  }catch(e){}
   var last = -1;
   try { last = parseInt(localStorage.getItem("hongying-splash-last"), 10); if (isNaN(last)) last = -1; } catch(e){}
   var idx = Math.floor(Math.random() * QUOTES.length);
@@ -678,17 +944,19 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
   <!-- Module list: rendered by JS from the MODULES array (one row per
        module). Add a module = add one entry there + its <section>. -->
   <nav class="tabs" id="tabs" role="tablist" aria-label="板块切换"></nav>
-  <div id="tabs-placeholder" class="tabs-placeholder hidden" aria-hidden="true">请选择上方栏目</div>
+  <div id="tabs-placeholder" class="tabs-placeholder hidden" aria-hidden="true"><img src="assets/ad-genius-v40c.webp" alt="广告位" /><div class="ph-cap">请选择上方栏目</div></div>
 
   <!-- ============ 红鹰登山（拍板版「CRCL登山图」1:1 复刻） ============ -->
   <section id="page-crcl">
     <div class="ds-wrap">
-      <div id="ds-loading" class="ds-center"><div class="skel-card"></div><div class="skel-card"></div>正在拉取行情与 DefiLlama 稳定币数据，首次打开需要几秒…</div>
+      <div id="ds-loading" class="ds-center"><div class="skel-card"></div><div class="skel-card"></div>正在拉取行情与稳定币数据，首次打开需要几秒…</div>
       <div id="ds-error" class="ds-center hidden">
         <p class="ds-err" id="ds-error-msg"></p>
+        <p class="ds-err" id="ds-error-when" style="font-size:12px;opacity:.75"></p>
         <button type="button" class="ds-retrybtn" id="ds-retry">重试</button>
       </div>
       <div id="ds-main" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+        <div id="ds-topbar" class="ds-topbar hidden"><span id="ds-topbar-msg"></span><button type="button" class="ds-retrybtn" id="ds-topretry">重试</button></div>
         <section class="ds-hero-card" aria-label="CRCL 市值登山图">
           <div class="ds-hero" id="ds-hero">
             <div class="ds-hero-inner" id="ds-hero-inner">
@@ -746,7 +1014,7 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
     </div>
     <div class="cards" id="cards"></div>
     <div class="small muted" style="margin-top:8px;line-height:1.7">「收益率」是这段时间一共赚了多少，「平均每年赚」是摊到每一年——就像总路程和平均速度。最大回撤按账户余额算：定投边跌边买，数字比价格本身的跌幅小。</div>
-    <footer class="page">本App：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在这台手机里。</footer>
+    <footer class="page">数据打开时现拉，拉不到显示「暂缺」；设置只存本机。</footer>
   </section>
 
 
@@ -761,7 +1029,7 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
     <title>未来收益测算</title>
     <style>
       :root {
-        --bg: #070b16;
+        --bg: #0a1120;
         --card: #101828;
         --card-2: #0c1322;
         --line: #22304f;
@@ -794,7 +1062,7 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
         line-height: 1.5;
       }
       main { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
-      h1 { font-size: 27px; line-height: 1.25; margin: 6px 0 6px; font-weight: 800; }
+      h1 { font-size: 20px; line-height: 1.25; margin: 6px 0 6px; font-weight: 800; }
       .sub { color: var(--muted); font-size: 15px; margin: 0 0 18px; }
       .sub b { color: var(--cyan); font-weight: 700; }
       .card {
@@ -808,12 +1076,12 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
       .card h2 .tag { color: var(--muted); font-weight: 400; font-size: 13px; }
 
       /* ---- 年化横条 ---- */
-      .bar-row { display: block; width: 100%; background: none; border: 0; padding: 4px 2px; margin: 0; text-align: left; cursor: pointer; font-family: inherit; color: inherit; border-radius: 8px; }
-      .bar-row:active { background: rgba(44,195,238,.08); }
+      .bar-row { display: block; width: 100%; background: none; border: 0; padding: 4px 2px; margin: 0; text-align: left; cursor: default; font-family: inherit; color: inherit; border-radius: 8px; }
+      
       .bar-name { font-size: 14px; color: var(--text); margin-bottom: 3px; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
       .bar-nm { white-space: nowrap; flex: 0 0 auto; }
       .bar-name .per { color: var(--muted); font-size: 12.5px; min-width: 0; }
-      .bar-pick { margin-left: auto; font-size: 12px; color: var(--cyan); border: 1px solid var(--cyan); border-radius: 20px; padding: 1px 9px; visibility: hidden; }
+      .bar-pick { margin-left: auto; font-size: 12px; color: var(--cyan); visibility: hidden; }
       .bar-row.on .bar-pick { visibility: visible; }
       .bar-track { display: flex; align-items: center; gap: 9px; }
       .bar-fill { height: 20px; border-radius: 6px; min-width: 14px; transition: width .25s ease; }
@@ -926,6 +1194,7 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
       .modal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
       .modal-head b { font-size: 17px; }
       .modal-head .tag { color: var(--muted); font-size: 13px; }
+      .modal-head .modal-x { margin-left: 0; font-size: 24px; line-height: 1; padding: 2px 10px 6px 2px; color: var(--muted); }
       .modal-x { margin-left: auto; background: var(--card-2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; width: 38px; height: 38px; font-size: 16px; flex: 0 0 auto; }
       .modal-done { width: 100%; margin-top: 14px; background: var(--cyan); color: #0b1220; border: 0; border-radius: 12px; padding: 13px; font-size: 16px; font-weight: 800; min-height: 48px; }
 
@@ -950,20 +1219,13 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
       <h1>每月投一点，多少年后变多少？</h1>
       <p class=&quot;sub&quot;>定投回放看的是<b>过去</b>，这个推的是<b>未来</b>：选一个「平均每年涨多少」，看钱滚成什么样。</p>
 
-      <!-- 年化对比横条 -->
-      <section class=&quot;card&quot; aria-label=&quot;年化对比&quot;>
-        <h2>钱放哪，跑得快？ <span class=&quot;tag&quot;>平均每年涨多少 · 只显示已选档 · 点横条取消这一档 · 选档在⚙定投设置（最多3档）</span></h2>
-        <div id=&quot;bars&quot;></div>
-        <p class=&quot;src-note&quot;><b>存款利率是最新数：</b>2026年10月国有六大行整存整取挂牌利率（2025年5月调整后）——活期 0.05%、3个月 0.65%、6个月 0.85%、1年 0.95%、2年 1.05%、3年 1.25%、5年 1.30%，以银行网点为准。其余年化为文档历史数据。巴菲特是股神的历史成绩，普通人别按这个规划；纳指100、标普500是过去平均，未来不一定。</p>
-      </section>
-
       <!-- 设置入口：点开弹窗改，页面只显示结果 -->
       <button type=&quot;button&quot; class=&quot;settings-open&quot; id=&quot;settingsOpen&quot;>⚙ 定投设置<span class=&quot;settings-sum&quot; id=&quot;settingsSum&quot;></span></button>
 
       <!-- 输入弹窗（可关闭：✕ 或点空白或「看结果」） -->
       <div class=&quot;modal hidden&quot; id=&quot;settingsModal&quot; aria-hidden=&quot;true&quot;>
         <div class=&quot;modal-panel&quot; role=&quot;dialog&quot; aria-label=&quot;定投设置&quot;>
-          <div class=&quot;modal-head&quot;><b>定投设置</b><span class=&quot;tag&quot;>改了立刻重算</span><button type=&quot;button&quot; class=&quot;modal-x&quot; id=&quot;settingsClose&quot; aria-label=&quot;关闭&quot;>✕</button></div>
+          <div class=&quot;modal-head&quot;><button type=&quot;button&quot; class=&quot;modal-x&quot; id=&quot;settingsClose&quot; aria-label=&quot;返回&quot;>‹</button><b>定投设置</b><span class=&quot;tag&quot;>改了立刻重算</span></div>
 
         <div class=&quot;field&quot;>
           <div class=&quot;field-head&quot;><label>投法（两个开关各自独立）</label></div>
@@ -1032,6 +1294,13 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
         </div>
       </div>
 
+      <!-- 年化对比横条 -->
+      <section class=&quot;card&quot; aria-label=&quot;年化对比&quot;>
+        <h2>钱放哪，跑得快？ <span class=&quot;tag&quot;>平均每年涨多少 · 只显示已选档 · 选档在⚙定投设置（最多3档）</span></h2>
+        <div id=&quot;bars&quot;></div>
+        <p class=&quot;src-note&quot;><b>存款利率是最新数：</b>2026年10月国有六大行整存整取挂牌利率（2025年5月调整后）——活期 0.05%、3个月 0.65%、6个月 0.85%、1年 0.95%、2年 1.05%、3年 1.25%、5年 1.30%，以银行网点为准。其余年化为文档历史数据。巴菲特是股神的历史成绩，普通人别按这个规划；纳指100、标普500是过去平均，未来不一定。</p>
+      </section>
+
       <!-- 大数字卡 -->
       <div class=&quot;big-cards&quot; id=&quot;bigCards&quot;></div>
 
@@ -1055,7 +1324,7 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
         <b>算法：</b>假定每年稳稳涨这个数，按月滚雪球——赚的钱下个月接着一起赚（这就是复利）；定投每个月先把钱投进去再涨，一次性投是钱一开始全进去、逐月滚到最后。<br />
         <b>提醒：</b>上面是假设测算——假定每年都稳稳涨这个数。真实市场有涨有跌，不会每年一样；过去的年化收益不代表未来。本页只帮你算账，不构成投资建议。
       </p>
-      <p style=&quot;margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6&quot;>本App：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在这台手机里。</p>
+      <p style=&quot;margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6&quot;>数据打开时现拉，拉不到显示「暂缺」；设置只存本机。</p>
     </main>
 
     <script>
@@ -1122,20 +1391,20 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
       /* ---------- 横条 ---------- */
       function buildBars() {
         var html = &quot;&quot;;
-        /* 只显示已选档：没选的档不出结果（选档在⚙定投设置弹窗的 chips 里） */
-        TIERS.filter(function (t) { return selected.indexOf(t.id) >= 0; }).forEach(function (t) {
+        /* 只显示已选档：没选的档不出结果（选档在⚙定投设置弹窗的 chips 里）
+           v1.0.0.42 (B-F2): 横条按年化从高到低排，快的在上 */
+        TIERS.filter(function (t) { return selected.indexOf(t.id) >= 0; })
+          .slice().sort(function (a, b) { return rateOf(b) - rateOf(a); }).forEach(function (t) {
           var rr = rateOf(t);
           var w = Math.max(4, Math.min(100, rr / 19.8 * 100));
-          html += '<button type=&quot;button&quot; class=&quot;bar-row&quot; data-tier=&quot;' + t.id + '&quot; aria-pressed=&quot;false&quot;>'
-            + '<span class=&quot;bar-name&quot;><span class=&quot;bar-nm&quot;>' + t.name + '</span>' + (t.per ? '<span class=&quot;per&quot;>（' + t.per + '）</span>' : '') + '<span class=&quot;bar-pick&quot;>已选</span></span>'
+          html += '<div class=&quot;bar-row&quot; data-tier=&quot;' + t.id + '&quot;>'
+            + '<span class=&quot;bar-name&quot;><span class=&quot;bar-nm&quot;>' + t.name + '</span>' + (t.per ? '<span class=&quot;per&quot;>（' + t.per + '）</span>' : '') + '<span class=&quot;bar-pick&quot;>✓ 已选</span></span>'
             + '<span class=&quot;bar-track&quot;><span class=&quot;bar-fill&quot; style=&quot;width:' + w + '%;background:' + t.color + '&quot;></span>'
-            + '<span class=&quot;bar-val&quot; style=&quot;color:' + t.color + '&quot;>' + rateText(rr) + '%</span></span></button>';
+            + '<span class=&quot;bar-val&quot; style=&quot;color:' + t.color + '&quot;>' + rateText(rr) + '%</span></span></div>';
         });
         if (!html) html = '<p class=&quot;src-note&quot;>这一档没有横条，结果看下面卡片。</p>';
         els.bars.innerHTML = html;
-        Array.prototype.forEach.call(els.bars.querySelectorAll(&quot;.bar-row&quot;), function (b) {
-          b.addEventListener(&quot;click&quot;, function () { toggleTier(b.getAttribute(&quot;data-tier&quot;)); });
-        });
+        /* 横条只展示已选档，不可点选；选档只在定投设置里 */
       }
 
       /* ---------- 档位 chips ---------- */
@@ -1523,6 +1792,26 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
     </script>
   
 
+<style>
+/* v1.0.0.48 弹窗改全屏页 */
+.modal{align-items:stretch;justify-content:stretch}
+.modal-panel{max-width:none;max-height:none;border-radius:0}
+</style>
+<script>
+(function(){
+  function hyOpen(){ var m = document.getElementById(&quot;settingsModal&quot;); return !!(m && !m.classList.contains(&quot;hidden&quot;)); }
+  function hyNotify(){ try{ parent.postMessage({type:&quot;hy-popup&quot;, open: hyOpen()}, &quot;*&quot;); }catch(e){} }
+  window.__hongyingBack = function(){
+    if (!hyOpen()) return false;
+    var m = document.getElementById(&quot;settingsModal&quot;);
+    m.classList.add(&quot;hidden&quot;); m.setAttribute(&quot;aria-hidden&quot;, &quot;true&quot;);
+    hyNotify();
+    return true;
+  };
+  var m = document.getElementById(&quot;settingsModal&quot;);
+  if (m && window.MutationObserver) new MutationObserver(hyNotify).observe(m, {attributes:true, attributeFilter:[&quot;class&quot;]});
+})();
+</script>
 </body>
 </html>
 "></iframe></section>
@@ -1538,7 +1827,7 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
     <title>股息还房贷</title>
     <style>
       :root {
-        --bg: #070b16;
+        --bg: #0a1120;
         --card: #101828;
         --card-2: #0c1322;
         --line: #22304f;
@@ -1568,570 +1857,7 @@ html[data-theme="light"] .wl-flip-hot{color:#d95d00}
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
       body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--text);
-        font-family: &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, system-ui, sans-serif;
-        line-height: 1.5;
-      }
-      main { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
-      h1 { font-size: 27px; line-height: 1.25; margin: 6px 0 6px; font-weight: 800; letter-spacing: .01em; }
-      .sub { color: var(--muted); font-size: 15px; margin: 0 0 18px; }
-      .card {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 16px;
-        margin-bottom: 14px;
-      }
-      .card h2 { font-size: 16px; margin: 0 0 12px; font-weight: 700; color: var(--text); }
-      .card h2 .tag { color: var(--muted); font-weight: 400; font-size: 13px; }
-
-      /* ---- 格力分红柱状图 ---- */
-      .bars { display: flex; align-items: flex-end; gap: 10px; height: 168px; padding: 0 4px; }
-      .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-      .bar-val { color: var(--cyan); font-weight: 700; font-size: 15px; margin-bottom: 5px; }
-      .bar { width: 100%; max-width: 52px; background: var(--cyan); border-radius: 6px 6px 3px 3px; }
-      .bar-years { display: flex; gap: 10px; padding: 8px 4px 0; }
-      .bar-years span { flex: 1; text-align: center; color: var(--muted); font-size: 13px; }
-      .chart-note { color: var(--orange); font-size: 14px; margin: 10px 0 0; font-weight: 600; }
-      .src-note { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
-
-      .kv { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; }
-      .kv + .kv { border-top: 1px solid rgba(34,48,79,.55); }
-      .kv .k { color: var(--text); font-size: 15px; }
-      .kv .v { font-size: 17px; font-weight: 700; white-space: nowrap; }
-      .kv .v.green { color: var(--green); }
-      .kv .v.big { font-size: 20px; }
-
-      /* ---- 输入 ---- */
-      .field { padding: 10px 0; }
-      .field + .field { border-top: 1px solid rgba(34,48,79,.55); }
-      .field-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
-      .field-head label { font-size: 15px; color: var(--text); font-weight: 600; }
-      .num-wrap { display: flex; align-items: center; gap: 5px; }
-      .num-wrap input {
-        width: 92px; text-align: right; font-size: 16px; font-weight: 700;
-        background: var(--card-2); color: var(--text);
-        border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; min-height: 38px;
-      }
-      .num-wrap .unit { color: var(--muted); font-size: 13px; }
-      input[type=&quot;range&quot;] { width: 100%; accent-color: var(--cyan); height: 36px; margin: 0; }
-      .field-hint { color: var(--muted); font-size: 13px; margin-top: 2px; }
-      .field-hint b { color: var(--orange); font-weight: 700; }
-
-      .seg { display: flex; gap: 8px; flex-wrap: wrap; }
-      .seg button {
-        flex: 1 1 auto; min-height: 42px; padding: 8px 10px;
-        background: var(--card-2); color: var(--text);
-        border: 1px solid var(--line); border-radius: 10px;
-        font-size: 15px; font-family: inherit; cursor: pointer;
-      }
-      .seg button[aria-pressed=&quot;true&quot;] {
-        background: var(--card-2); color: var(--text); border-color: var(--cyan); font-weight: 700;
-      }
-      .chips button { flex: 0 1 auto; min-width: 56px; }
-      .hidden { display: none !important; }
-
-      /* ---- 最优按钮 ---- */
-      .method-row { display: flex; gap: 8px; align-items: stretch; }
-      .method-row .seg { flex: 1; }
-      .optimal-btn {
-        flex: 0 0 auto; min-height: 42px; padding: 8px 16px;
-        background: var(--orange); color: #231600;
-        border: 1px solid var(--orange); border-radius: 10px;
-        font-size: 16px; font-weight: 800; font-family: inherit; cursor: pointer;
-      }
-      .optimal-btn:active { transform: scale(.97); }
-      .optimal-result {
-        margin-top: 10px; padding: 11px 12px;
-        background: var(--gold-bg); border: 1px solid var(--gold-line); border-radius: 10px;
-        color: var(--text); font-size: 14px; line-height: 1.65;
-      }
-      .optimal-result b { color: var(--orange); }
-      .optimal-result .pick { font-size: 16px; font-weight: 800; color: var(--text); }
-
-      /* ---- 逐年总结 ---- */
-      .year-summary {
-        margin-top: 12px; padding: 12px; border-radius: 10px;
-        background: var(--card-2); border: 1px solid var(--line);
-      }
-      .year-summary .kv .v { color: var(--cyan); }
-      .year-summary .kv .v.pos { color: var(--green); }
-      .year-summary .kv .v.neg { color: var(--red); }
-      .year-conclusion { margin: 10px 0 0; font-size: 15px; line-height: 1.65; color: var(--text); }
-      .year-conclusion b { color: var(--orange); }
-
-      /* ---- 结果 ---- */
-      .verdict { text-align: center; padding: 6px 0 2px; }
-      .verdict .big { font-size: 30px; font-weight: 800; line-height: 1.3; }
-      .verdict .big.ok { color: var(--green); }
-      .verdict .big.no { color: var(--red); }
-      .verdict .detail { color: var(--muted); font-size: 14px; margin-top: 4px; }
-      .verdict .detail b { color: var(--text); }
-
-      .reverse { background: var(--card-2); border-color: var(--line); }
-      .reverse .kv .v { color: var(--cyan); }
-
-      table { width: 100%; border-collapse: collapse; font-size: 14px; }
-      th, td { padding: 8px 6px; text-align: right; }
-      th { color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); }
-      td { border-bottom: 1px solid rgba(34,48,79,.45); }
-      th:first-child, td:first-child { text-align: left; }
-      td.pos { color: var(--green); }
-      td.neg { color: var(--red); }
-
-      .example { background: var(--gold-bg); border-color: var(--gold-line); }
-      .example h2 { color: var(--orange); font-size: 17px; }
-      .example .kv .k { color: var(--text); }
-      .example .kv .v { color: var(--green); }
-      .example p { margin: 8px 0 0; color: var(--text); font-size: 14px; }
-
-      .warn { color: var(--red); font-size: 14px; font-weight: 600; margin-top: 6px; }
-      footer { color: var(--muted); font-size: 12px; line-height: 1.7; padding: 4px 2px 0; }
-    </style>
-  </head>
-  <body>
-    <main>
-      <h1>贷款买房，股息够还月供吗？</h1>
-      <p class=&quot;sub&quot;>先看一眼分红和存款差多少，再往下改数字，马上算给你看。</p>
-      <p style=&quot;margin:0 0 14px&quot;><a href=&quot;#calcInput&quot; style=&quot;display:inline-block;padding:9px 18px;border-radius:10px;background:var(--cyan,#2cc3ee);color:var(--bg,#070b16);font-weight:700;text-decoration:none;font-size:15px&quot;>直接测算 ↓</a></p>
-
-      <!-- 顶部小图：格力分红 -->
-      <section class=&quot;card&quot; aria-label=&quot;格力每10股分红&quot;>
-        <h2>格力每10股分红（元）</h2>
-        <div class=&quot;bars&quot; id=&quot;geliBars&quot;></div>
-        <div class=&quot;bar-years&quot; id=&quot;geliYears&quot;></div>
-        <p class=&quot;chart-note&quot;>股价约 30–44 元时，股息率约 7%–10%</p>
-        <p class=&quot;src-note&quot;>格力历年分红（示例数据）</p>
-      </section>
-
-      <!-- 存款利率对比 -->
-      <section class=&quot;card&quot; aria-label=&quot;银行存款利率对比&quot;>
-        <h2>银行存款利息 <span class=&quot;tag&quot;>（文档数据）</span></h2>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot;>1 年期定期</span><span class=&quot;v&quot;>1.1%</span></div>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot;>3 年期定期</span><span class=&quot;v&quot;>1.5%</span></div>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot;>5 年期定期</span><span class=&quot;v&quot;>1.55%</span></div>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot;>格力股息率</span><span class=&quot;v green&quot;>约 7%–10%</span></div>
-      </section>
-
-      <!-- 输入区 -->
-      <section class=&quot;card&quot; id=&quot;calcInput&quot; aria-label=&quot;测算输入&quot;>
-        <h2>填你的数</h2>
-
-        <div class=&quot;field&quot;>
-          <div class=&quot;field-head&quot;>
-            <label for=&quot;priceNum&quot;>房价</label>
-            <span class=&quot;num-wrap&quot;><input id=&quot;priceNum&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;20&quot; max=&quot;2000&quot; step=&quot;1&quot; value=&quot;100&quot;><span class=&quot;unit&quot;>万元</span></span>
-          </div>
-          <input id=&quot;priceRange&quot; type=&quot;range&quot; min=&quot;20&quot; max=&quot;500&quot; step=&quot;1&quot; value=&quot;100&quot; aria-label=&quot;房价滑杆&quot;>
-        </div>
-
-        <div class=&quot;field&quot;>
-          <div class=&quot;field-head&quot;>
-            <label for=&quot;downNum&quot;>首付比例</label>
-            <span class=&quot;num-wrap&quot;><input id=&quot;downNum&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;10&quot; max=&quot;60&quot; step=&quot;1&quot; value=&quot;15&quot;><span class=&quot;unit&quot;>%</span></span>
-          </div>
-          <input id=&quot;downRange&quot; type=&quot;range&quot; min=&quot;10&quot; max=&quot;60&quot; step=&quot;1&quot; value=&quot;15&quot; aria-label=&quot;首付比例滑杆&quot;>
-          <p class=&quot;field-hint&quot;>首付要掏 <b id=&quot;downAmount&quot;>15.0 万</b>，贷款 <b id=&quot;loanAmountHint&quot;>85.0 万</b></p>
-        </div>
-
-        <div class=&quot;field&quot;>
-          <div class=&quot;field-head&quot;><label>贷款类型</label></div>
-          <div class=&quot;seg&quot; id=&quot;loanTypeSeg&quot; role=&quot;group&quot; aria-label=&quot;贷款类型&quot;>
-            <button type=&quot;button&quot; data-v=&quot;fund&quot;>公积金贷</button>
-            <button type=&quot;button&quot; data-v=&quot;biz&quot; aria-pressed=&quot;true&quot;>商业贷</button>
-            <button type=&quot;button&quot; data-v=&quot;mix&quot;>组合贷</button>
-          </div>
-        </div>
-
-        <div class=&quot;field hidden&quot; id=&quot;fundAmtField&quot;>
-          <div class=&quot;field-head&quot;>
-            <label for=&quot;fundAmtNum&quot;>其中公积金贷款额</label>
-            <span class=&quot;num-wrap&quot;><input id=&quot;fundAmtNum&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; step=&quot;1&quot; value=&quot;50&quot;><span class=&quot;unit&quot;>万元</span></span>
-          </div>
-          <p class=&quot;field-hint&quot;>剩下的部分自动走商业贷。</p>
-        </div>
-
-        <div class=&quot;field&quot; id=&quot;fundRateField&quot;>
-          <div class=&quot;field-head&quot;>
-            <label for=&quot;fundRateNum&quot;>公积金年利率</label>
-            <span class=&quot;num-wrap&quot;><input id=&quot;fundRateNum&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; max=&quot;10&quot; step=&quot;0.05&quot; value=&quot;2.6&quot;><span class=&quot;unit&quot;>%</span></span>
-          </div>
-        </div>
-
-        <div class=&quot;field&quot; id=&quot;bizRateField&quot;>
-          <div class=&quot;field-head&quot;>
-            <label for=&quot;bizRateNum&quot;>商业贷年利率</label>
-            <span class=&quot;num-wrap&quot;><input id=&quot;bizRateNum&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; max=&quot;12&quot; step=&quot;0.05&quot; value=&quot;3.1&quot;><span class=&quot;unit&quot;>%</span></span>
-          </div>
-          <p class=&quot;field-hint&quot;>利率以当地银行 / 公积金中心实际为准。</p>
-        </div>
-
-        <div class=&quot;field&quot;>
-          <div class=&quot;field-head&quot;><label>贷款年限</label></div>
-          <div class=&quot;seg chips&quot; id=&quot;yearsSeg&quot; role=&quot;group&quot; aria-label=&quot;贷款年限&quot;>
-            <button type=&quot;button&quot; data-v=&quot;10&quot;>10年</button>
-            <button type=&quot;button&quot; data-v=&quot;15&quot;>15年</button>
-            <button type=&quot;button&quot; data-v=&quot;20&quot;>20年</button>
-            <button type=&quot;button&quot; data-v=&quot;25&quot;>25年</button>
-            <button type=&quot;button&quot; data-v=&quot;30&quot; aria-pressed=&quot;true&quot;>30年</button>
-          </div>
-        </div>
-
-        <div class=&quot;field&quot;>
-          <div class=&quot;field-head&quot;><label>还款方式</label></div>
-          <div class=&quot;method-row&quot;>
-            <div class=&quot;seg&quot; id=&quot;methodSeg&quot; role=&quot;group&quot; aria-label=&quot;还款方式&quot;>
-              <button type=&quot;button&quot; data-v=&quot;annuity&quot; aria-pressed=&quot;true&quot;>等额本息</button>
-              <button type=&quot;button&quot; data-v=&quot;principal&quot;>等额本金</button>
-            </div>
-            <button type=&quot;button&quot; class=&quot;optimal-btn&quot; id=&quot;optimalBtn&quot; aria-label=&quot;一键选最优还款方式&quot;>★ 最优</button>
-          </div>
-          <p class=&quot;field-hint&quot; id=&quot;methodHint&quot;>每月还一样多，前期利息占大头。</p>
-          <div class=&quot;optimal-result hidden&quot; id=&quot;optimalResult&quot; role=&quot;status&quot;></div>
-        </div>
-
-        <div class=&quot;field&quot;>
-          <div class=&quot;field-head&quot;>
-            <label for=&quot;cashNum&quot;>手头总现金</label>
-            <span class=&quot;num-wrap&quot;><input id=&quot;cashNum&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; step=&quot;1&quot; value=&quot;100&quot;><span class=&quot;unit&quot;>万元</span></span>
-          </div>
-          <input id=&quot;cashRange&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;500&quot; step=&quot;1&quot; value=&quot;100&quot; aria-label=&quot;手头总现金滑杆&quot;>
-        </div>
-
-        <div class=&quot;field&quot;>
-          <div class=&quot;field-head&quot;>
-            <label for=&quot;reserveNum&quot;>预留生活款</label>
-            <span class=&quot;num-wrap&quot;><input id=&quot;reserveNum&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; step=&quot;1&quot; value=&quot;10&quot;><span class=&quot;unit&quot;>万元</span></span>
-          </div>
-          <p class=&quot;field-hint&quot;>留一笔应急的钱，不投股票。</p>
-        </div>
-
-        <div class=&quot;field&quot;>
-          <div class=&quot;field-head&quot;>
-            <label for=&quot;yieldNum&quot;>假设股息率</label>
-            <span class=&quot;num-wrap&quot;><input id=&quot;yieldNum&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;1&quot; max=&quot;12&quot; step=&quot;0.1&quot; value=&quot;6&quot;><span class=&quot;unit&quot;>%</span></span>
-          </div>
-          <input id=&quot;yieldRange&quot; type=&quot;range&quot; min=&quot;1&quot; max=&quot;12&quot; step=&quot;0.1&quot; value=&quot;6&quot; aria-label=&quot;股息率滑杆&quot;>
-          <p class=&quot;field-hint&quot;>买入的高股息股票，每年按这个比例派现金。</p>
-        </div>
-      </section>
-
-      <!-- 结果 1：贷款 -->
-      <section class=&quot;card&quot; aria-label=&quot;贷款结果&quot;>
-        <h2>① 贷款要还多少</h2>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot;>贷款总额</span><span class=&quot;v&quot; id=&quot;rLoan&quot;>—</span></div>
-        <div class=&quot;kv&quot; id=&quot;rSplitRow&quot;><span class=&quot;k&quot; id=&quot;rSplitK&quot;>其中</span><span class=&quot;v&quot; id=&quot;rSplit&quot;>—</span></div>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot; id=&quot;rMonthlyK&quot;>每月月供</span><span class=&quot;v big&quot; id=&quot;rMonthly&quot;>—</span></div>
-        <div class=&quot;kv hidden&quot; id=&quot;rDecreaseRow&quot;><span class=&quot;k&quot;>每月递减</span><span class=&quot;v&quot; id=&quot;rDecrease&quot;>—</span></div>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot; id=&quot;rYearK&quot;>一年还款</span><span class=&quot;v&quot; id=&quot;rYear&quot;>—</span></div>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot;>总还款</span><span class=&quot;v&quot; id=&quot;rTotal&quot;>—</span></div>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot;>总利息</span><span class=&quot;v&quot; id=&quot;rInterest&quot;>—</span></div>
-      </section>
-
-      <!-- 结果 2：本金 -->
-      <section class=&quot;card&quot; aria-label=&quot;需要准备的本金&quot;>
-        <h2>② 买房前要先准备多少本金</h2>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot;>首付</span><span class=&quot;v&quot; id=&quot;rDown&quot;>—</span></div>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot;>预留生活款</span><span class=&quot;v&quot; id=&quot;rReserve&quot;>—</span></div>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot;>合计要准备</span><span class=&quot;v big&quot; id=&quot;rPrepare&quot;>—</span></div>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot;>剩下能投股票的钱</span><span class=&quot;v&quot; id=&quot;rInvest&quot;>—</span></div>
-        <p class=&quot;warn hidden&quot; id=&quot;investWarn&quot;>手头现金不够付首付 + 预留生活款，先补上这一块再谈股息还贷。</p>
-      </section>
-
-      <!-- 结果 3：派息 vs 还款 -->
-      <section class=&quot;card&quot; aria-label=&quot;派息够不够还贷款&quot;>
-        <h2>③ 股息够不够还</h2>
-        <div class=&quot;verdict&quot;>
-          <div class=&quot;big&quot; id=&quot;rVerdict&quot;>—</div>
-          <div class=&quot;detail&quot; id=&quot;rVerdictDetail&quot;>—</div>
-        </div>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot;>每年派息（投入 × 股息率）</span><span class=&quot;v&quot; id=&quot;rDivYear&quot;>—</span></div>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot; id=&quot;rRepayYearK&quot;>每年还款</span><span class=&quot;v&quot; id=&quot;rRepayYear&quot;>—</span></div>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot;>每年差额</span><span class=&quot;v&quot; id=&quot;rGap&quot;>—</span></div>
-      </section>
-
-      <!-- 结果 4：反算 -->
-      <section class=&quot;card reverse&quot; aria-label=&quot;反算&quot;>
-        <h2>④ 反过来算：差多少才够</h2>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot;>就投现在这笔钱，股息率要达到</span><span class=&quot;v big&quot; id=&quot;rNeedYield&quot;>—</span></div>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot;>按现在的股息率，要投入</span><span class=&quot;v big&quot; id=&quot;rNeedPrincipal&quot;>—</span></div>
-        <div class=&quot;kv&quot;><span class=&quot;k&quot;>也就是说总现金要备到</span><span class=&quot;v&quot; id=&quot;rNeedCash&quot;>—</span></div>
-        <p class=&quot;field-hint&quot; id=&quot;rNeedNote&quot;>—</p>
-      </section>
-
-      <!-- 结果 5：逐年表 -->
-      <section class=&quot;card&quot; aria-label=&quot;逐年对比&quot;>
-        <h2>⑤ 逐年看：还款 vs 派息</h2>
-        <table>
-          <thead><tr><th>年份</th><th>年还款</th><th>年派息</th><th>差额</th></tr></thead>
-          <tbody id=&quot;yearTable&quot;></tbody>
-        </table>
-        <div class=&quot;year-summary&quot; aria-label=&quot;逐年差额总结&quot;>
-          <div class=&quot;kv&quot;><span class=&quot;k&quot; id=&quot;ysDivK&quot;>全期总派息</span><span class=&quot;v&quot; id=&quot;ysDivTotal&quot;>—</span></div>
-          <div class=&quot;kv&quot;><span class=&quot;k&quot;>全期总还款</span><span class=&quot;v&quot; id=&quot;ysRepayTotal&quot;>—</span></div>
-          <div class=&quot;kv&quot;><span class=&quot;k&quot;>全期总差额（派息 − 还款）</span><span class=&quot;v big&quot; id=&quot;ysGapTotal&quot;>—</span></div>
-          <div class=&quot;kv&quot;><span class=&quot;k&quot;>派息不够还的年份</span><span class=&quot;v&quot; id=&quot;ysDeficitYears&quot;>—</span></div>
-          <div class=&quot;kv&quot;><span class=&quot;k&quot;>派息从哪年起够还</span><span class=&quot;v&quot; id=&quot;ysFromYear&quot;>—</span></div>
-          <p class=&quot;year-conclusion&quot; id=&quot;ysConclusion&quot;>—</p>
-        </div>
-        <p class=&quot;src-note&quot;>差额 = 当年派息 − 当年还款，正数绿色、负数红色。派息按假设股息率不变估算；等额本金年还款逐年变少，差额会越拉越大。</p>
-      </section>
-
-      <footer>
-        口径说明：月供按银行通用公式计算——等额本息月供 = 本金 × 月利率 × (1+月利率)^月数 ÷ [(1+月利率)^月数 − 1]；等额本金每月还固定本金加剩余本金的利息。利率以当地银行 / 公积金中心实际审批为准，组合贷额度各地有上限。股息率是假设值，分红不保证、股价会涨跌，派息能不能年年照付要看公司经营。本页只是测算工具，不构成投资建议。
-      </footer>
-      <p style=&quot;margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6&quot;>本App：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在这台手机里。</p>
-
-  
-
-  
-
-  
-
-    </main>
-
-    <script>
-      (function () {
-        &quot;use strict&quot;;
-        var $ = function (id) { return document.getElementById(id); };
-
-        /* 格力分红柱状图（示例数据）：按年份映射，只显示到上一个完整年，标签动态生成 */
-        var geliByYear = { 2020: 22, 2021: 30, 2022: 30, 2023: 20, 2024: 23.8, 2025: 10 };
-        var geliYearsAll = Object.keys(geliByYear).map(Number).sort(function (a, b) { return a - b; });
-        var geliEnd = Math.min(new Date().getFullYear() - 1, geliYearsAll[geliYearsAll.length - 1]);
-        var geliYears = [];
-        for (var gy = geliEnd - 5; gy <= geliEnd; gy++) geliYears.push(gy);
-        var barsHtml = &quot;&quot;;
-        var yearsHtml = &quot;&quot;;
-        geliYears.forEach(function (y) {
-          var v = geliByYear[y] || 0;
-          barsHtml += '<div class=&quot;bar-col&quot;><div class=&quot;bar-val&quot;>' + v + '</div><div class=&quot;bar&quot; style=&quot;height:' + Math.round(v / 30 * 118) + 'px&quot;></div></div>';
-          yearsHtml += '<span>' + y + '</span>';
-        });
-        $(&quot;geliBars&quot;).innerHTML = barsHtml;
-        $(&quot;geliYears&quot;).innerHTML = yearsHtml;
-
-        /* 状态 */
-        var state = { loanType: &quot;biz&quot;, years: 30, method: &quot;annuity&quot; };
-        var optimalMode = false; /* 点过「最优」后为 true，手动切换还款方式后取消 */
-        var latest = null; /* 最近一次 calc 的两种方式对比数据 */
-
-        function segWire(id, key, after) {
-          var seg = $(id);
-          seg.addEventListener(&quot;click&quot;, function (e) {
-            var btn = e.target.closest(&quot;button&quot;);
-            if (!btn) return;
-            seg.querySelectorAll(&quot;button&quot;).forEach(function (b) { b.removeAttribute(&quot;aria-pressed&quot;); });
-            btn.setAttribute(&quot;aria-pressed&quot;, &quot;true&quot;);
-            state[key] = btn.getAttribute(&quot;data-v&quot;);
-            if (after) after();
-            calc();
-          });
-        }
-        segWire(&quot;loanTypeSeg&quot;, &quot;loanType&quot;, syncLoanTypeUI);
-        segWire(&quot;yearsSeg&quot;, &quot;years&quot;, null);
-        segWire(&quot;methodSeg&quot;, &quot;method&quot;, function () {
-          optimalMode = false;
-          $(&quot;optimalResult&quot;).classList.add(&quot;hidden&quot;);
-          syncMethodUI();
-        });
-        state.years = 30;
-
-        function syncLoanTypeUI() {
-          $(&quot;fundAmtField&quot;).classList.toggle(&quot;hidden&quot;, state.loanType !== &quot;mix&quot;);
-          $(&quot;fundRateField&quot;).classList.toggle(&quot;hidden&quot;, state.loanType === &quot;biz&quot;);
-          $(&quot;bizRateField&quot;).classList.toggle(&quot;hidden&quot;, state.loanType === &quot;fund&quot;);
-        }
-        function syncMethodUI() {
-          $(&quot;methodHint&quot;).textContent = state.method === &quot;annuity&quot;
-            ? &quot;每月还一样多，前期利息占大头。&quot;
-            : &quot;每月还的本金一样多，月供逐月变少，总利息更省。&quot;;
-        }
-
-        /* 滑杆 <-> 数字框 */
-        function pair(rangeId, numId) {
-          var r = $(rangeId), n = $(numId);
-          r.addEventListener(&quot;input&quot;, function () { n.value = r.value; calc(); });
-          n.addEventListener(&quot;input&quot;, function () {
-            var v = parseFloat(n.value);
-            if (!isNaN(v)) r.value = v;
-            calc();
-          });
-        }
-        pair(&quot;priceRange&quot;, &quot;priceNum&quot;);
-        pair(&quot;downRange&quot;, &quot;downNum&quot;);
-        pair(&quot;cashRange&quot;, &quot;cashNum&quot;);
-        pair(&quot;yieldRange&quot;, &quot;yieldNum&quot;);
-        [&quot;fundAmtNum&quot;, &quot;fundRateNum&quot;, &quot;bizRateNum&quot;, &quot;reserveNum&quot;].forEach(function (id) {
-          $(id).addEventListener(&quot;input&quot;, calc);
-        });
-
-        function num(id, dflt) {
-          var v = parseFloat($(id).value);
-          return isNaN(v) || v < 0 ? dflt : v;
-        }
-        function fmtYuan(x) {
-          return Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, &quot;,&quot;) + &quot; 元&quot;;
-        }
-        function fmtWan(x) {
-          return (x / 10000).toFixed(2).replace(/\.?0+$/, &quot;&quot;) + &quot; 万&quot;;
-        }
-
-        /* 单笔贷款：返回月供序列汇总 */
-        function loanCalc(P, annualRate, months, method) {
-          var r = annualRate / 100 / 12;
-          var res = { first: 0, last: 0, decrease: 0, total: 0, interest: 0, yearly: [] };
-          if (P <= 0 || months <= 0) return res;
-          var i, pay, bal = P, yearSum = 0;
-          if (method === &quot;annuity&quot;) {
-            var m = r === 0 ? P / months : P * r * Math.pow(1 + r, months) / (Math.pow(1 + r, months) - 1);
-            res.first = m; res.last = m;
-            for (i = 0; i < months; i++) {
-              res.total += m; yearSum += m;
-              if ((i + 1) % 12 === 0 || i === months - 1) { res.yearly.push(yearSum); yearSum = 0; }
-            }
-          } else {
-            var pp = P / months, prev = null;
-            for (i = 0; i < months; i++) {
-              pay = pp + bal * r;
-              if (i === 0) res.first = pay;
-              if (prev !== null &amp;&amp; res.decrease === 0) res.decrease = prev - pay;
-              prev = pay; res.last = pay;
-              res.total += pay; yearSum += pay; bal -= pp;
-              if ((i + 1) % 12 === 0 || i === months - 1) { res.yearly.push(yearSum); yearSum = 0; }
-            }
-          }
-          res.interest = res.total - P;
-          return res;
-        }
-
-        /* 组合贷两笔合并成一种还款方式的汇总 */
-        function mergeLoan(fundP, bizP, fundRate, bizRate, months, method) {
-          var a = loanCalc(fundP, fundRate, months, method);
-          var b = loanCalc(bizP, bizRate, months, method);
-          var yearly = [], n = Math.max(a.yearly.length, b.yearly.length), i;
-          for (i = 0; i < n; i++) yearly.push((a.yearly[i] || 0) + (b.yearly[i] || 0));
-          return {
-            first: a.first + b.first, last: a.last + b.last, decrease: a.decrease + b.decrease,
-            total: a.total + b.total, interest: a.interest + b.interest, yearly: yearly
-          };
-        }
-
-        /* 一种方式下，派息覆盖得怎么样 */
-        function analyze(st, divYear, years) {
-          var deficit = 0, worst = null, fromYear = null, y, y2, ok;
-          for (y = 1; y <= years; y++) {
-            var d = divYear - (st.yearly[y - 1] || 0);
-            if (d < -0.01) deficit++;
-            if (worst === null || d < worst) worst = d;
-          }
-          for (y = 1; y <= years; y++) {
-            ok = true;
-            for (y2 = y; y2 <= years; y2++) {
-              if (divYear - (st.yearly[y2 - 1] || 0) < -0.01) { ok = false; break; }
-            }
-            if (ok) { fromYear = y; break; }
-          }
-          return { deficit: deficit, fromYear: fromYear, worstGap: worst, totalGap: divYear * years - st.total };
-        }
-
-        function setMethod(m) {
-          state.method = m;
-          $(&quot;methodSeg&quot;).querySelectorAll(&quot;button&quot;).forEach(function (b) {
-            if (b.getAttribute(&quot;data-v&quot;) === m) b.setAttribute(&quot;aria-pressed&quot;, &quot;true&quot;);
-            else b.removeAttribute(&quot;aria-pressed&quot;);
-          });
-          syncMethodUI();
-        }
-
-        /* 比较口径：总利息、前期月供压力、派息覆盖稳不稳 */
-        function decideOptimal(A, P, anA, anP, divYear) {
-          var interestDiff = A.interest - P.interest; /* 等额本金省下的利息 */
-          var firstDiff = P.first - A.first; /* 等额本金首月多还的钱 */
-          var pick;
-          if (anA.deficit === 0 &amp;&amp; anP.deficit === 0) {
-            pick = interestDiff >= 3000 ? &quot;principal&quot; : &quot;annuity&quot;;
-          } else if (anA.deficit < anP.deficit) {
-            pick = &quot;annuity&quot;;
-          } else if (anP.deficit < anA.deficit) {
-            pick = &quot;principal&quot;;
-          } else {
-            pick = interestDiff >= 10000 ? &quot;principal&quot; : &quot;annuity&quot;;
-          }
-          var close = anA.deficit === anP.deficit &amp;&amp; interestDiff < 3000;
-          var html = &quot;&quot;;
-          if (pick === &quot;principal&quot;) {
-            html = '<span class=&quot;pick&quot;>选等额本金。</span>';
-            if (close) html += &quot;先说清楚：两种其实很接近，硬要选就选它——&quot;;
-            html += &quot;总利息 <b>&quot; + fmtWan(P.interest) + &quot;</b>，比等额本息少 <b>&quot; + fmtWan(interestDiff) + &quot;</b>。&quot;;
-            html += &quot;代价是头几年月供高：首月 <b>&quot; + fmtYuan(P.first) + &quot;</b>，比等额本息多 <b>&quot; + fmtYuan(firstDiff) + &quot;</b>，好在每月递减约 &quot; + fmtYuan(P.decrease) + &quot;，越还越轻。&quot;;
-            if (divYear <= 0) html += &quot;现在还没有派息进来，先按省利息选它。&quot;;
-            else if (anP.deficit === 0) html += &quot;而且每年派息 <b>&quot; + fmtWan(divYear) + &quot;</b>，年年够还，省利息又不用自己贴钱。&quot;;
-            else if (anP.fromYear) html += &quot;派息前 <b>&quot; + anP.deficit + &quot; 年</b>还不够、要自己贴一点，从第 <b>&quot; + anP.fromYear + &quot; 年</b>起就够还了。&quot;;
-            else html += &quot;派息一直不够还，最难的一年差 <b>&quot; + fmtWan(-anP.worstGap) + &quot;</b>，但全期总缺口还是比等额本息小。&quot;;
-          } else {
-            html = '<span class=&quot;pick&quot;>选等额本息。</span>';
-            if (close) html += &quot;先说清楚：两种其实很接近，总利息只差 <b>&quot; + fmtWan(interestDiff) + &quot;</b>，那就图个稳——&quot;;
-            html += &quot;每月月供都是 <b>&quot; + fmtYuan(A.first) + &quot;</b>，不高不低、好安排；等额本金首月要 <b>&quot; + fmtYuan(P.first) + &quot;</b>，头几年压力明显大。&quot;;
-            if (divYear <= 0) html += &quot;现在还没有派息进来，先图月供稳。&quot;;
-            else if (anA.deficit === 0 &amp;&amp; anP.deficit > 0) html += &quot;派息 <b>&quot; + fmtWan(divYear) + &quot;／年</b>，年年够还等额本息；换等额本金的话，前 <b>&quot; + anP.deficit + &quot; 年</b>派息不够、得自己贴钱。&quot;;
-            else if (anA.deficit === 0) html += &quot;派息 <b>&quot; + fmtWan(divYear) + &quot;／年</b>，两种都年年够还，没必要为省 <b>&quot; + fmtWan(interestDiff) + &quot;</b> 利息去扛前期高月供。&quot;;
-            else html += &quot;两种派息都不够还（都有 <b>&quot; + anA.deficit + &quot; 年</b>有缺口），等额本息每月压力更匀，先稳住现金流。&quot;;
-            if (!close &amp;&amp; interestDiff > 0) html += &quot;代价是总利息多 <b>&quot; + fmtWan(interestDiff) + &quot;</b>（&quot; + fmtWan(A.interest) + &quot; 对 &quot; + fmtWan(P.interest) + &quot;）。&quot;;
-          }
-          return { pick: pick, html: html };
-        }
-
-        $(&quot;optimalBtn&quot;).addEventListener(&quot;click&quot;, function () {
-          optimalMode = true;
-          calc();
-          if (latest &amp;&amp; latest.loan <= 0) {
-            var el = $(&quot;optimalResult&quot;);
-            el.innerHTML = '<span class=&quot;pick&quot;>不用贷款。</span>首付就是全款，没有月供要还，两种还款方式都没区别。';
-            el.classList.remove(&quot;hidden&quot;);
-          }
-        });
-
-        function calc() {
-          var price = num(&quot;priceNum&quot;, 100) * 10000;
-          var downPct = Math.min(90, num(&quot;downNum&quot;, 15));
-          var down = price * downPct / 100;
-          var loan = price - down;
-          var years = parseInt(state.years, 10) || 30;
-          var months = years * 12;
-          var fundRate = num(&quot;fundRateNum&quot;, 2.6);
-          var bizRate = num(&quot;bizRateNum&quot;, 3.1);
-          var cash = num(&quot;cashNum&quot;, 100) * 10000;
-          var reserve = num(&quot;reserveNum&quot;, 10) * 10000;
-          var yld = num(&quot;yieldNum&quot;, 6);
-
-          $(&quot;downAmount&quot;).textContent = fmtWan(down);
-          $(&quot;loanAmountHint&quot;).textContent = fmtWan(loan);
-
-          /* 拆分贷款 */
-          var fundP = 0, bizP = 0;
-          if (state.loanType === &quot;fund&quot;) fundP = loan;
-          else if (state.loanType === &quot;biz&quot;) bizP = loan;
-          else {
-            fundP = Math.min(loan, num(&quot;fundAmtNum&quot;, 50) * 10000);
-            bizP = loan - fundP;
-          }
-          /* 本金与派息（与还款方式无关，先算） */
-          var prepare = down + reserve;
-          var invest = Math.max(0, cash - prepare);
-          var divYear = invest * yld / 100;
-
-          /* 两种还款方式都算出来：当前方式用来展示，两种一起供「最优」比较 */
-          var stA = mergeLoan(fundP, bizP, fundRate, bizRate, months, &quot;annuity&quot;);
-          var stP = mergeLoan(fundP, bizP, fundRate, bizRate, months, &quot;principal&quot;);
-          var anA = analyze(stA, divYear, years);
-          var anP = analyze(stP, divYear, years);
-          latest = { A: stA, P: stP, anA: anA, anP: anP, divYear: divYear, years: years, loan: loan, invest: invest };
-          if (optimalMode &amp;&amp; loan > 0) {
-            var dec = decideOptimal(stA, stP, anA, anP, divYear);
-            if (dec.pick !== state.method) setMethod(dec.pick);
+ !== state.method) setMethod(dec.pick);
             var orEl = $(&quot;optimalResult&quot;);
             orEl.innerHTML = dec.html;
             orEl.classList.remove(&quot;hidden&quot;);
