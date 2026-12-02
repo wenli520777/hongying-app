@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'web/**'
+      - 'web-assets/**'
       - '.github/workflows/deploy-web.yml'
   workflow_dispatch:
 permissions:
@@ -14,18 +15,19 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install ImageMagick
         run: sudo apt-get update && sudo apt-get install -y imagemagick
-      - name: Download APK release asset
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release download v1.0.0.13 --repo wenli520777/hongying-app --pattern 'hongying-v1.0.0.13.apk' --dir /tmp/apk
       - name: Assemble site
         run: |
           set -e
-          mkdir -p site/assets
-          unzip -q /tmp/apk/hongying-v1.0.0.13.apk 'assets/*' -d /tmp/unzipped
-          cp -r /tmp/unzipped/assets/assets/. site/assets/
-          cp /tmp/unzipped/assets/eagle-logo2c.webp site/
-          cp /tmp/unzipped/assets/icon.png site/icon.png
+          mkdir -p site/assets/sounds
+          # New/changed binary assets live in web-assets/ as base64 text
+          # (taken directly from the current project assets/; the 708
+          # versioned asset files already on gh-pages are kept as-is via
+          # keep_files below -- same filename means same content).
+          cat web-assets/ad-genius-v40c.webp.b64.* | base64 -d > site/assets/ad-genius-v40c.webp
+          cat web-assets/eagle-logo-v50.webp.b64.* | base64 -d > site/eagle-logo-v50.webp
+          cat web-assets/icon-v50.png.b64.* | base64 -d > site/icon-v50.png
+          cat web-assets/ai-alert.mp3.b64.* | base64 -d > site/assets/sounds/ai-alert.mp3
+          cp site/icon-v50.png site/icon.png
           convert site/icon.png -resize 192x192 site/icon-192.png
           convert site/icon.png -resize 512x512 site/icon-512.png
           cat web/index.part* > site/index.html
@@ -36,6 +38,7 @@ jobs:
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:
-          github_token: ${{ github.token }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./site
           publish_branch: gh-pages
+          keep_files: true
