@@ -1,3 +1,10 @@
+槛取最高已达到的一级 */
+      function vipLevel(){
+        var lv = 0; /* 成长值没到100（V1门槛）就是0级，不再默认显示V1 */
+        VIP_LEVELS.forEach(function(L){ if ((state.growth || 0) &gt;= L.need) lv = L.lv; });
+        return lv;
+      }
+      /* 拥有判定：造型/发型共用同一张图，买其一即拥有该图 */
       function isOwned(id){
         if (state.owned.indexOf(id) &gt;= 0) return true;
         if (isFounder() &amp;&amp; ITEMS[id] &amp;&amp; ITEMS[id].tab === &quot;title&quot;) return true;
@@ -973,12 +980,4 @@
         state.points -= g.price;
         if (state.owned.indexOf(g.id) &lt; 0) state.owned.push(g.id);
         save(); renderAll();
-        toast(&quot;兑换成功！「金鹰勋章」已点亮勋章墙&quot;);
-      }
-      function medalGroupLabel(key){
-        for (var i=0;i&lt;MEDAL_GROUPS.length;i++){ if (MEDAL_GROUPS[i].key === key) return MEDAL_GROUPS[i].label; }
-        return &quot;&quot;;
-      }
-      function showMedal(m){
-        var got = medalGot(m);
-        var cur = m.shop ? state.points : medalCur(m);
+        toast(&quot;兑换成功！「金鹰勋章」已

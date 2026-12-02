@@ -1,3 +1,5 @@
+n&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;钱没按合同投项目&lt;/span&gt;&lt;/li&gt;
                 &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;被挪去炒股、还债、消费&lt;/span&gt;&lt;/li&gt;
                 &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;窟窿堵不上 → 爆雷&lt;/span&gt;&lt;/li&gt;
               &lt;/ol&gt;
@@ -556,3 +558,4 @@
           bad: [&quot;先小仓位试一下水，涨了再慢慢加仓，跟上这波热点行情也不迟&quot;, &quot;龙头就是龙头，回调正好是上车的机会&quot;, &quot;全网都在聊这个板块，大家都在买应该没事&quot;] },
         g1: { name: &quot;一不：不给陌生人转账&quot;, avoid: &quot;先停十分钟，用原来的联系方式核实对方到底是谁&quot;,
           intro: [&quot;一个自称「平台客服」的人打来电话&quot;, &quot;网上认识的人说自己急需用钱周转&quot;, &quot;群管理员私聊你，让交一笔「保证金」&quot;, &quot;陌生人说转错账了，让你把钱退回去&quot;, &quot;有人冒充你的熟人，用新微信号来借钱&quot;, &quot;「领导」发来消息，让你帮忙垫付一笔钱&quot;],
+          say: [&quot;先转一笔验证金过来，马上原路退回&quot;, &quot;我账号被限额了，借你的卡转一下手&quot;, &quot;交

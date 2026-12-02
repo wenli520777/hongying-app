@@ -1,3 +1,5 @@
+&quot;红旗袍&quot;, tab:&quot;look&quot;, slot:&quot;char&quot;, g:&quot;f&quot;, price:270, img:&quot;assets/slim-girl-outfit-05-v20c.webp&quot; },
+        slim_girl_outfit06: { sub:&quot;休闲&quot;, name:&quot;牛仔裙套装&quot;, tab:&quot;look&quot;, slot:&quot;char&quot;, g:&quot;f&quot;, price:210, img:&quot;assets/slim-girl-outfit-06-v20c.webp&quot; },
         slim_girl_outfit07: { sub:&quot;正装&quot;, name:&quot;黑西装裙&quot;, tab:&quot;look&quot;, slot:&quot;char&quot;, g:&quot;f&quot;, price:260, img:&quot;assets/slim-girl-outfit-07-v20c.webp&quot; },
         slim_girl_outfit08: { sub:&quot;运动&quot;, name:&quot;深蓝运动服&quot;, tab:&quot;look&quot;, slot:&quot;char&quot;, g:&quot;f&quot;, price:200, img:&quot;assets/slim-girl-outfit-08-v20c.webp&quot; },
         slim_girl_outfit09: { sub:&quot;职业&quot;, name:&quot;女警服&quot;, tab:&quot;look&quot;, slot:&quot;char&quot;, g:&quot;f&quot;, price:260, img:&quot;assets/slim-girl-outfit-09-v20c.webp&quot; },
@@ -560,10 +562,4 @@
         function p2(n){ return (n &lt; 10 ? &quot;0&quot; : &quot;&quot;) + n; }
         return d.getFullYear() + &quot;/&quot; + p2(d.getMonth() + 1) + &quot;/&quot; + p2(d.getDate());
       }
-      /* VIP 等级：按成长值门槛取最高已达到的一级 */
-      function vipLevel(){
-        var lv = 0; /* 成长值没到100（V1门槛）就是0级，不再默认显示V1 */
-        VIP_LEVELS.forEach(function(L){ if ((state.growth || 0) &gt;= L.need) lv = L.lv; });
-        return lv;
-      }
-      /* 拥有判定：造型/发型共用同一张图，买其一即拥有该图 */
+      /* VIP 等级：按成长值门

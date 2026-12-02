@@ -1,0 +1,1145 @@
+了保证金，你的账户就能解冻&quot;, &quot;这是公司账户，放心转，没问题&quot;, &quot;急用，明天一早就还你&quot;, &quot;别打电话核实，这件事要保密&quot;],
+          lose: [&quot;转完对方立刻拉黑，钱进了陌生账户&quot;, &quot;「验证金」连转了三笔，一笔比一笔大&quot;, &quot;冒充熟人的号是盗来的，钱要不回来&quot;, &quot;帮忙「过账」之后才发现，自己成了骗子洗钱的一环&quot;, &quot;垫付后对方失联，聊天记录都被删了&quot;, &quot;刚把「转错的账」退回去，真正的退款通知才到——中了连环套&quot;],
+          flaw: [&quot;没见过面、没核实身份，就让你转钱&quot;, &quot;催得越急越可疑——就是怕你冷静下来核实&quot;, &quot;收款方是个人账户或没听过的陌生公司&quot;, &quot;让你保密、不许打电话确认&quot;, &quot;正规机构从不让个人转账做「验证」&quot;],
+          sayFlaw: [&quot;「验证金原路退回」——正规机构从不让个人转账做验证&quot;, &quot;借你的卡「转一下手」——你可能成了骗子洗钱的一环&quot;, &quot;交保证金解冻——账户解冻从不需要你先打钱&quot;, &quot;「公司账户放心转」——收款方是没听过的陌生公司，先核实再说&quot;, &quot;「急用明天就还」——催得越急越可疑，就是怕你冷静核实&quot;, &quot;「别打电话核实」——让你保密的，怕的就是你一核实就露馅&quot;],
+          bad: [&quot;先转一笔验证金过去验证一下，马上就原路退回来了&quot;, &quot;收款是公司账户，应该没什么大问题吧&quot;, &quot;他说急用明天一早就还，先借他周转一下&quot;] },
+        g2: { name: &quot;二不：不下陌生 App&quot;, avoid: &quot;软件只从官方应用商店和官网下载，链接和安装包不装&quot;,
+          intro: [&quot;对方发来一个下载链接，让你装「专用 App」&quot;, &quot;群文件里有人传了一个软件安装包&quot;, &quot;点开一条短信链接，是个软件下载页&quot;, &quot;「客服」让你扫码装一个「售后 App」&quot;, &quot;网页弹窗提示你下载一个「安全控件」&quot;, &quot;新认识的人发来一个「内部版」软件安装包&quot;],
+          say: [&quot;应用商店里的版本旧，用我这个链接装&quot;, &quot;这是公司内部版，外面下载不到&quot;, &quot;装好这个，才能领你的补贴&quot;, &quot;我们的平台只能用专用 App 操作&quot;, &quot;扫码就能装，很快的&quot;, &quot;装不上就把手机权限都打开，肯定行&quot;],
+          lose: [&quot;装上假 App 转钱进去，余额全是假数字&quot;, &quot;App 偷偷读取短信，验证码被截走，银行卡被刷&quot;, &quot;装完手机中了木马，支付账号被盗刷&quot;, &quot;假 App 里的「客服」继续指挥你一笔笔转账&quot;, &quot;卸载之后才发现，通讯录信息全被上传走了&quot;],
+          flaw: [&quot;不走官方应用商店和官网下载&quot;, &quot;安装时要一堆无关权限，比如短信、通讯录&quot;, &quot;图标名字仿冒正规软件&quot;, &quot;催你赶紧装，不让你去官方渠道核对&quot;, &quot;真正的官方软件，从不靠私聊链接传播&quot;],
+          sayFlaw: [&quot;「商店版本旧用我的链接」——真软件不靠私聊链接传播&quot;, &quot;「内部版外面下不到」——下不到是因为它是假的&quot;, &quot;「装好才能领补贴」——补贴不用装陌生 App，装的是骗你的软件&quot;, &quot;「只能用专用 App」——正规平台在官方商店都搜得到&quot;, &quot;扫码就能装——扫的是他给的码，装的是他的假 App&quot;, &quot;「把权限都打开」——要短信、通讯录权限的，是想偷你的验证码&quot;],
+          bad: [&quot;先扫码装上看看，领补贴的机会别错过了，装完再慢慢研究&quot;, &quot;扫码就能装好很快，装完再慢慢研究功能&quot;, &quot;装不上就把权限都打开，装好应该就能用了&quot;] },
+        g3: { name: &quot;三不：要你先交钱的，一律不交&quot;, avoid: &quot;一分钱不交，立刻停手，必要时报警咨询&quot;,
+          intro: [&quot;投资平台显示你赚了不少，你点提现&quot;, &quot;刷单 App 里佣金攒了几千，提不出来&quot;, &quot;收到「中奖」通知，说领奖要先交手续费&quot;, &quot;贷款平台说放款之前先交保证金&quot;, &quot;一笔理财到期，提现时被卡住了&quot;, &quot;兼职平台结算时，弹出一个交费提示&quot;],
+          say: [&quot;提现要先交 20% 的个人所得税&quot;, &quot;账户冻结了，交一笔解冻费就能提&quot;, &quot;交一笔保证金，马上全额到账&quot;, &quot;这是最后一笔费用，交完就放款&quot;, &quot;手续费没法从余额里扣，必须另外转&quot;, &quot;别人都交了，就差你了&quot;],
+          lose: [&quot;交了「税费」又要「保证金」，连交四笔还是提不出来&quot;, &quot;为了解冻又投进去两万，平台随后关闭&quot;, &quot;手续费交完，对方把「客服」账号注销了&quot;, &quot;借了网贷交解冻费，旧坑没出又添新债&quot;, &quot;前后交出去的费用，比要提的钱还多&quot;],
+          flaw: [&quot;正规平台提现从不预收费——有费用直接从余额扣&quot;, &quot;费用名目一个接一个，永远交不完&quot;, &quot;账户里的「余额」只是后台数字，本来就不存在&quot;, &quot;催你借钱交费，是怕你停下来想明白&quot;, &quot;交费只会让你亏得更多，一笔都别交&quot;],
+          sayFlaw: [&quot;提现先交税——正规平台有费用直接从余额扣，不让你另外转&quot;, &quot;交解冻费就能提——费用名目一个接一个，永远交不完&quot;, &quot;交保证金全额到账——账户里的「余额」只是后台数字&quot;, &quot;「最后一笔费用」——交完这笔还有下一笔等着你&quot;, &quot;「没法从余额扣」——真平台都能扣，不能扣的是因为余额是假的&quot;, &quot;「别人都交了」——催你借钱交费，是怕你停下来想明白&quot;],
+          bad: [&quot;先把提现的税费交了，钱提出来再说&quot;, &quot;最后一笔费用了，交完马上就全额到账，钱就回来了&quot;, &quot;交一笔保证金把账户解冻，别再拖了&quot;] },
+        s13: { name: &quot;冒充公检法&quot;, avoid: &quot;公检法不会电话办案，先挂断打 110 或去派出所当面核实&quot;,
+          intro: [&quot;接到一个自称公安局的电话，说你涉嫌洗钱&quot;, &quot;收到一条「法院传票」的短信链接&quot;, &quot;对方自称检察官，说你的银行卡被冻结调查&quot;, &quot;电话那头报出你的姓名和身份证号后几位&quot;, &quot;自称「反诈中心」的人说你的账户有风险&quot;, &quot;对方发来一张带公章的「通缉令」图片&quot;],
+          say: [&quot;你的账户涉嫌洗钱，不配合调查就冻结全部资产&quot;, &quot;这件事要保密，不能告诉家里人&quot;, &quot;把钱转到安全账户，查清了就退回来&quot;, &quot;你先下载这个软件，我们远程给你做笔录&quot;, &quot;不接这个电话我们就上门抓人&quot;, &quot;点开链接填一下信息，核对是不是你本人&quot;],
+          lose: [&quot;把存款全转进所谓「安全账户」，对方随即失联&quot;, &quot;按「指导」操作了手机银行，钱被一笔笔转走&quot;, &quot;下载了远程控制软件，验证码被对方看走盗刷&quot;, &quot;借了网贷凑「保证金」，案件没了、债留下了&quot;, &quot;转完才想起打 110 核实，派出所说根本没有这个案子&quot;],
+          flaw: [&quot;公检法办案不会电话通知转账，更没有「安全账户」&quot;, &quot;让你保密、不许告诉家人——就是怕你被拦住&quot;, &quot;通缉令、逮捕令不会通过微信和短信发给你&quot;, &quot;真警察查案会让你去派出所当面配合，不搞远程笔录&quot;, &quot;报得出你的个人信息不代表是真警察，信息可能早就泄露了&quot;],
+          sayFlaw: [&quot;开口就是「涉嫌洗钱、冻结资产」吓唬你——真办案不靠电话施压转账&quot;, &quot;让你对家人保密——就是怕家里人拦住你、识破他&quot;, &quot;「安全账户」是假警察的标配话术，公检法从不让你转钱自证清白&quot;, &quot;远程做笔录还要装软件——是想远程操控你的手机转钱&quot;, &quot;威胁上门抓人是吓唬你别挂电话、别去核实&quot;, &quot;让你点链接填信息——是钓鱼页面，填完账号就被盗了&quot;],
+          bad: [&quot;先按他说的把钱转到安全账户配合调查，查清了就会原路退回来的&quot;, &quot;这件事要保密，别告诉家里人自己处理掉&quot;, &quot;点开链接填信息核对一下，看看是不是弄错人了&quot;] },
+        s14: { name: &quot;冒充客服退款 / 理赔&quot;, avoid: &quot;退款只走原购物平台和官方电话，点链接、装软件的全是假的&quot;,
+          intro: [&quot;接到自称电商客服的电话，说你买的商品有质量问题要退款&quot;, &quot;收到一条「快递丢失理赔」的短信&quot;, &quot;对方说你的会员自动续费了，要帮你取消&quot;, &quot;自称航空公司客服，说航班取消要给你退改签&quot;, &quot;网上买的东西迟迟不发货，「客服」主动联系你&quot;, &quot;收到「订单异常、双倍赔付」的通知&quot;],
+          say: [&quot;点这个链接填一下，就能双倍赔付到账&quot;, &quot;下载我们的售后 App，客服一步步指导你退款&quot;, &quot;先交一笔保证金，理赔款马上到账&quot;, &quot;把验证码告诉我，帮你取消自动续费&quot;, &quot;你的账户被冻结了，转一笔钱验证一下就能解&quot;, &quot;扫这个二维码，退款直接进你账户&quot;],
+          lose: [&quot;按「客服」指导操作，银行卡被一笔笔转走&quot;, &quot;为了「双倍赔付」先转了保证金，对方拉黑跑路&quot;, &quot;验证码告诉对方后，账户里的钱被盗刷&quot;, &quot;下载了假售后 App，手机被远程控制转走存款&quot;, &quot;退改签的钱没收到，反而被骗走了几万块&quot;],
+          flaw: [&quot;真客服退款走原路退回，不让你点链接、装软件&quot;, &quot;「双倍赔付、先交保证金」——赔钱还要先掏钱，假的&quot;, &quot;客服索要短信验证码——验证码就是你的钱袋子钥匙&quot;, &quot;陌生号码自称官方客服，官方电话根本对不上&quot;, &quot;让你扫码、转账「验证账户」——真退款从不需要你先转钱&quot;],
+          sayFlaw: [&quot;让你点链接填信息领「双倍赔付」——链接是钓鱼页，填完钱就没了&quot;, &quot;真退款不用装售后 App——装的是能远程操控你手机的假软件&quot;, &quot;理赔先交保证金——真理赔只会给你钱，不会先收你的钱&quot;, &quot;要你报验证码「取消续费」——验证码一给，他就能转走你的钱&quot;, &quot;「转钱验证解冻」是老套路——转过去的钱一分回不来&quot;, &quot;让你扫陌生二维码收款——扫的其实是付款码，钱往外走&quot;],
+          bad: [&quot;点这个链接填一下信息，双倍赔付马上就能到账，不要白不要了&quot;, &quot;把验证码告诉客服，让他帮我把自动续费取消掉就行&quot;, &quot;先交一笔保证金把理赔走完，理赔款马上就到账&quot;] },
+        s15: { name: &quot;AI 换脸冒充亲友&quot;, avoid: &quot;视频里亲友借钱，先挂断打他原电话、问一句只有你们知道的事&quot;,
+          intro: [&quot;「儿子」打来视频电话，说出事了急需用钱&quot;, &quot;老朋友发来一段语音，声音一模一样要借钱&quot;, &quot;视频里「老板」让你马上转一笔款&quot;, &quot;「女儿」在视频里哭，说被扣住了要交钱&quot;, &quot;亲戚用新号码发消息，说手机丢了换号了&quot;, &quot;视频通话里对方只露几秒脸就说信号不好&quot;],
+          say: [&quot;妈，我出车祸了，赶紧打钱过来&quot;, &quot;是我，手机坏了用同事的号，先转两万救急&quot;, &quot;这个项目马上要签约，先垫一笔款，晚点还你&quot;, &quot;别打我原来的电话，我在开会不方便接&quot;, &quot;视频你都看见我了，还能有假吗&quot;, &quot;就差这一笔了，半小时内必须到账&quot;],
+          lose: [&quot;视频里明明是「儿子」，转完钱打原号码一问，人家根本没事&quot;, &quot;声音一模一样借走了钱，事后才知道是 AI 克隆的&quot;, &quot;给「老板」垫了款，真老板说从没打过这个电话&quot;, &quot;对方催得急没来得及核实，钱进了陌生账户&quot;, &quot;新号码借的钱再也联系不上，亲戚本人毫不知情&quot;],
+          flaw: [&quot;现在的 AI 能克隆声音、换脸视频，看见脸听见声都不算数&quot;, &quot;「别打原来的电话」——就是怕你一核实就露馅&quot;, &quot;催得越急越可疑，骗子就是不给你核实的时间&quot;, &quot;换了新号码、新账号借钱，先按老方式联系本人确认&quot;, &quot;真亲友借钱不怕你核实，怕核实的都是假的&quot;],
+          sayFlaw: [&quot;「出车祸急需钱」是最常见的冒充话术——先打他原号码核实再说&quot;, &quot;「手机坏了换号借钱」——新号码加急用钱，先找本人原来的联系方式确认&quot;, &quot;视频里「老板」让你垫款——AI 换脸几秒就能做，先打电话跟真老板对一下&quot;, &quot;「别打原来的电话」——他怕的就是你打回去核实&quot;, &quot;「视频看见我了还能假」——现在换脸视频能实时合成，看见脸不算数&quot;, &quot;「半小时必须到账」——催这么急，就是不给你冷静核实的时间&quot;],
+          bad: [&quot;视频里都看见他的脸了、声音也一模一样，肯定是真的，先转过去&quot;, &quot;他说别打原电话不方便接，那就先转了再联系&quot;, &quot;声音一模一样肯定不会错，救急要紧先打钱&quot;] }
+      };
+      var SCAM_KEYS = [&quot;s1&quot;, &quot;s2&quot;, &quot;s3&quot;, &quot;s4&quot;, &quot;s5&quot;, &quot;s6&quot;, &quot;s7&quot;, &quot;s8&quot;, &quot;s9&quot;, &quot;s10&quot;, &quot;s11&quot;, &quot;s12&quot;, &quot;s13&quot;, &quot;s14&quot;, &quot;s15&quot;];
+      var GUARD_KEYS = [&quot;g1&quot;, &quot;g2&quot;, &quot;g3&quot;];
+      var BAD_ACTIONS = [&quot;先按对方说的交一笔钱，把账户解冻再说&quot;, &quot;下载对方发的 App，跟着客服一步步操作&quot;, &quot;借点钱加大投入，争取早点回本&quot;, &quot;先小额试一试，赚到钱就说明是真的&quot;, &quot;把短信验证码告诉客服，让他帮你处理&quot;, &quot;在群里看看，大家都投了，应该没问题&quot;, &quot;抓紧时间上车，错过这波行情就没了&quot;, &quot;钱先转过去，合同和发票后补就行&quot;];
+      var CONFUSE = { s1: [&quot;s6&quot;, &quot;s3&quot;], s6: [&quot;s1&quot;], s3: [&quot;s4&quot;, &quot;s1&quot;], s4: [&quot;s3&quot;], s5: [&quot;s12&quot;], s12: [&quot;s5&quot;] };
+      var CHEERS = [&quot;答对了！这就是防骗的直觉，继续保持。&quot;, &quot;对了！你已经能一眼看穿这类套路了。&quot;, &quot;答对了，眼很尖——骗子最怕你这种冷静的人。&quot;, &quot;完全正确。记住这个判断，实战里能省下一大笔钱。&quot;, &quot;对！遇事先停、先核实，你已经赢过大多数人了。&quot;];
+
+(function () {
+function hashStr(s) {
+var h = 2166136261;
+for (var i = 0; i &lt; s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619);}
+return h &gt;&gt;&gt; 0;
+}
+function makeRng(seed) {
+var a = (seed &gt;&gt;&gt; 0) || 1;
+return function () { a = (Math.imul(a, 1664525) + 1013904223) &gt;&gt;&gt; 0; return a / 4294967296;};
+}
+function pick(rng, arr) { return arr[Math.floor(rng() * arr.length)];}
+function shuffled(rng, arr) {
+var a = arr.slice();
+for (var i = a.length - 1; i &gt; 0; i--) { var j = Math.floor(rng() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t;}
+return a;
+}
+
+/* ---------- 案例库生成 ---------- */
+var caseCache = {};
+function buildCases(key) {
+if (caseCache[key]) return caseCache[key];
+var c = CASE_LIB[key];
+var rng = makeRng(hashStr(&quot;case-&quot; + key));
+var out = [], used = {}, guard = 0;
+while (out.length &lt; 54 &amp;&amp; guard &lt; 600) {
+guard++;
+var si = Math.floor(rng() * c.say.length);
+var cs = { intro: pick(rng, c.intro), say: c.say[si], lose: pick(rng, c.lose), flaw: (c.sayFlaw &amp;&amp; c.sayFlaw[si]) || pick(rng, c.flaw)};
+var sig = cs.intro + &quot;|&quot; + cs.say + &quot;|&quot; + cs.lose;
+if (used[sig]) continue;
+used[sig] = 1;
+out.push(cs);
+}
+caseCache[key] = out;
+return out;
+}
+function buildCaseLib(key) {
+var cases = buildCases(key);
+var idx = 0;
+var wrap = document.createElement(&quot;div&quot;);
+wrap.className = &quot;case-lib&quot;;
+var head = document.createElement(&quot;h4&quot;);
+head.textContent = &quot;情景案例库&quot;;
+var sub = document.createElement(&quot;p&quot;);
+sub.className = &quot;cl-sub&quot;;
+sub.textContent = &quot;共 &quot; + cases.length + &quot; 个情景案例，以真实骗局手法为蓝本编写。看多了，骗子一开口，你就知道他下一步要干什么。&quot;;
+var box = document.createElement(&quot;div&quot;);
+box.className = &quot;case-box&quot;;
+var pager = document.createElement(&quot;div&quot;);
+pager.className = &quot;pager&quot;;
+var prev = document.createElement(&quot;button&quot;);
+prev.type = &quot;button&quot;; prev.className = &quot;pager-btn&quot;; prev.textContent = &quot;‹ 上一个&quot;;
+var info = document.createElement(&quot;span&quot;);
+info.className = &quot;pager-info&quot;;
+var next = document.createElement(&quot;button&quot;);
+next.type = &quot;button&quot;; next.className = &quot;pager-btn&quot;; next.textContent = &quot;下一个 ›&quot;;
+pager.appendChild(prev); pager.appendChild(info); pager.appendChild(next);
+wrap.appendChild(head); wrap.appendChild(sub); wrap.appendChild(box); wrap.appendChild(pager);
+function render() {
+var cs = cases[idx];
+box.innerHTML = &quot;&quot;;
+var rows = [[&quot;情景&quot;, cs.intro], [&quot;骗子怎么说&quot;, &quot;「&quot; + cs.say + &quot;」&quot;], [&quot;钱怎么没的&quot;, cs.lose], [&quot;哪里露馅&quot;, cs.flaw]];
+for (var i = 0; i &lt; rows.length; i++) {
+var d = document.createElement(&quot;div&quot;);
+d.className = &quot;case-row&quot; + (i === 3? &quot; flaw-row&quot;: &quot;&quot;);
+var l = document.createElement(&quot;span&quot;);
+l.className = &quot;cr-label&quot;; l.textContent = rows[i][0];
+var p = document.createElement(&quot;p&quot;);
+p.textContent = rows[i][1];
+d.appendChild(l); d.appendChild(p); box.appendChild(d);
+}
+info.textContent = &quot;第 &quot; + (idx + 1) + &quot; / &quot; + cases.length + &quot; 个&quot;;
+prev.disabled = idx === 0;
+next.disabled = idx === cases.length - 1;
+}
+prev.addEventListener(&quot;click&quot;, function () { if (idx &gt; 0) { idx--; render();}});
+next.addEventListener(&quot;click&quot;, function () { if (idx &lt; cases.length - 1) { idx++; render();}});
+render();
+return wrap;
+}
+
+/* ---------- 弹窗 ---------- */
+var backdrop = document.getElementById(&quot;modalBackdrop&quot;);
+var modalTitle = document.getElementById(&quot;modalTitle&quot;);
+var modalBody = document.getElementById(&quot;modalBody&quot;);
+var closeBtn = document.getElementById(&quot;modalClose&quot;);
+var lastCard = null;
+var SEEN_KEY = &quot;rxzs-seen-v1&quot;;
+function loadSeen() { try { var a = JSON.parse(localStorage.getItem(SEEN_KEY) || &quot;[]&quot;); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function refreshSeen() {
+var seen = loadSeen(); var n = 0;
+var all = document.querySelectorAll(&quot;.card[data-cat]&quot;);
+for (var i = 0; i &lt; all.length; i++) {
+var c = all[i]; var k = c.getAttribute(&quot;data-cat&quot;);
+if (k &amp;&amp; k.charAt(0) === &quot;s&quot; &amp;&amp; seen.indexOf(k) &gt;= 0) { n++; if (!c.querySelector(&quot;.seen-tag&quot;)) { var tg = document.createElement(&quot;span&quot;); tg.className = &quot;seen-tag&quot;; tg.textContent = &quot;已看 ✓&quot;; var host = c.querySelector(&quot;.toggle&quot;); if (host) host.appendChild(tg); } }
+}
+var total = 0;
+for (var j2 = 0; j2 &lt; all.length; j2++) { var k2 = all[j2].getAttribute(&quot;data-cat&quot;); if (k2 &amp;&amp; k2.charAt(0) === &quot;s&quot;) total++; }
+var sc = document.querySelector(&quot;#scamToggle .sec-count&quot;);
+if (sc) sc.textContent = &quot;已看 &quot; + n + &quot; / &quot; + total;
+}
+function markSeen(k) { if (!k || k.charAt(0) !== &quot;s&quot;) return; var seen = loadSeen(); if (seen.indexOf(k) &lt; 0) { seen.push(k); try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (e) {} } refreshSeen(); }
+
+function openModal(card) {
+var source = card.querySelector(&quot;.detail-source&quot;);
+if (!source) return;
+lastCard = card;
+modalTitle.textContent = card.getAttribute(&quot;data-title&quot;) || &quot;&quot;;
+modalBody.innerHTML = source.innerHTML;
+var key = card.getAttribute(&quot;data-cat&quot;);
+markSeen(key);
+if (key &amp;&amp; CASE_LIB[key]) modalBody.appendChild(buildCaseLib(key));
+modalBody.scrollTop = 0;
+backdrop.classList.add(&quot;show&quot;);
+document.body.classList.add(&quot;locked&quot;);
+closeBtn.focus();
+}
+function closeModal() {
+backdrop.classList.remove(&quot;show&quot;);
+document.body.classList.remove(&quot;locked&quot;);
+modalBody.innerHTML = &quot;&quot;;
+if (lastCard) lastCard.focus();
+}
+var cards = document.querySelectorAll(&quot;.card&quot;);
+for (var i = 0; i &lt; cards.length; i++) {
+(function (card) { card.addEventListener(&quot;click&quot;, function () { openModal(card);});})(cards[i]);
+}
+refreshSeen();
+closeBtn.addEventListener(&quot;click&quot;, closeModal);
+backdrop.addEventListener(&quot;click&quot;, function (e) { if (e.target === backdrop) closeModal();});
+
+/* ---------- 大区块折叠 ---------- */
+function bindSectionToggle(btnId, bodyId) {
+var btn = document.getElementById(btnId);
+var body = document.getElementById(bodyId);
+if (!btn || !body) return;
+btn.addEventListener(&quot;click&quot;, function () {
+var open = body.hidden;
+body.hidden = !open;
+btn.classList.toggle(&quot;open&quot;, open);
+btn.setAttribute(&quot;aria-expanded&quot;, open? &quot;true&quot;: &quot;false&quot;);
+});
+}
+bindSectionToggle(&quot;scamToggle&quot;, &quot;scamBody&quot;);
+bindSectionToggle(&quot;guardToggle&quot;, &quot;guardBody&quot;);
+
+document.addEventListener(&quot;keydown&quot;, function (e) {
+if (e.key!== &quot;Escape&quot;) return;
+if (backdrop.classList.contains(&quot;show&quot;)) closeModal();
+if (examBackdrop.classList.contains(&quot;show&quot;)) closeExam();
+});
+
+/* ---------- 复制提问模板 ---------- */
+var copyBtn = document.getElementById(&quot;copyTemplate&quot;);
+var templateEl = document.getElementById(&quot;askTemplate&quot;);
+if (copyBtn &amp;&amp; templateEl) {
+copyBtn.addEventListener(&quot;click&quot;, function () {
+var text = templateEl.textContent.replace(/\s+/g, &quot; &quot;).replace(/^\s+|\s+$/g, &quot;&quot;);
+function done() {
+copyBtn.textContent = &quot;已复制，去问 AI 吧&quot;;
+setTimeout(function () { copyBtn.textContent = &quot;复制这句话&quot;;}, 2000);
+}
+function fallback() {
+var ta = document.createElement(&quot;textarea&quot;);
+ta.value = text; ta.style.position = &quot;fixed&quot;; ta.style.opacity = &quot;0&quot;;
+document.body.appendChild(ta); ta.select();
+try { document.execCommand(&quot;copy&quot;); done();} catch (err) {}
+document.body.removeChild(ta);
+}
+if (navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(done, fallback);
+} else { fallback();}
+});
+}
+
+/* ---------- 模拟考试 ---------- */
+var LS_KEY = &quot;rxzs-exam-v1&quot;;
+var statusEl = document.getElementById(&quot;examStatus&quot;);
+var startBtn = document.getElementById(&quot;examStart&quot;);
+var quizBox = document.getElementById(&quot;quizBox&quot;);
+var resultBox = document.getElementById(&quot;resultBox&quot;);
+var qProg = document.getElementById(&quot;qProg&quot;);
+var qScene = document.getElementById(&quot;qScene&quot;);
+var qText = document.getElementById(&quot;qText&quot;);
+var qOpts = document.getElementById(&quot;qOpts&quot;);
+var qFeed = document.getElementById(&quot;qFeed&quot;);
+var qNext = document.getElementById(&quot;qNext&quot;);
+var scoreText = document.getElementById(&quot;scoreText&quot;);
+var scoreComment = document.getElementById(&quot;scoreComment&quot;);
+var wrongWrap = document.getElementById(&quot;wrongWrap&quot;);
+var wrongList = document.getElementById(&quot;wrongList&quot;);
+var examBackdrop = document.getElementById(&quot;examBackdrop&quot;);
+var examCloseBtn = document.getElementById(&quot;examClose&quot;);
+var examBody = document.getElementById(&quot;examBody&quot;);
+var state = null;
+var curBuilt = null;
+
+function openExam() {
+examBackdrop.classList.add(&quot;show&quot;);
+document.body.classList.add(&quot;locked&quot;);
+examBody.scrollTop = 0;
+examCloseBtn.focus();
+}
+function closeExam() {
+examBackdrop.classList.remove(&quot;show&quot;);
+document.body.classList.remove(&quot;locked&quot;);
+refreshHome();
+startBtn.focus();
+}
+examCloseBtn.addEventListener(&quot;click&quot;, closeExam);
+examBackdrop.addEventListener(&quot;click&quot;, function (e) { if (e.target === examBackdrop) closeExam();});
+
+function todayStr() {
+var d = new Date();
+function p(n) { return (n &lt; 10? &quot;0&quot;: &quot;&quot;) + n;}
+return d.getFullYear() + &quot;-&quot; + p(d.getMonth() + 1) + &quot;-&quot; + p(d.getDate());
+}
+function loadState() {
+try {
+var raw = localStorage.getItem(LS_KEY);
+if (!raw) return null;
+var s = JSON.parse(raw);
+if (!s || s.date!== todayStr() ||!s.qs || s.qs.length!== 20) return null;
+return s;
+} catch (e) { return null;}
+}
+function saveState() {
+try { localStorage.setItem(LS_KEY, JSON.stringify(state));} catch (e) {}
+}
+function genQuestions() {
+var rng = makeRng(hashStr(&quot;exam-&quot; + todayStr()));
+var keys = SCAM_KEYS.concat(GUARD_KEYS);
+var perKey = {};
+for (var a = 0; a &lt; keys.length; a++) {
+var cs = buildCases(keys[a]);
+var idxs = [];
+for (var b = 0; b &lt; cs.length; b++) idxs.push(b);
+perKey[keys[a]] = shuffled(rng, idxs);
+}
+var order = shuffled(rng, keys);
+var qs = [], seenScene = {}, cnt = {};
+for (var round = 0; round &lt; 2 &amp;&amp; qs.length &lt; 20; round++) {
+for (var o = 0; o &lt; order.length &amp;&amp; qs.length &lt; 20; o++) {
+var k = order[o];
+if ((cnt[k] || 0) &gt;= 2) continue;
+var list = perKey[k];
+for (var t = 0; t &lt; list.length; t++) {
+var cs2 = buildCases(k)[list[t]];
+var sig = cs2.intro + &quot;|&quot; + cs2.say;
+if (seenScene[sig]) continue;
+seenScene[sig] = 1;
+cnt[k] = (cnt[k] || 0) + 1;
+qs.push({ k: k, ci: list[t], type: qs.length % 2 === 0? &quot;type&quot;: &quot;act&quot;});
+break;
+}
+}
+}
+return qs;
+}
+function buildQuestion(q) {
+var c = CASE_LIB[q.k];
+var cs = buildCases(q.k)[q.ci];
+var scene = cs.intro + &quot;。对方说：「&quot; + cs.say + &quot;」&quot;;
+var opts, correctText, qtext;
+if (q.type === &quot;type&quot;) {
+if (GUARD_KEYS.indexOf(q.k) &gt;= 0) {
+qtext = &quot;这个情景主要违反了「新人三不」的哪一条？&quot;;
+var others = shuffled(makeRng(hashStr(&quot;g&quot; + q.k + q.ci)), GUARD_KEYS.filter(function (x) { return x!== q.k;}));
+opts = [c.name];
+for (var i = 0; i &lt; others.length; i++) opts.push(CASE_LIB[others[i]].name);
+opts.push(&quot;没有违反，正常操作&quot;);
+correctText = c.name;
+} else {
+qtext = &quot;这属于哪一种骗局 / 坑？&quot;;
+var ban = CONFUSE[q.k] || [];
+var others2 = shuffled(makeRng(hashStr(&quot;s&quot; + q.k + q.ci)), SCAM_KEYS.filter(function (x) { return x!== q.k &amp;&amp; ban.indexOf(x) &lt; 0;})).slice(0, 3);
+opts = [c.name];
+for (var j = 0; j &lt; others2.length; j++) opts.push(CASE_LIB[others2[j]].name);
+correctText = c.name;
+}
+} else {
+qtext = &quot;遇到这种情况，正确的做法是？&quot;;
+var badPool = (c.bad &amp;&amp; c.bad.length &gt;= 3)? c.bad: BAD_ACTIONS;
+var bads = shuffled(makeRng(hashStr(&quot;a&quot; + q.k + q.ci)), badPool).slice(0, 3);
+opts = [c.avoid].concat(bads);
+correctText = c.avoid;
+}
+opts = shuffled(makeRng(hashStr(&quot;sh&quot; + q.k + q.ci + q.type)), opts);
+return { scene: scene, qtext: qtext, opts: opts, correct: opts.indexOf(correctText), correctText: correctText, name: c.name, avoid: c.avoid, flaw: cs.flaw};
+}
+function scoreSoFar(upto) {
+var n = 0;
+for (var i = 0; i &lt; upto; i++) if (state.ans[i] &amp;&amp; state.ans[i].ok) n++;
+return n;
+}
+function answeredCount() {
+var n = 0;
+for (var i = 0; i &lt; state.ans.length; i++) if (state.ans[i]) n++;
+return n;
+}
+function showQuestion(i) {
+state.cur = i;
+var q = state.qs[i];
+curBuilt = buildQuestion(q);
+examBody.scrollTop = 0;
+quizBox.hidden = false;
+resultBox.hidden = true;
+startBtn.style.display = &quot;none&quot;;
+qProg.textContent = &quot;第 &quot; + (i + 1) + &quot; 题 / 共 20 题 · 目前答对 &quot; + scoreSoFar(i) + &quot; 题&quot;;
+qScene.textContent = curBuilt.scene;
+qText.textContent = curBuilt.qtext;
+qFeed.className = &quot;q-feed&quot;; qFeed.innerHTML = &quot;&quot;;
+qNext.className = &quot;q-next&quot;;
+qOpts.innerHTML = &quot;&quot;;
+var letters = [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;];
+curBuilt.opts.forEach(function (opt, idx) {
+var b = document.createElement(&quot;button&quot;);
+b.type = &quot;button&quot;; b.className = &quot;q-opt&quot;;
+b.textContent = letters[idx] + &quot;. &quot; + opt;
+b.addEventListener(&quot;click&quot;, function () { answer(idx, b);});
+qOpts.appendChild(b);
+});
+}
+function answer(idx, btn) {
+var i = state.cur;
+var ok = idx === curBuilt.correct;
+var letters2 = [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;];
+var correctLabel = letters2[curBuilt.correct] + &quot;. &quot; + curBuilt.correctText;
+var expl;
+if (ok) {
+expl = CHEERS[(i + state.qs[i].ci) % CHEERS.length] + &quot;正确答案正是 &quot; + correctLabel + &quot;。这道题对应的是，露馅点正是：&quot; + curBuilt.flaw + &quot;。记住这一条，实战遇到同样的开场白，先停手核实。&quot;;
+} else if (state.qs[i].type === &quot;type&quot;) {
+expl = &quot;正确答案是 &quot; + correctLabel + &quot;。判断依据是它的露馅点：&quot; + curBuilt.flaw + &quot;。这类情况的正确做法：&quot; + curBuilt.avoid + &quot;。骗子的开场白花样很多，但露馅点就那么几个，抓住露馅点比记话术管用。&quot;;
+} else {
+expl = &quot;正确答案是 &quot; + correctLabel + &quot;。你选的做法正中骗子下怀——这类骗局就等着你继续转钱、下载 App、借钱加仓，越急着翻本亏得越多。正确做法：&quot; + curBuilt.avoid + &quot;。这道题对应的是，露馅点：&quot; + curBuilt.flaw + &quot;。&quot;;
+}
+state.ans[i] = { pick: idx, ok: ok, correctText: curBuilt.correctText, correctLabel: correctLabel, expl: expl, scene: curBuilt.scene, name: curBuilt.name};
+saveState();
+var btns = qOpts.querySelectorAll(&quot;.q-opt&quot;);
+for (var j = 0; j &lt; btns.length; j++) {
+btns[j].disabled = true;
+if (j === curBuilt.correct) btns[j].classList.add(&quot;correct&quot;);
+}
+if (!ok) btn.classList.add(&quot;wrong&quot;);
+qFeed.className = &quot;q-feed show &quot; + (ok? &quot;good&quot;: &quot;bad&quot;);
+qFeed.innerHTML = &quot;&quot;;
+var t = document.createElement(&quot;span&quot;);
+t.className = &quot;qf-title&quot;;
+t.textContent = ok? &quot;✓ 答对了&quot;: &quot;✕ 答错了，听讲解&quot;;
+var body = document.createElement(&quot;span&quot;);
+body.textContent = expl;
+qFeed.appendChild(t); qFeed.appendChild(body);
+qNext.textContent = i === 19? &quot;查看成绩&quot;: &quot;下一题&quot;;
+qNext.className = &quot;q-next show&quot;;
+try{ qFeed.scrollIntoView({behavior:&quot;smooth&quot;, block:&quot;nearest&quot;}); }catch(e){}
+qProg.textContent = &quot;第 &quot; + (i + 1) + &quot; 题 / 共 20 题 · 目前答对 &quot; + scoreSoFar(20) + &quot; 题&quot;;
+}
+qNext.addEventListener(&quot;click&quot;, function () {
+if (state.cur &gt;= 19) {
+state.done = true;
+saveState();
+showResult();
+} else {
+showQuestion(state.cur + 1);
+}
+});
+function commentFor(score) {
+if (score === 20) return &quot;满分！骗子见了你都要绕道走。把这套判断教给家里人，他们也能少踩坑。&quot;;
+if (score &gt;= 16) return &quot;很强了。绝大多数骗局你都能一眼看穿，错的那几道看完回顾就补上了。&quot;;
+if (score &gt;= 12) return &quot;过关。常见的套路你基本能认出来，错题里那几类要多留个心眼。&quot;;
+if (score &gt;= 8) return &quot;有点悬。骗子最爱找的就是「好像懂一点」的新人，把错题回顾认真看完，明天再战。&quot;;
+return &quot;先别急着投任何钱。把上面的案例库翻一翻，尤其是错题对应的那几类，明天再来考一次。&quot;;
+}
+function showResult() {
+examBody.scrollTop = 0;
+quizBox.hidden = true;
+startBtn.style.display = &quot;none&quot;;
+resultBox.hidden = false;
+var score = scoreSoFar(20);
+statusEl.innerHTML = &quot;今日考试已完成，明天再来——题目会换一套新的。&quot;;
+scoreText.textContent = &quot;得分：&quot; + score + &quot; / 20（折合 &quot; + (score * 5) + &quot; / 100 分）&quot;;
+scoreComment.textContent = commentFor(score);
+wrongList.innerHTML = &quot;&quot;;
+var wrongIdx = [];
+for (var i = 0; i &lt; 20; i++) if (state.ans[i] &amp;&amp;!state.ans[i].ok) wrongIdx.push(i);
+if (wrongIdx.length === 0) {
+wrongWrap.style.display = &quot;none&quot;;
+} else {
+wrongWrap.style.display = &quot;&quot;;
+wrongIdx.forEach(function (i) {
+var a = state.ans[i];
+var d = document.createElement(&quot;div&quot;);
+d.className = &quot;wrong-item&quot;;
+var title = document.createElement(&quot;span&quot;);
+title.className = &quot;w-title&quot;;
+title.textContent = &quot;第 &quot; + (i + 1) + &quot; 题 · &quot;;
+var sceneP = document.createElement(&quot;div&quot;);
+sceneP.textContent = &quot;情景：&quot; + a.scene;
+var ansP = document.createElement(&quot;div&quot;);
+var strong = document.createElement(&quot;strong&quot;);
+strong.textContent = &quot;正确答案：&quot; + (a.correctLabel || a.correctText);
+ansP.appendChild(strong);
+var explP = document.createElement(&quot;div&quot;);
+var explTxt = a.expl || &quot;&quot;;
+if (explTxt.indexOf(&quot;正确答案是 &quot;) === 0) { var dot = explTxt.indexOf(&quot;。&quot;); if (dot &gt;= 0) explTxt = explTxt.slice(dot + 1);}
+explP.textContent = explTxt;
+d.appendChild(title); d.appendChild(sceneP); d.appendChild(ansP); d.appendChild(explP);
+wrongList.appendChild(d);
+});
+}
+}
+function refreshHome() {
+state = loadState();
+quizBox.hidden = true;
+resultBox.hidden = true;
+startBtn.style.display = &quot;&quot;;
+if (!state) {
+statusEl.textContent = &quot;今天的 20 道题还没做，抽几分钟考一考，看看你能得多少分。&quot;;
+startBtn.textContent = &quot;开始考试&quot;;
+return;
+}
+if (state.done) {
+statusEl.innerHTML = &quot;今日考试已完成，得分 &lt;strong&gt;&quot; + scoreSoFar(20) + &quot; / 20（折合 &quot; + (scoreSoFar(20) * 5) + &quot; / 100 分）&lt;/strong&gt;。明天再来，题目会换一套新的。&quot;;
+startBtn.textContent = &quot;查看今日成绩&quot;;
+return;
+}
+statusEl.innerHTML = &quot;今日考试进行中：已答 &lt;strong&gt;&quot; + answeredCount() + &quot; / 20&lt;/strong&gt; 题，接着做完它。&quot;;
+startBtn.textContent = &quot;继续答题&quot;;
+}
+startBtn.addEventListener(&quot;click&quot;, function () {
+if (!state) {
+state = { date: todayStr(), qs: genQuestions(), ans: [], cur: 0, done: false};
+saveState();
+}
+openExam();
+if (state.done) showResult();
+else showQuestion(state.cur || 0);
+});
+refreshHome();
+})();
+
+    &lt;/script&gt;
+  
+&lt;script&gt;
+/* v17 glue: report exam completion to parent app. */
+(function(){
+  function todayStr(){ var d = new Date(); function p(n){ return (n &lt; 10 ? &quot;0&quot; : &quot;&quot;) + n; } return d.getFullYear() + &quot;-&quot; + p(d.getMonth() + 1) + &quot;-&quot; + p(d.getDate()); }
+  function check(){
+    try{
+      var s = JSON.parse(localStorage.getItem(&quot;rxzs-exam-v1&quot;) || &quot;null&quot;);
+      var done = !!(s &amp;&amp; s.date === todayStr() &amp;&amp; s.done);
+      parent.postMessage({type:&quot;hy-exam-status&quot;, done:done}, &quot;*&quot;);
+      if (done){
+        var flag = &quot;hy-exam-reported-&quot; + todayStr();
+        if (!localStorage.getItem(flag)){
+          localStorage.setItem(flag, &quot;1&quot;);
+          var correct = 0; (s.ans || []).forEach(function(a){ if (a &amp;&amp; a.ok) correct++; });
+          parent.postMessage({type:&quot;hy-exam-complete&quot;, correct:correct}, &quot;*&quot;);
+        }
+      }
+    }catch(e){}
+  }
+  check(); setInterval(check, 2000);
+  window.addEventListener(&quot;message&quot;, function(e){
+    var d = e.data || {};
+    if (d.type === &quot;hy-theme&quot;){ document.documentElement.setAttribute(&quot;data-theme&quot;, d.dark ? &quot;dark&quot; : &quot;light&quot;); document.documentElement.style.colorScheme = d.dark ? &quot;dark&quot; : &quot;light&quot;; }
+    if (d.type === &quot;hy-start-exam&quot;){
+      var sec = document.getElementById(&quot;examSection&quot;);
+      if (sec) sec.scrollIntoView({ block: &quot;center&quot; });
+      var btn = document.getElementById(&quot;examStart&quot;);
+      if (btn) setTimeout(function(){ btn.click(); }, 250);
+    }
+  });
+})();
+&lt;/script&gt;
+&lt;style&gt;
+/* v1.0.0.48 弹窗改全屏页 */
+.modal-backdrop{align-items:stretch;justify-content:stretch}
+.modal{max-width:none;max-height:none;height:100%;border-radius:0;border:0}
+@media (min-width:720px){ .modal-backdrop{align-items:stretch;padding:0} .modal{border-radius:0;max-height:none} }
+&lt;/style&gt;
+&lt;script&gt;
+(function(){
+  function hyOpen(){
+    var ex = document.getElementById(&quot;examBackdrop&quot;);
+    if (ex &amp;&amp; ex.classList.contains(&quot;show&quot;)) return true;
+    var bd = document.getElementById(&quot;modalBackdrop&quot;);
+    if (bd &amp;&amp; bd.classList.contains(&quot;show&quot;)) return true;
+    return false;
+  }
+  function hyNotify(){ try{ parent.postMessage({type:&quot;hy-popup&quot;, open: hyOpen()}, &quot;*&quot;); }catch(e){} }
+  window.__hongyingBack = function(){
+    var ex = document.getElementById(&quot;examBackdrop&quot;);
+    if (ex &amp;&amp; ex.classList.contains(&quot;show&quot;)){ var xc = document.getElementById(&quot;examClose&quot;); if (xc) xc.click(); else { ex.classList.remove(&quot;show&quot;); document.body.classList.remove(&quot;locked&quot;); } hyNotify(); return true; }
+    var bd = document.getElementById(&quot;modalBackdrop&quot;);
+    if (bd &amp;&amp; bd.classList.contains(&quot;show&quot;)){ var mc = document.getElementById(&quot;modalClose&quot;); if (mc) mc.click(); else { bd.classList.remove(&quot;show&quot;); document.body.classList.remove(&quot;locked&quot;); } hyNotify(); return true; }
+    return false;
+  };
+  if (window.MutationObserver){
+    var mo = new MutationObserver(hyNotify);
+    [&quot;examBackdrop&quot;, &quot;modalBackdrop&quot;].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) mo.observe(el, {attributes:true, attributeFilter:[&quot;class&quot;]});
+    });
+  }
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe></section>
+
+  <section id="page-lock" class="hidden"><div class="card lockcard"><div class="lock-ico">🔒</div><h3>VIP 已到期</h3><p class="muted">完成今日答题（入市第一课），即可恢复 7 天 VIP 使用时间。</p><button class="btn primary" id="lock-go-quiz" type="button">去答题恢复 VIP</button></div></section>
+
+</div>
+
+<!-- settings sheet -->
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="scrim" id="sheet-scrim"></div>
+  <div class="panelbox" role="dialog" aria-label="定投回放设置">
+    <header><button class="btn" id="sheet-x" aria-label="返回">‹</button><b>设置</b></header>
+    <div class="content">
+      <div class="fgroup">
+        <span class="flabel">外观（白天 / 黑夜）</span>
+        <div class="seg" id="theme-seg">
+          <button class="pill on" data-theme-mode="auto">跟随系统</button>
+          <button class="pill" data-theme-mode="light">☀ 白天</button>
+          <button class="pill" data-theme-mode="dark">🌙 黑夜</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">选好立刻生效、自动记住，全App一起切。</div>
+      </div>
+      <div class="fgroup">
+        <label for="sym-input">比哪几只（最多 3 个）</label>
+        <div class="addrow">
+          <input id="sym-input" type="text" placeholder="输代码 / 英文名 / 中文名，如 英伟达、NVDA、贵州茅台、600519" autocomplete="off" />
+          <button class="btn primary" id="btn-add">添加</button>
+          <div class="suggest" id="suggest"></div>
+        </div>
+        <div class="chips" id="sym-chips" style="margin-top:10px"></div>
+        <div class="small muted" id="sym-msg" style="margin-top:6px"></div>
+        <div style="margin-top:10px" class="seg" id="presets">
+          <button class="pill" data-preset="SPY,QQQ">SPY vs QQQ</button>
+          <button class="pill" data-preset="TQQQ,QQQ">TQQQ vs QQQ</button>
+          <button class="pill" data-preset="TQQQ,SPY">TQQQ vs SPY</button>
+          <button class="pill" data-preset="NVDA,QQQ">NVDA vs QQQ</button>
+          <button class="pill" data-preset="SPY,QQQ,DIA">三大指数 SPY/QQQ/DIA</button>
+        </div>
+        <div class="small muted" style="margin-top:8px">最多同时比 3 个；第一个是首选，其他跟着它的上市时间一起跑。设置里改动先暂存，点「完成」关闭后统一拉取一次。</div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">公司名单（搜公司名字时用）</span>
+        <button class="btn" id="btn-updatelist" style="width:100%">⬇ 手动更新公司名单（美股 + A股最新上市）</button>
+        <div class="small muted" style="margin-top:6px">搜不到某家公司时点这个，把最新上市公司名单拉到手机里。</div>
+        <div class="small muted" id="list-status" style="margin-top:6px"></div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">策略开关（至少开一个）</span>
+        <div class="switchrow">
+          <button class="switchbtn on" id="sw-dca"><span class="dot"></span>定投</button>
+          <button class="switchbtn" id="sw-lump"><span class="dot"></span>一次性</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">定投 = 每月固定买一笔；一次性 = 一开始全买入。可以只开一个，也可以两个一起比。</div>
+        <div class="small muted" id="sw-msg" style="margin-top:6px"></div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">看多细（按天/按周/按月看图；定投都是每月买一次）</span>
+        <div class="seg" id="period-seg">
+          <button class="pill" data-period="1d">日</button>
+          <button class="pill" data-period="1wk">周</button>
+          <button class="pill on" data-period="1mo">月</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">选日/周看得更细，选月跑得更快；定投都是每月买一次。</div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">金额模式</span>
+        <div class="seg" id="mode-seg">
+          <button class="pill on" data-mode="align">两边花一样多的钱</button>
+          <button class="pill" data-mode="separate">各自定额</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">两边花一样多的钱：定投和一次性总共花的钱一样多，比谁赚得多。各自定额：一次性投多少、每月投多少，各填各的，互不影响。</div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">投入币种（金额按什么币种填）</span>
+        <div class="seg" id="amtcur-seg">
+          <button class="pill on" data-amtcur="native">按品种币种</button>
+          <button class="pill" data-amtcur="USD">美元 $</button>
+          <button class="pill" data-amtcur="CNY">人民币 ¥</button>
+        </div>
+        <div class="small muted" id="fx-note" style="margin-top:6px"></div>
+      </div>
+      <div class="fgroup">
+        <label id="dca-amt-label">每月定投金额（美股美元 / A股人民币）</label>
+        <div class="presetrow" id="dca-presets">
+          <button class="pill" data-amt="100">$100</button>
+          <button class="pill on" data-amt="500">$500</button>
+          <button class="pill" data-amt="1000">$1,000</button>
+          <button class="pill" data-amt="5000">$5,000</button>
+        </div>
+        <input type="number" id="dca-custom" min="1" placeholder="自定义每月金额" style="width:100%" />
+        <div class="small muted" style="margin-top:6px">每个月固定买这么多，涨跌都买。</div>
+        <div class="small muted" id="dca-amt-now" style="margin-top:4px"></div>
+      </div>
+      <div class="fgroup" id="lump-group">
+        <label id="lump-amt-label">一次性金额（美股美元 / A股人民币）· 选「各自定额」时才算数</label>
+        <div class="presetrow" id="lump-presets">
+          <button class="pill" data-amt="10000">$1万</button>
+          <button class="pill" data-amt="100000">$10万</button>
+          <button class="pill on" data-amt="342000">$34.2万</button>
+        </div>
+        <input type="number" id="lump-custom" min="1" placeholder="自定义一次性金额" style="width:100%" />
+        <div class="small muted" id="lump-amt-now" style="margin-top:4px"></div>
+        <div class="small muted" style="margin-top:6px">一开始就把这笔钱全买进去，之后不再加钱。选「两边花一样多的钱」时这笔自动按定投总额算，这里填的不算数。</div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">起止日期</span>
+        <div class="range-chips" id="range-chips">
+          <button class="rchip" data-range="all">上市以来</button>
+          <button class="rchip" data-range="10">近10年</button>
+          <button class="rchip" data-range="5">近5年</button>
+          <button class="rchip" data-range="3">近3年</button>
+          <button class="rchip" data-range="1">近1年</button>
+        </div>
+        <div class="rrow">
+          <div class="rlab"><span>开始</span><b id="range-start-lab">—</b></div>
+          <input type="range" class="rslider" id="range-start" aria-label="开始年月" />
+          <div class="rends"><span id="range-min-lab">上市 —</span><span>今天</span></div>
+        </div>
+        <div class="rrow">
+          <div class="rlab"><span>结束</span><b id="range-end-lab">今天</b></div>
+          <input type="range" class="rslider" id="range-end" aria-label="结束年月" />
+          <div class="rends"><span id="range-min-lab2">上市 —</span><span>今天</span></div>
+        </div>
+        <div class="rsummary" id="range-summary">回放区间：<b>—</b></div>
+        <div class="small muted" style="margin-top:6px">拖滑杆选起止年月；点「上市以来」就是从上市跑到今天。</div>
+        <div class="small muted" id="range-note" style="margin-top:6px"></div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">播放速度</span>
+        <div class="seg" id="speed-seg">
+          <button class="pill" data-speed="0.5">0.5×</button>
+          <button class="pill on" data-speed="1">1×</button>
+          <button class="pill" data-speed="2">2×</button>
+          <button class="pill" data-speed="4">4×</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">动画播放的快慢。</div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">导出视频分辨率</span>
+        <div class="seg" id="videores-seg">
+          <button class="pill on" data-vres="device">本机</button>
+          <button class="pill" data-vres="1080x1920">1080×1920 竖屏</button>
+          <button class="pill" data-vres="720x1280">720×1280 竖屏</button>
+          <button class="pill" data-vres="540x960">540×960 竖屏</button>
+          <button class="pill" data-vres="1080x1080">1080×1080 方形</button>
+          <button class="pill" data-vres="1920x1080">1920×1080 横屏</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">导出的视频有多大，默认按你手机屏幕大小。</div>
+        <div class="small muted" id="videores-note" style="margin-top:6px"></div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">导出画质</span>
+        <div class="seg" id="videoq-seg">
+          <button class="pill on" data-vq="orig">原画</button>
+          <button class="pill" data-vq="super">超清</button>
+          <button class="pill" data-vq="high">高清</button>
+          <button class="pill" data-vq="std">标清</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">原画最清晰、文件最大；高清/标清文件小、方便发微信。导出都是 MP4（H.264）。</div>
+        <div class="small muted" id="videoq-note" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <footer><button class="btn primary" id="sheet-done">完成</button></footer>
+  </div>
+  <!-- ============ 我的（个人页） ============ -->
+  
+  <!-- ============ 入市第一课 ============ -->
+  
+  <!-- ============ VIP 到期锁定 ============ -->
+  
+
+</div>
+
+<script>
+"use strict";
+/* ================= 主题：白天 / 黑夜 / 跟随系统 ================= */
+var THEME_LS_KEY = "hongying-theme";
+var themeMode = "dark";
+try{ themeMode = localStorage.getItem(THEME_LS_KEY) || "dark"; }catch(e){}
+if (["light","dark"].indexOf(themeMode) < 0) themeMode = "dark";
+var sysDarkMQ = window.matchMedia("(prefers-color-scheme: dark)");
+function effectiveDark(){
+  if (themeMode === "dark") return true;
+  if (themeMode === "light") return false;
+  return sysDarkMQ.matches;
+}
+function applyTheme(mode, save){
+  themeMode = mode;
+  if (save){ try{ localStorage.setItem(THEME_LS_KEY, mode); }catch(e){} }
+  var root = document.documentElement;
+  if (mode === "light" || mode === "dark"){
+    root.setAttribute("data-theme", mode);
+    root.style.colorScheme = mode;
+  } else {
+    root.removeAttribute("data-theme");
+    root.style.colorScheme = "";
+  }
+  var dark = effectiveDark();
+  // Keep the Android status/navigation bars in step with the page.
+  if (window.AndroidHttp && typeof window.AndroidHttp.setTheme === "function"){
+    try{ window.AndroidHttp.setTheme(dark); }catch(e){}
+  }
+  var labels = { auto:"🌓 跟随系统", light:"☀ 白天", dark:"🌙 黑夜" };
+  var tb = document.getElementById("btn-theme");
+  if (tb) tb.textContent = labels[mode];
+  var seg = document.getElementById("theme-seg");
+  if (seg) seg.querySelectorAll(".pill").forEach(function(p){
+    p.classList.toggle("on", p.getAttribute("data-theme-mode") === mode);
+  });
+  if (typeof window.__hyBroadcastTheme === "function") window.__hyBroadcastTheme(dark);
+  // Canvas/SVG colors are read from CSS vars / effectiveDark at draw time,
+  // so repaint both pages immediately (no reopen needed).
+  if (typeof drawCrcl === "function") drawCrcl();
+  if (typeof dcaReady !== "undefined" && dcaReady && typeof drawFrame === "function") drawFrame();
+  if (typeof window.__hyWlRedrawKline === "function") window.__hyWlRedrawKline();
+}
+var __bt = document.getElementById("btn-theme"); if (__bt) __bt.addEventListener("click", function(){
+  var order = ["auto","light","dark"];
+  applyTheme(order[(order.indexOf(themeMode) + 1) % order.length], true);
+});
+var __ts = document.getElementById("theme-seg"); if (__ts) __ts.addEventListener("click", function(e){
+  var b = e.target.closest("[data-theme-mode]"); if (!b) return;
+  applyTheme(b.getAttribute("data-theme-mode"), true);
+});
+if (sysDarkMQ.addEventListener) sysDarkMQ.addEventListener("change", function(){
+  if (themeMode === "auto") applyTheme("auto", false);
+});
+window.__hyBroadcastTheme = function(dark){
+  document.querySelectorAll(".modframe").forEach(function(f){
+    if (f && f.contentWindow){ try{ f.contentWindow.postMessage({type:"hy-theme", dark:!!dark}, "*"); }catch(e){} }
+  });
+};
+document.querySelectorAll(".modframe").forEach(function(f){
+  f.addEventListener("load", function(){ window.__hyBroadcastTheme(effectiveDark()); });
+});
+applyTheme(themeMode, false);
+
+/* ================= 公共：跨域拉取（多通道兜底） ================= */
+function withTimeout(promise, ms){
+  return Promise.race([promise, new Promise(function(_,rej){ setTimeout(function(){ rej(new Error("timeout")); }, ms); })]);
+}
+/* Async native bridge: AndroidHttp.getAsync runs the HTTP request on a Java
+   background thread and calls back into JS, so the page never freezes while
+   waiting. (The old synchronous get() blocked JS execution for the whole
+   request — up to 15s+25s — which made refresh feel stuck and repeated
+   taps pile up.) The body travels base64-encoded to avoid JS string
+   escaping issues. */
+window.__nativeCb = {};
+var __nativeSeq = 0;
+function nativeGetAsync(url){
+  return new Promise(function(resolve){
+    var id = "cb" + (++__nativeSeq);
+    var done = false;
+    var timer = setTimeout(function(){
+      if (done) return; done = true; delete window.__nativeCb[id]; resolve(null);
+    }, 40000);
+    window.__nativeCb[id] = function(b64){
+      if (done) return; done = true; clearTimeout(timer); delete window.__nativeCb[id];
+      if (b64 == null){ resolve(null); return; }
+      try{
+        var bin = atob(b64);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        resolve(new TextDecoder("utf-8").decode(bytes));
+      }catch(e){ resolve(null); }
+    };
+    try{ window.AndroidHttp.getAsync(url, id); }
+    catch(e){
+      if (!done){ done = true; clearTimeout(timer); delete window.__nativeCb[id]; resolve(null); }
+    }
+  });
+}
+var __fetchInflight = {};
+async function fetchText(url, timeoutMs){
+  timeoutMs = timeoutMs || 20000;
+  /* v1.0.0.42 (D-缓存2): 同 URL 进行中合并，并发只拉一遍 */
+  var __key = url;
+  if (__fetchInflight[__key]) return __fetchInflight[__key];
+  var __p = fetchTextInner(url, timeoutMs);
+  __fetchInflight[__key] = __p;
+  try{ return await __p; } finally{ delete __fetchInflight[__key]; }
+}
+async function fetchTextInner(url, timeoutMs){
+  timeoutMs = timeoutMs || 20000;
+  // 安卓 App 内优先走原生桥（HttpURLConnection，不受 CORS 限制）
+  if (window.AndroidHttp && typeof window.AndroidHttp.getAsync === "function"){
+    var nat = await nativeGetAsync(url);
+    if (nat && nat.length >= 2) return nat;
+  } else if (window.AndroidHttp && typeof window.AndroidHttp.get === "function"){
+    // Legacy synchronous bridge (desktop test stubs only; the app ships
+    // getAsync). Kept as a fallback so injected stubs still work.
+    try{
+      var nt = window.AndroidHttp.get(url);
+      if (nt && nt.length >= 2) return nt;
+    }catch(eNative){ /* fall through to fetch channels */ }
+  }
+  var attempts = [
+    url,
+    "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
+    "https://corsproxy.io/?url=" + encodeURIComponent(url),
+    "https://api.codetabs.com/v1/proxy/?quest=" + encodeURIComponent(url)
+  ];
+  var lastErr = null;
+  for (var i=0;i<attempts.length;i++){
+    try{
+      var r = await withTimeout(fetch(attempts[i], {headers:{}}), timeoutMs);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      var t = await r.text();
+      if (!t || t.length < 2) throw new Error("empty");
+      return t;
+    }catch(e){ lastErr = e; }
+  }
+  throw lastErr || new Error("fetch failed");
+}
+async function fetchJSON(url, timeoutMs){
+  var t = await fetchText(url, timeoutMs);
+  return JSON.parse(t);
+}
+/* EM-BEGIN 东方财富备选数据源（国内直连，不用梯子）
+   Yahoo 在国内直连基本拉不到，所以每个行情请求先试 Yahoo（短超时），
+   失败自动切东方财富美股接口，两个都失败才走本地缓存/暂缺。
+   字段语义（已用真实响应核对）：
+   - K线 push2his /api/qt/stock/kline/get：data.klines 是 CSV 字符串数组，
+     fields2 顺序 f51日期,f52开,f53收,f54高,f55低,...，价格是明文小数；
+     klt 101日/102周/103月；fqt 0不复权 1前复权 2后复权；
+     单次最多返回 460 根（smplmt），完整历史按 end 日期分段往前拉。
+   - 快照 push2 /api/qt/stock/get：f43 最新价是缩放整数，实际价 = f43 / 10^f59
+     （f59 小数位，美股实测为 3，如 48270/1000=48.27）；f84 总股本（股）；
+     f116 总市值（美元，实测 = 最新价 × 总股本）。
+   - secid 市场号：105 纳斯达克、106 纽交所、107 美交所；代码→secid 先查
+     searchapi 搜索接口的 QuoteID，查不到依次试 105/106/107 并用 f57 校验，
+     命中的 secid 存 localStorage。 */
+var EM_UT = "fa5fd1943c7b386f172d6893dbfba10b";
+var EM_SUGGEST_TOKEN = "D43BF722C8E33BDC906FB84D85E326E8";
+var EM_SECID_LS_KEY = "hongying-em-secid-v1";
+function emStripJSONP(t){
+  if (typeof t !== "string") return t;
+  var s = t.trim();
+  if (s.charAt(0) === "{" || s.charAt(0) === "[") return s;
+  var a = s.indexOf("("), b = s.lastIndexOf(")");
+  if (a >= 0 && b > a) return s.slice(a + 1, b);
+  return s;
+}
+async function emFetchJSON(url, timeoutMs){
+  var t = await withTimeout(fetchText(url, timeoutMs || 20000), (timeoutMs || 20000) + 5000);
+  return JSON.parse(emStripJSONP(t));
+}
+function emSecidCacheGet(sym){
+  try{ var m = JSON.parse(localStorage.getItem(EM_SECID_LS_KEY) || "{}"); return m[sym] || null; }catch(e){ return null; }
+}
+function emSecidCacheSet(sym, secid){
+  try{
+    var m = JSON.parse(localStorage.getItem(EM_SECID_LS_KEY) || "{}");
+    m[sym] = secid;
+    localStorage.setItem(EM_SECID_LS_KEY, JSON.stringify(m));
+  }catch(e){}
+}
+async function emStockGet(secid){
+  var fields = "f43,f44,f45,f46,f47,f48,f57,f58,f59,f60,f84,f85,f86,f116,f117,f162,f164,f168";
+  var hosts = ["https://push2.eastmoney.com", "https://push2delay.eastmoney.com"];
+  for (var i = 0; i < hosts.length; i++){
+    try{
+      var j = await emFetchJSON(hosts[i] + "/api/qt/stock/get?secid=" + encodeURIComponent(secid) + "&ut=" + EM_UT + "&fields=" + fields, 15000);
+      if (j && j.data && j.data.f57) return j.data;
+    }catch(e){ /* try next host */ }
+  }
+  return null;
+}
+/* Parse a stock/get data object. Returns null on anything implausible —
+   a wrong-magnitude price must never reach the page. */
+function emParseQuote(d){
+  if (!d || d.f43 == null) return null;
+  var raw = Number(d.f43);
+  if (!isFinite(raw) || raw <= 0) return null;
+  var dec = (d.f59 != null && isFinite(Number(d.f59))) ? Number(d.f59) : 2;
+  var price = (raw % 1 !== 0) ? raw : raw / Math.pow(10, dec);
+  if (!(price > 0) || price > 1e6) return null;
+  var shares = (d.f84 != null && isFinite(Number(d.f84)) && Number(d.f84) > 0) ? Number(d.f84) : null;
+  var cap = (d.f116 != null && isFinite(Number(d.f116)) && Number(d.f116) > 0) ? Number(d.f116) : null;
+  if (shares && cap){
+    var implied = price * shares;
+    if (Math.abs(implied - cap) / cap > 0.05) cap = null; // inconsistent: drop cap, keep price/shares
+  }
+  if (shares && (shares < 1e5 || shares > 1e12)) shares = null;
+  return { price: price, shares: shares, cap: cap, code: d.f57 || null, name: d.f58 || null,
+           time: (d.f86 != null && isFinite(Number(d.f86)) && Number(d.f86) > 0) ? Number(d.f86) * 1000 : null };
+}
+/* Eastmoney display names (f58) learned while resolving secids, so A-share
+   codes outside the built-in NAMES table still show their Chinese name. */
+var EM_NAME_LS_KEY = "hongying-em-name-v1";
+function emNameCacheGet(sym){
+  try{ var m = JSON.parse(localStorage.getItem(EM_NAME_LS_KEY) || "{}"); return m[sym] || null; }catch(e){ return null; }
+}
+function emNameCacheSet(sym, name){
+  if (!name) return;
+  try{
+    var m = JSON.parse(localStorage.getItem(EM_NAME_LS_KEY) || "{}");
+    m[sym] = name;
+    localStorage.setItem(EM_NAME_LS_KEY, JSON.stringify(m));
+  }catch(e){}
+}
+/* Preferred Eastmoney market for a 6-digit A-share code: 6/9/5 -> Shanghai
+   (1), 0/3/2/1/4/8 -> Shenzhen/Beijing (0). Some codes exist on both
+   (000001 = 平安银行 on SZ, 上证指数 on SH), so probing tries the
+   preferred market first, then the other. */
+function emAShareMarkets(sym){
+  var c = sym.charAt(0);
+  return (c === "6" || c === "9" || c === "5") ? ["1", "0"] : ["0", "1"];
+}
+async function emResolveSecid(sym){
+  var cached = emSecidCacheGet(sym);
+  if (cached) return cached;
+  var aShare = isAShare(sym);
+  var wantMarkets = aShare ? emAShareMarkets(sym) : ["105","106","107"];
+  try{
+    var j = await emFetchJSON("https://searchapi.eastmoney.com/api/suggest/get?input=" + encodeURIComponent(sym) + "&type=14&token=" + EM_SUGGEST_TOKEN + "&count=8", 12000);
+    var rows = (j && j.QuotationCodeTable && j.QuotationCodeTable.Data) || [];
+    var cands = [];
+    for (var i = 0; i < rows.length; i++){
+      var r = rows[i];
+      if (!r || r.Code !== sym || !r.QuoteID) continue;
+      if (aShare){
+        if (wantMarkets.indexOf(String(r.MktNum)) >= 0) cands.push(r);
+      } else if (r.Classify === "UsStock" && wantMarkets.indexOf(String(r.MktNum)) >= 0){
+        cands.push(r);
+      }
+    }
+    cands.sort(function(a, b){ return wantMarkets.indexOf(String(a.MktNum)) - wantMarkets.indexOf(String(b.MktNum)); });
+    if (cands.length){
+      emSecidCacheSet(sym, cands[0].QuoteID);
+      if (cands[0].Name) emNameCacheSet(sym, cands[0].Name);
+      return cands[0].QuoteID;
+    }
+  }catch(e){ /* fall through to probing */ }
+  for (var k = 0; k < wantMarkets.length; k++){
+    var secid = wantMarkets[k] + "." + sym;
+    var d = await emStockGet(secid);
+    if (d && d.f57 === sym){
+      emSecidCacheSet(sym, secid);
+      if (d.f58) emNameCacheSet(sym, d.f58);
+      return secid;
+    }
+  }
+  throw new Error("em secid not found for " + sym);
+}
+async function emFetchQuote(sym, refPrice){
+  var secid = await emResolveSecid(sym);
+  var d = await emStockGet(secid);
+  var q = emParseQuote(d);
+  if (!q) throw new Error("em quote empty");
+  if (q.code && q.code !== sym) throw new Error("em quote code mismatch");
+  if (refPrice && refPrice > 0){
+    var r = q.price / refPrice;
+    if (r > 10 || r < 0.1) throw new Error("em price magnitude mismatch");
+  }
+  q.secid = secid;
+  return q;
+}
+function emParseKlineRows(klines){
+  var rows = [];
+  (klines || []).forEach(function(line){
+    var p = String(line).split(",");
+    if (p.length < 5) return;
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(p[0].trim());
+    if (!m) return;
+    var close = parseFloat(p[2]), high = parseFloat(p[3]);
+    if (!(close > 0) || !isFinite(close)) return;
+    rows.push({
+      t: new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])),
+      p: close,
+      h: (isFinite(high) && high > 0) ? high : close
+    });
+  });
+  rows.sort(function(a, b){ return a.t - b.t; });
+  return rows;
+}
+function emDayStr(d){
+  return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+}
+/* Full-history K-line, segmented: each response holds at most 460 bars, so
+   walk `end` backwards until dktotal is covered or a short page arrives. */
+async function emFetchKline(secid, klt, fqt, begOpt){
+  var all = [], seen = {}, end = "20500101", total = null;
+  var beg0 = begOpt || "0";
+  for (var seg = 0; seg < 30; seg++){
+    var url = "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=" + encodeURIComponent(secid) +
+      "&ut=" + EM_UT + "&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61" +
+      "&klt=" + klt + "&fqt=" + fqt + "&beg=" + beg0 + "&end=" + end + "&smplmt=460&lmt=1000000";
+    var j = await emFetchJSON(url, 20000);
+    var data = j && j.data;
+    var klines = (data && data.klines) || [];
+    if (data && data.dktotal != null && isFinite(Number(data.dktotal))) total = Number(data.dktotal);
+    if (!klines.length) break;
+    var rows = emParseKlineRows(klines);
+    if (!rows.length) break;
+    var added = 0;
+    rows.forEach(function(r){
+      var k = r.t.getTime();
+      if (!seen[k]){ seen[k] = 1; all.push(r); added++; }
+    });
+    if (total != null && all.length >= total) break;
+    if (klines.length < 460) break;
+    if (added === 0) break;
+    end = emDayStr(new Date(rows[0].t.getTime() - 86400000));
+  }
+  all.sort(function(a, b){ return a.t - b.t; });
+  return all;
+}
+/* Single-page K-line for a bounded date range (used to fetch the raw
+   close of one bar date for adjustment-factor conversion). */
+async function emFetchKlineRange(secid, klt, fqt, beg, end){
+  var url = "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=" + encodeURIComponent(secid) +
+    "&ut=" + EM_UT + "&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61" +
+    "&klt=" + klt + "&fqt=" + fqt + "&beg=" + beg + "&end=" + end;
+  var j = await emFetchJSON(url, 20000);
+  return emParseKlineRows((j && j.data && j.data.klines) || []);
+}
+/* Adjusted series for 定投回放： 后复权 (fqt=2) is an affine adjustment —
+   its ratio equals the "dividends taken as cash, not reinvested" return,
+   NOT Yahoo adjclose's reinvested return (verified by hand on 002242:
+   后复权 3.24x = cash-dividend return, reinvested ≈ 5.13x). A-shares now
+   use emFetchSeriesReinvest below; this stays as the A-share fallback
+   when dividend events cannot be fetched, and as the US EM fallback. */
+async function emFetchSeries(sym, period){
+  var klt = period === "1d" ? 101 : period === "1wk" ? 102 : 103;
+  var secid = await emResolveSecid(sym);
+  var rows = await emFetchKline(secid, klt, 2);
+  if (rows.length < 2) throw new Error("em too few bars");
+  var last = rows[rows.length - 1];
+  if (Date.now() - last.t.getTime() > 120 * 86400000) throw new Error("em series stale");
+  return rows.map(function(r){ return { t: r.t, p: r.p }; });
+}
+/* ---- A股分红再投复权（自算，Yahoo adjclose 同法） ----
+   A股序列 = 不复权 K线 (fqt=0) × 自算乘法复权因子，与美股 Yahoo
+   adjclose 统一为「分红再投」口径。因子按 Yahoo 同法：
+   除息因子 = 1 - 每股现金分红（税前）/ 除息前一交易日不复权收盘；
+   送转因子 = 1/(1+送转比例）。因子作用于除息日之前的价格，最新价
+   因子 = 1（末根复权价 = 实际价，与 adjclose 一致）。
+   事件来自东财 datacenter RPT_SHAREBONUS_DET（除息日 / 每10股派息 /
+   每10股送转），除息前收盘用日线不复权小区间拉取；算好的因子按代码
+   缓存本地（7 天）。事件拉不到/解析失败时调用方回退后复权并在来源行
+   标注「后复权（分红拿现金）」，绝不编数。配股不在此报表内，有配股
+   的股票因子会漏配股调整（已知限制）。 */
+var EM_SRC_REINVEST = "东方财富·分红再投（自算）";
+var EM_SRC_HFQ = "东方财富·后复权（分红拿现金）";
+var EM_BONUS_LS_KEY = "hongying-em-bonus-v1";
+var EM_BONUS_TTL = 7 * 86400000;
+function emBonusCacheGet(sym){
+  try{
+    var m = JSON.parse(localStorage.getItem(EM_BONUS_LS_KEY) || "{}");
+    var c = m[sym];
+    if (c && Array.isArray(c.ev) && c.ev.length) return c;
+  }catch(e){}
+  return null;
+}
+function emBonusCacheSet(sym, ev){
+  try{
+    var m = JSON.parse(localStorage.getItem(EM_BONUS_LS_KEY) || "{}");
+    m[sym] = { at: Date.now(), ev: ev };
+    localStorage.setItem(EM_BONUS_LS_KEY, JSON.stringify(m));
+  }catch(e){}
+}
+function emParseBonusRows(rows){
+  var now = Date.now(), byDay = {};
+  (rows || []).forEach(function(r){
+    if (!r || !r.EX_DIVIDEND_DATE) return;
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(r.EX_DIVIDEND_DATE));
+    if (!m) return;
+    var t = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
+    if (t > now) return; // announced but not yet ex-div
+    var div10 = Number(r.PRETAX_BONUS_RMB);
+    var ratio10 = Number(r.BONUS_IT_RATIO);
+    if (!isFinite(ratio10)){
+      var b = Number(r.BONUS_RATIO), it = Number(r.IT_RATIO);
+      ratio10 = (isFinite(b) ? b : 0) + (isFinite(it) ? it : 0);
+    }
+    var div = isFinite(div10) && div10 > 0 ? div10 / 10 : 0;
+    var ratio = isFinite(ratio10) && ratio10 > 0 ? ratio10 / 10 : 0;
+    if (!(div > 0) && !(ratio > 0)) return;
+    var k = emDayStr(new Date(t));
+    if (!byDay[k]) byDay[k] = { t: t, div: 0, ratio: 0 };
+    byDay[k].div += div; byDay[k].ratio += ratio;
+  });
+  return Object.keys(byDay).map(function(k){ return byDay[k]; }).sort(function(a, b){ return a.t - b.t; });
+}
+async function emFetchBonusEventsRaw(sym){
+  var cols = "SECURITY_CODE,EX_DIVIDEND_DATE,PRETAX_BONUS_RMB,BONUS_RATIO,IT_RATIO,BONUS_IT_RATIO,ASSIGN_PROGRESS";
+  var urls = [
+    "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_SHAREBONUS_DET&columns=" + cols + "&filter=(SECURITY_CODE%3D%22" + sym + "%22)&pageNumber=1&pageSize=500&sortColumns=EX_DIVIDEND_DATE&sortTypes=1",
+    "https://datacenter.eastmoney.com/securities/api/data/v1/get?reportName=RPT_SHAREBONUS_DET&columns=" + cols + "&filter=(SECURITY_CODE%3D%22" + sym + "%22)&pageNumber=1

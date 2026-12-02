@@ -241,6 +241,11 @@ footer.page{margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6}
 .wl-sec-title{font-size:16px;font-weight:800}
 .wl-sec-sum{flex:1;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wl-sec-chev{color:var(--muted);font-size:14px}
+/* v1.0.0.52 第44项：大盘指数单独一行小条放名单上方 */
+.wl-index-strip-wrap{margin-bottom:10px}
+.wl-index-strip{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 12px;min-height:36px;color:var(--ink);white-space:nowrap}
+.wl-index-strip-title{font-size:13.5px;font-weight:800;flex:0 0 auto}
+.wl-index-strip-sum{flex:1;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wl-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .wl-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 11px;cursor:pointer}
 .wl-card-top{display:flex;align-items:flex-start;gap:8px}
@@ -267,8 +272,6 @@ footer.page{margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6}
 .wl-chip-flat{border-color:var(--muted);color:var(--muted)}
 .wl-chip-na{color:var(--muted)}
 .wl-chip-hit{border-color:#f5a623;color:#f5a623;font-weight:800}
-.wl-card-flip{border-color:#f5a623;box-shadow:0 0 0 1.5px #f5a623 inset}
-.wl-flip-badge{display:inline-block;margin-left:6px;background:#f5a623;color:#1a1200;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;vertical-align:2px}
 .wl-chip-flipbadge{display:inline-block;background:#f5a623;color:#fff;font-size:10px;font-weight:800;border-radius:999px;padding:0 5px;margin-left:4px;line-height:1.6}
 .wl-c-red{color:#ff4b42}
 .wl-c-green{color:#2fce8f}
@@ -812,7 +815,8 @@ body.frame-full-open{overflow:hidden}
 .wl-zonemenu{position:absolute;right:8px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:var(--shadow)}
 .wl-zonemenu button{display:block;width:100%;background:none;border:none;color:var(--ink);font-size:13px;text-align:left;padding:8px 14px;cursor:pointer;border-radius:7px;min-height:0}
 .wl-zonemenu button:hover{background:var(--panel2)}
-.wl-vtag{display:inline-block;font-size:10px;font-weight:700;color:#fbbf24;border:1px solid rgba(251,191,36,.55);border-radius:4px;padding:1px 4px;line-height:1.4;margin-left:5px;vertical-align:2px}
+/* v1.0.0.53 第47项 优质股金盾「优」徽缩小（照样板 value-icon-sample2.html .you 逐值：18x20 与角标同高、名字同行居中） */
+.wl-ybadge{flex:0 0 auto;width:18px;height:20px;background:linear-gradient(160deg,#ffd964,#f0a81c 60%,#c47f08);clip-path:polygon(50% 0,100% 12%,100% 55%,50% 100%,0 55%,0 12%);color:#4a2f00;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding-bottom:2px;line-height:1;margin-left:5px;vertical-align:-1px}
 .wl-empty{text-align:center;color:var(--muted);font-size:13px;padding:26px 0}
 #wl-sections{position:relative}
 /* 搜索弹窗（第27项） */
@@ -823,9 +827,4 @@ body.frame-full-open{overflow:hidden}
 .wl-search-nm{flex:1;min-width:0}
 .wl-search-n1{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wl-search-n2{font-size:11px;color:var(--muted);margin-top:2px}
-.wl-search-pr{text-align:right;min-width:70px;margin-right:8px}
-.wl-search-p1{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
-.wl-search-pct{font-size:11.5px;font-variant-numeric:tabular-nums;margin-top:1px}
-.wl-search-add{flex:none;min-width:64px;min-height:36px;border-radius:8px;border:1.5px solid var(--accent);color:var(--accent);background:transparent;font-size:13px;font-weight:700;padding:0 10px}
-.wl-search-add.in{border-color:var(--line);color:var(--muted)}
-.wl-search-empty{padding:22px 0;text-align:center;color:var(--muted);font-size:13px}
+.wl-search-pr{t

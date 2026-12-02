@@ -1,3 +1,10 @@
+       var nowDot = el(&quot;circle&quot;, { r: 5, fill: cssVar(&quot;--orange&quot;) || &quot;#f5a623&quot;, stroke: cssVar(&quot;--card&quot;) || &quot;#101828&quot;, &quot;stroke-width&quot;: 1.5 });
+        var nowLabel = el(&quot;text&quot;, { y: PB + 24, &quot;text-anchor&quot;: &quot;middle&quot;, fill: cssVar(&quot;--orange&quot;) || &quot;#f5a623&quot;, &quot;font-size&quot;: 13, &quot;font-weight&quot;: 700 });
+        svg.appendChild(nowLine);
+        svg.appendChild(nowDot);
+        svg.appendChild(nowLabel);
+
+        // Cards
         var cardsBox = document.getElementById(&quot;cards&quot;);
         var cardEls = {};
         PHASES.forEach(function (p) {
@@ -990,12 +997,8 @@
                   &lt;div class=&quot;entry vercard&quot; id=&quot;verCard&quot;&gt;
             &lt;span class=&quot;entry-main&quot;&gt;
               &lt;span class=&quot;entry-title&quot;&gt;🔄 版本更新 &lt;span class=&quot;ver-badge&quot; id=&quot;verBadge&quot; hidden&gt;有新版&lt;/span&gt;&lt;/span&gt;
-              &lt;span class=&quot;entry-sub&quot; id=&quot;verCur&quot;&gt;当前版本 v1.0.0.51（52）&lt;/span&gt;
+              &lt;span class=&quot;entry-sub&quot; id=&quot;verCur&quot;&gt;当前版本 v1.0.0.53（54）&lt;/span&gt;
               &lt;span class=&quot;entry-sub&quot; id=&quot;verLatest&quot;&gt;已是最新版&lt;/span&gt;
               &lt;span class=&quot;entry-sub&quot; id=&quot;verNotes&quot; hidden&gt;&lt;/span&gt;
             &lt;/span&gt;
-            &lt;button class=&quot;ver-btn&quot; id=&quot;verBtn&quot; type=&quot;button&quot; hidden&gt;下载更新&lt;/button&gt;
-          &lt;/div&gt;
-&lt;/nav&gt;
-
-        &lt;p class=&quot;foot-note&quot;&gt;&lt;b&gt;积分来源：&lt;/b&gt;答题奖励（答对1题 +10 积分，全对 200 分）· 使用时长 · 使用次数&lt;br /&gt;红钻会员（QQ秀会员）1000 分开通 30 天，装扮随便穿；VIP（功能会员）1000 分续 30 天，会员期间功能无限用。&lt;/p&gt;
+ 

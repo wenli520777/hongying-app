@@ -1,3 +1,25 @@
+
+        --red: #f26d6d;
+        --gold-bg: #241a08;
+        --gold-line: #8a6420;
+      }
+      html[data-theme=&quot;light&quot;] {
+        --bg: #eef1f7;
+        --card: #ffffff;
+        --card-2: #f4f6fb;
+        --line: #d7deeb;
+        --text: #131a29;
+        --muted: #5b6a84;
+        --cyan: #0e7fd6;
+        --orange: #b97e14;
+        --green: #0a8f5b;
+        --red: #d43a31;
+        --gold-bg: #fdf3d7;
+        --gold-line: #c9a227;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
         margin: 0;
         background: var(--bg);
         color: var(--text);
@@ -1153,10 +1175,4 @@
 
         // Movable &quot;now&quot; line + dot + label
         var nowLine = el(&quot;line&quot;, { y1: 14, y2: PB, stroke: cssVar(&quot;--orange&quot;) || &quot;#f5a623&quot;, &quot;stroke-width&quot;: 1.6 });
-        var nowDot = el(&quot;circle&quot;, { r: 5, fill: cssVar(&quot;--orange&quot;) || &quot;#f5a623&quot;, stroke: cssVar(&quot;--card&quot;) || &quot;#101828&quot;, &quot;stroke-width&quot;: 1.5 });
-        var nowLabel = el(&quot;text&quot;, { y: PB + 24, &quot;text-anchor&quot;: &quot;middle&quot;, fill: cssVar(&quot;--orange&quot;) || &quot;#f5a623&quot;, &quot;font-size&quot;: 13, &quot;font-weight&quot;: 700 });
-        svg.appendChild(nowLine);
-        svg.appendChild(nowDot);
-        svg.appendChild(nowLabel);
-
-        // Cards
+ 
