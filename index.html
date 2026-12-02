@@ -4843,1372 +4843,991 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
         return lv;
       }
       /* 拥有判定：造型/发型共用同一张图，买其一即拥有该图 */
-openAvatarCrop(img); };
-          img.onerror = function(){ toast(&quot;这张图读不了，换一张试试&quot;); };
-          img.src = reader.result;
-        };
-        reader.onerror = function(){ toast(&quot;读取失败，再试一次&quot;); };
-        reader.readAsDataURL(file);
-      }
-      /* 头像裁剪：方框里拖动选位置、滑杆缩放，确认后才保存（不再整图直接当头像） */
-      function openAvatarCrop(img){
-        var html = &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;&#x27;
-          + &quot;&lt;h3&gt;裁剪头像&lt;/h3&gt;&lt;p&gt;拖动图片选位置，拉滑杆缩放，方框里就是头像。&lt;/p&gt;&quot;
-          + &#x27;&lt;div class=&quot;crop-box&quot; id=&quot;cropBox&quot;&gt;&lt;img id=&quot;cropImg&quot; alt=&quot;&quot; /&gt;&lt;/div&gt;&#x27;
-          + &#x27;&lt;div class=&quot;crop-ctl&quot;&gt;&lt;span&gt;缩放&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;cropZoom&quot; min=&quot;100&quot; max=&quot;400&quot; step=&quot;1&quot; value=&quot;100&quot; /&gt;&lt;/div&gt;&#x27;
-          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn btn-red&quot; type=&quot;button&quot; id=&quot;cropOk&quot;&gt;就用这个&lt;/button&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; id=&quot;cropCancel&quot;&gt;取消&lt;/button&gt;&lt;/div&gt;&#x27;;
-        openSheet(html);
-        bindClose();
-        var box = $(&quot;cropBox&quot;), im = $(&quot;cropImg&quot;);
-        im.src = img.src;
-        var BW = 260;
-        var scale0 = Math.max(BW / img.width, BW / img.height);
-        var zoom = 1, ox = (BW - img.width * scale0) / 2, oy = (BW - img.height * scale0) / 2;
-        function clampCrop(){
-          var sc = scale0 * zoom;
-          ox = Math.min(0, Math.max(BW - img.width * sc, ox));
-          oy = Math.min(0, Math.max(BW - img.height * sc, oy));
-        }
-        function applyCrop(){
-          var sc = scale0 * zoom;
-          im.style.width = (img.width * sc) + &quot;px&quot;;
-          im.style.height = (img.height * sc) + &quot;px&quot;;
-          im.style.left = ox + &quot;px&quot;;
-          im.style.top = oy + &quot;px&quot;;
-        }
-        clampCrop(); applyCrop();
-        var drag = null;
-        box.addEventListener(&quot;pointerdown&quot;, function(e){
-          drag = { x: e.clientX, y: e.clientY, ox0: ox, oy0: oy };
-          try{ box.setPointerCapture(e.pointerId); }catch(err){}
-          e.preventDefault();
-        });
-        box.addEventListener(&quot;pointermove&quot;, function(e){
-          if (!drag) return;
-          ox = drag.ox0 + (e.clientX - drag.x);
-          oy = drag.oy0 + (e.clientY - drag.y);
-          clampCrop(); applyCrop();
-        });
-        function endCropDrag(){ drag = null; }
-        box.addEventListener(&quot;pointerup&quot;, endCropDrag);
-        box.addEventListener(&quot;pointercancel&quot;, endCropDrag);
-        $(&quot;cropZoom&quot;).addEventListener(&quot;input&quot;, function(){
-          zoom = (parseInt(this.value, 10) || 100) / 100;
-          clampCrop(); applyCrop();
-        });
-        $(&quot;cropCancel&quot;).addEventListener(&quot;click&quot;, function(){ closeSheet(); });
-        $(&quot;cropOk&quot;).addEventListener(&quot;click&quot;, function(){
-          var sc = scale0 * zoom;
-          var sx = -ox / sc, sy = -oy / sc, side = BW / sc;
-          var size = 256, q = 0.85, url = &quot;&quot;;
-          for (var t=0;t&lt;6;t++){
-            var cv = document.createElement(&quot;canvas&quot;);
-            cv.width = size; cv.height = size;
-            var ctx = cv.getContext(&quot;2d&quot;);
-            ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
-            url = cv.toDataURL(&quot;image/jpeg&quot;, q);
-            if (url.length &lt;= 200*1024) break;
-            if (q &gt; 0.5) q -= 0.15; else size = Math.floor(size*0.75);
+      function isOwned(id){
+        if (state.owned.indexOf(id) &gt;= 0) return true;
+        if (isFounder() &amp;&amp; ITEMS[id] &amp;&amp; ITEMS[id].tab === &quot;title&quot;) return true;
+        var it = ITEMS[id];
+        if (it &amp;&amp; it.img){
+          for (var i=0;i&lt;state.owned.length;i++){
+            var o = ITEMS[state.owned[i]];
+            if (o &amp;&amp; o.img === it.img) return true;
           }
-          state.avatarImg = url;
-          state.avatarMode = &quot;photo&quot;;
-          save(); renderProfile(); closeSheet(); toast(&quot;头像已更换&quot;);
+        }
+        return false;
+      }
+      function isDirty(){
+        if (tryon.charImg !== state.equipped.charImg || tryon.charItem !== state.equipped.charItem) return true;
+        for (var i=0;i&lt;SLOT_KEYS.length;i++){ if (tryon[SLOT_KEYS[i]] !== state.equipped[SLOT_KEYS[i]]) return true; }
+        return false;
+      }
+      function unboughtWornRaw(){
+        var list = [];
+        if (tryon.charItem &amp;&amp; !isOwned(tryon.charItem)) list.push(tryon.charItem);
+        SLOT_KEYS.forEach(function(k){
+          var id = tryon[k];
+          if (id &amp;&amp; !isOwned(id)) list.push(id);
+        });
+        return list;
+      }
+      /* 红钻生效中：未购买的装扮随便穿，保存不结算 */
+      function unboughtWorn(){
+        return redActive() ? [] : unboughtWornRaw();
+      }
+      function itemGenderOK(it){
+        var mine = state.gender === &quot;female&quot; ? &quot;f&quot; : &quot;m&quot;;
+        /* 造型/发型（人物整图）严格按性别：选男只显示男生、选女只显示女生，绝不混排 */
+        if (it.slot === &quot;char&quot;) return it.g === mine;
+        /* 场景/饰品/特效/称号为通用商品，不受性别影响 */
+        return it.g === &quot;all&quot; || it.g === mine;
+      }
+
+      /* ================= 小工具 ================= */
+      var $ = function(id){ return document.getElementById(id); };
+      var COIN = &#x27;&lt;svg class=&quot;coin&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot; fill=&quot;#f2b33d&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;7&quot; fill=&quot;none&quot; stroke=&quot;#b97e14&quot; stroke-width=&quot;1.6&quot;/&gt;&lt;path d=&quot;M12 8.2l1.2 2.4 2.6.4-1.9 1.9.5 2.6L12 14.2l-2.4 1.3.5-2.6-1.9-1.9 2.6-.4z&quot; fill=&quot;#b97e14&quot;/&gt;&lt;/svg&gt;&#x27;;
+      var toastTimer = null;
+      function toast(msg){
+        var t = $(&quot;toast&quot;); t.textContent = msg; t.classList.add(&quot;show&quot;);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function(){ t.classList.remove(&quot;show&quot;); }, 2200);
+      }
+      function openSheet(html){
+        $(&quot;sheetBox&quot;).innerHTML = html;
+        $(&quot;overlay&quot;).classList.add(&quot;open&quot;);
+      }
+      function closeSheet(){ $(&quot;overlay&quot;).classList.remove(&quot;open&quot;); $(&quot;sheetBox&quot;).innerHTML = &quot;&quot;; }
+      $(&quot;overlay&quot;).addEventListener(&quot;click&quot;, function(e){ if(e.target === $(&quot;overlay&quot;)) closeSheet(); });
+      function bindClose(){
+        var btns = $(&quot;sheetBox&quot;).querySelectorAll(&quot;[data-close]&quot;);
+        for (var i=0;i&lt;btns.length;i++) btns[i].addEventListener(&quot;click&quot;, closeSheet);
+      }
+
+      /* ================= 特效粒子（CSS 动画） ================= */
+      var FX_SHAPES = {
+        star: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z&quot; fill=&quot;FILL&quot;/&gt;&lt;/svg&gt;&#x27;,
+        heart: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M12 21 C4 15.5 2 10.8 4.6 6.9 C6.6 3.9 10.7 4 12 7 C13.3 4 17.4 3.9 19.4 6.9 C22 10.8 20 15.5 12 21 Z&quot; fill=&quot;FILL&quot;/&gt;&lt;/svg&gt;&#x27;,
+        bubble: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot; fill=&quot;rgba(170,225,250,.30)&quot; stroke=&quot;rgba(255,255,255,.85)&quot; stroke-width=&quot;1.6&quot;/&gt;&lt;circle cx=&quot;8&quot; cy=&quot;8&quot; r=&quot;2.6&quot; fill=&quot;#ffffff&quot; opacity=&quot;.9&quot;/&gt;&lt;/svg&gt;&#x27;,
+        petal: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M12 2 Q21 9 12 22 Q3 9 12 2 Z&quot; fill=&quot;FILL&quot;/&gt;&lt;/svg&gt;&#x27;,
+        snow: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;g stroke=&quot;FILL&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot;&gt;&lt;path d=&quot;M12 2v20M3.5 7l17 10M20.5 7l-17 10&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;&#x27;,
+        note: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z&quot; fill=&quot;FILL&quot;/&gt;&lt;/svg&gt;&#x27;,
+        leaf: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M6.05 8.05c-2.73 2.73-2.73 7.15-.02 9.88 1.47-3.4 4.09-6.24 7.36-7.93-2.77 2.34-4.71 5.61-5.39 9.32 2.6 1.23 5.8.78 7.95-1.37C19.43 14.47 20 4 20 4S9.53 4.57 6.05 8.05z&quot; fill=&quot;FILL&quot;/&gt;&lt;/svg&gt;&#x27;,
+        gem: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M7 3h10l4 6-9 12L3 9z&quot; fill=&quot;FILL&quot;/&gt;&lt;/svg&gt;&#x27;,
+        moon: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z&quot; fill=&quot;FILL&quot;/&gt;&lt;/svg&gt;&#x27;,
+        clover: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;circle cx=&quot;8.5&quot; cy=&quot;8.5&quot; r=&quot;4.8&quot; fill=&quot;FILL&quot;/&gt;&lt;circle cx=&quot;15.5&quot; cy=&quot;8.5&quot; r=&quot;4.8&quot; fill=&quot;FILL&quot;/&gt;&lt;circle cx=&quot;8.5&quot; cy=&quot;15.5&quot; r=&quot;4.8&quot; fill=&quot;FILL&quot;/&gt;&lt;circle cx=&quot;15.5&quot; cy=&quot;15.5&quot; r=&quot;4.8&quot; fill=&quot;FILL&quot;/&gt;&lt;/svg&gt;&#x27;
+      };
+      /* spec = { shape, colors[2], motion: twinkle/fall/float }，位置按运动方式铺满全场 */
+      function fxHTML(spec, mini){
+        var shape = FX_SHAPES[spec.shape] || FX_SHAPES.star;
+        var pos, sizes, clsList;
+        if (spec.motion === &quot;twinkle&quot;){
+          pos = [[6,10],[20,26],[12,52],[84,8],[70,20],[90,44],[78,64],[30,78],[58,88],[44,6],[94,80],[4,84]];
+          sizes = mini ? [11,8,9,10,8,9] : [17,12,14,18,12,15,13,16,12,14,13,15];
+          clsList = [&quot;a-twinkle&quot;,&quot;a-twinkle2&quot;];
+        } else if (spec.motion === &quot;fall&quot;){
+          pos = [[8,6],[24,38],[42,72],[60,20],[78,55],[92,88],[16,45],[52,12],[70,80],[34,64]];
+          sizes = mini ? [10,8,9,8] : [15,12,14,11,15,12,13,11,14,12];
+          clsList = [&quot;a-fall&quot;,&quot;a-fall2&quot;,&quot;a-fall3&quot;];
+        } else { /* float */
+          pos = [[7,78],[19,30],[32,58],[45,12],[57,86],[70,42],[83,68],[93,22],[14,88]];
+          sizes = mini ? [12,10,11,10] : [20,15,18,14,19,15,16,14,17];
+          clsList = [&quot;a-float&quot;,&quot;a-float2&quot;,&quot;a-float3&quot;];
+        }
+        var html = &quot;&quot;;
+        pos.forEach(function(p, i){
+          var s = shape.replace(/FILL/g, spec.colors[i % spec.colors.length]);
+          var sz = sizes[i % sizes.length];
+          /* 飘落/上浮的粒子用错开的负延迟，开场就均匀分布在整个舞台高度，而不是挤在一处 */
+          var delay = spec.motion === &quot;twinkle&quot; ? &quot;&quot; : &quot;animation-delay:-&quot; + ((i * 2.39) % 9.5).toFixed(2) + &quot;s;&quot;;
+          html += &#x27;&lt;span class=&quot;&#x27; + clsList[i % clsList.length] + &#x27;&quot; style=&quot;left:&#x27; + p[0] + &quot;%;top:&quot; + p[1] + &quot;%;width:&quot; + sz + &quot;px;&quot; + delay + &#x27;&quot;&gt;&#x27; + s + &quot;&lt;/span&gt;&quot;;
+        });
+        return html;
+      }
+      function titleMiniHTML(it, cls){
+        return &#x27;&lt;span class=&quot;&#x27; + cls + &#x27;&quot; style=&quot;background:&#x27; + it.c1 + &#x27;&quot;&gt;&#x27;
+          + &#x27;&lt;img class=&quot;title-medal-ico&quot; src=&quot;&#x27; + titleMedalImg(it.name || it.txt) + &#x27;&quot; alt=&quot;&quot; /&gt;&#x27;
+          + it.txt + &quot;&lt;/span&gt;&quot;;
+      }
+      function artHTML(it, ctx){
+        if (it.tab === &quot;look&quot; || it.tab === &quot;hair&quot; || it.tab === &quot;face&quot;) return &#x27;&lt;img class=&quot;char&quot; src=&quot;&#x27; + it.img + &#x27;&quot; alt=&quot;&quot; loading=&quot;lazy&quot; /&gt;&#x27;;
+        if (it.tab === &quot;scene&quot;) return &#x27;&lt;img class=&quot;scene&quot; src=&quot;&#x27; + it.img + &#x27;&quot; alt=&quot;&quot; loading=&quot;lazy&quot; /&gt;&#x27;;
+        if (it.tab === &quot;fx&quot;) return &#x27;&lt;span class=&quot;fx-mini&quot;&gt;&#x27; + fxHTML(it.fx, true) + &quot;&lt;/span&gt;&quot;;
+        if (it.tab === &quot;title&quot;) return titleMiniHTML(it, &quot;title-mini&quot;);
+        if (it.img) return &#x27;&lt;img class=&quot;acc&quot; src=&quot;&#x27; + it.img + &#x27;&quot; alt=&quot;&quot; loading=&quot;lazy&quot; /&gt;&#x27;;
+        return &quot;&quot;;
+      }
+
+      /* ================= 舞台渲染 ================= */
+      function renderStage(){
+        var o = tryon;
+        $(&quot;stBg&quot;).src = ITEMS[o.scene].img;
+        var car = o.car ? ITEMS[o.car] : null;
+        $(&quot;stCar&quot;).hidden = !car;
+        if (car){ $(&quot;stCar&quot;).src = car.img; applySlotPos($(&quot;stCar&quot;), &quot;car&quot;, car); }
+        var wing = o.wing ? ITEMS[o.wing] : null;
+        $(&quot;stWings&quot;).hidden = !wing;
+        if (wing){ $(&quot;stWings&quot;).src = wing.img; applySlotPos($(&quot;stWings&quot;), &quot;wing&quot;, wing); }
+        $(&quot;stCharImg&quot;).src = o.charImg;
+        var gl = o.glasses ? ITEMS[o.glasses] : null;
+        var glEl = $(&quot;stGlasses&quot;);
+        glEl.hidden = !gl;
+        if (gl){
+          glEl.src = gl.img;
+          applySlotPos(glEl, &quot;glasses&quot;, gl);
+        }
+        var cat = o.pet ? ITEMS[o.pet] : null;
+        $(&quot;stCat&quot;).hidden = !cat;
+        if (cat){ $(&quot;stCat&quot;).src = cat.img; $(&quot;stCat&quot;).alt = cat.name; applySlotPos($(&quot;stCat&quot;), &quot;pet&quot;, cat); }
+        var head = o.head ? ITEMS[o.head] : null;
+        var headEl = $(&quot;stHead&quot;);
+        headEl.hidden = !head;
+        if (head){
+          headEl.src = head.img;
+          headEl.alt = head.name;
+          applySlotPos(headEl, &quot;head&quot;, head);
+        }
+        var side = o.side ? ITEMS[o.side] : null;
+        $(&quot;stSide&quot;).hidden = !side;
+        if (side){
+          var sideEl = $(&quot;stSide&quot;);
+          sideEl.src = side.img;
+          applySlotPos(sideEl, &quot;side&quot;, side);
+        }
+        var shoe = o.shoe ? ITEMS[o.shoe] : null;
+        var shoeEl = $(&quot;stShoe&quot;);
+        shoeEl.hidden = !shoe;
+        if (shoe){
+          shoeEl.src = shoe.img;
+          shoeEl.alt = shoe.name;
+          applySlotPos(shoeEl, &quot;shoe&quot;, shoe);
+        }
+        $(&quot;stFx&quot;).innerHTML = o.fx ? fxHTML(ITEMS[o.fx].fx, false) : &quot;&quot;;
+        var titleEl = $(&quot;stTitle&quot;);
+        /* 试穿了别的称号时先预览试穿称号；没在试穿称号时，横幅跟资料卡展示称号同步 */
+        var bannerTxt = null, bannerColor = null;
+        if (o.title !== state.equipped.title){
+          if (o.title){ bannerTxt = ITEMS[o.title].txt; bannerColor = ITEMS[o.title].c1; }
+        } else if (state.displayTitle){
+          bannerTxt = state.displayTitle;
+          bannerColor = titleColor(state.displayTitle);
+        } else if (o.title){
+          bannerTxt = ITEMS[o.title].txt; bannerColor = ITEMS[o.title].c1;
+        }
+        if (bannerTxt){
+          titleEl.hidden = false;
+          titleEl.innerHTML = titlePillHTML(bannerTxt, bannerColor);
+        } else {
+          titleEl.hidden = true;
+          titleEl.innerHTML = &quot;&quot;;
+        }
+        alignSelect(alignSel &amp;&amp; tryon[alignSel.slot] === alignSel.id ? alignSel.slot : null);
+      }
+      var WORN_ORDER = [
+        [&quot;char&quot;,&quot;服装&quot;],[&quot;scene&quot;,&quot;场景&quot;],[&quot;wing&quot;,&quot;翅膀&quot;],[&quot;glasses&quot;,&quot;墨镜&quot;],[&quot;head&quot;,&quot;头饰&quot;],[&quot;pet&quot;,&quot;陪伴&quot;],[&quot;car&quot;,&quot;车辆&quot;],[&quot;side&quot;,&quot;身侧&quot;],[&quot;shoe&quot;,&quot;鞋子&quot;],[&quot;fx&quot;,&quot;特效&quot;],[&quot;title&quot;,&quot;称号&quot;]
+      ];
+      function renderWorn(){
+        var bar = $(&quot;wornBar&quot;); bar.innerHTML = &quot;&quot;;
+        var label = document.createElement(&quot;span&quot;);
+        label.className = &quot;worn-label&quot;; label.textContent = &quot;当前穿着：&quot;;
+        bar.appendChild(label);
+        WORN_ORDER.forEach(function(pair){
+          var k = pair[0];
+          var id = k === &quot;char&quot; ? tryon.charItem : tryon[k];
+          if (!id) return;
+          var chip = document.createElement(&quot;span&quot;);
+          var owned = isOwned(id);
+          chip.className = &quot;wchip&quot; + (owned || redActive() ? &quot;&quot; : &quot; unbought&quot;);
+          chip.textContent = ITEMS[id].name + (owned ? &quot;&quot; : (redActive() ? &quot; · 红钻免费&quot; : &quot; · 试穿中&quot;));
+          if (ALIGN_SLOTS.indexOf(k) &gt;= 0){
+            chip.style.cursor = &quot;pointer&quot;;
+            chip.title = &quot;点我调整位置大小&quot;;
+            (function(slot){ chip.addEventListener(&quot;click&quot;, function(){ alignSelect(slot); }); })(k);
+          }
+          bar.appendChild(chip);
+        });
+        if (isDirty()){
+          var badge = document.createElement(&quot;span&quot;);
+          badge.className = &quot;dirty-badge&quot;; badge.textContent = &quot;未保存&quot;;
+          bar.appendChild(badge);
+        }
+        $(&quot;revertBtn&quot;).disabled = !isDirty();
+      }
+      function renderTabs(){
+        var box = $(&quot;qqTabs&quot;); box.innerHTML = &quot;&quot;;
+        TABS.forEach(function(t){
+          var b = document.createElement(&quot;button&quot;);
+          b.type = &quot;button&quot;;
+          b.className = &quot;qq-tab&quot; + (curTab === t.key ? &quot; on&quot; : &quot;&quot;);
+          b.textContent = t.label;
+          b.setAttribute(&quot;role&quot;, &quot;tab&quot;);
+          b.addEventListener(&quot;click&quot;, function(){
+            curTab = t.key; gridExpanded = false;
+            curSub = &quot;全部&quot;;
+            renderTabs(); renderSubs(); renderGrid();
+          });
+          box.appendChild(b);
         });
       }
-      $(&quot;avatarFile&quot;).addEventListener(&quot;change&quot;, function(){
-        if (this.files &amp;&amp; this.files[0]) processAvatarFile(this.files[0]);
-        this.value = &quot;&quot;;
-      });
-      $(&quot;avatarBtn&quot;).addEventListener(&quot;click&quot;, function(){
-        var html = &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;&#x27;
-          + &quot;&lt;h3&gt;更换头像&lt;/h3&gt;&lt;p&gt;可以上传照片、用当前 QQ 秀形象，或者用默认头像。&lt;/p&gt;&quot;
-          + &#x27;&lt;div class=&quot;row-btns&quot; style=&quot;margin-bottom:12px&quot;&gt;&#x27;
-          + &#x27;&lt;button class=&quot;btn btn-red&quot; type=&quot;button&quot; id=&quot;avUpload&quot;&gt;上传照片&lt;/button&gt;&#x27;
-          + &#x27;&lt;button class=&quot;btn&quot; type=&quot;button&quot; id=&quot;avUseQQ&quot;&gt;用QQ秀形象&lt;/button&gt;&#x27;
-          + &quot;&lt;/div&gt;&quot;
-          + &#x27;&lt;p style=&quot;margin:0 0 8px&quot;&gt;默认头像：&lt;/p&gt;&#x27;
-          + &#x27;&lt;div class=&quot;avatar-opts&quot;&gt;&#x27;;
-        AVATARS.forEach(function(a, i){
-          html += &#x27;&lt;button class=&quot;avatar-opt&#x27; + (state.avatarMode === &quot;preset&quot; &amp;&amp; state.avatar === i ? &quot; on&quot; : &quot;&quot;) + &#x27;&quot; type=&quot;button&quot; data-av=&quot;&#x27; + i + &#x27;&quot;&gt;&#x27;
-            + &#x27;&lt;span class=&quot;avatar-ring&quot; style=&quot;background:&#x27; + a.bg + &#x27;&quot;&gt;鹰&lt;/span&gt;&#x27; + a.name + &quot;&lt;/button&gt;&quot;;
+      /* 二级分类筛选条：切大类时回到「全部」 */
+      function renderSubs(){
+        var box = $(&quot;qqSubs&quot;); box.innerHTML = &quot;&quot;;
+        var subs = SUB_FILTERS[curTab] || [];
+        if (!subs.length){ box.hidden = true; return; }
+        box.hidden = false;
+        [&quot;全部&quot;].concat(subs).forEach(function(sn){
+          var b = document.createElement(&quot;button&quot;);
+          b.type = &quot;button&quot;;
+          b.className = &quot;qq-tab qq-sub&quot; + (curSub === sn ? &quot; on&quot; : &quot;&quot;);
+          b.textContent = sn;
+          b.addEventListener(&quot;click&quot;, function(){ curSub = sn; renderSubs(); renderGrid(); });
+          box.appendChild(b);
         });
-        html += &quot;&lt;/div&gt;&quot;;
+      }
+      function itemWorn(it){
+        if (it.slot === &quot;char&quot;) return tryon.charImg === it.img;
+        return tryon[it.slot] === it.id;
+      }
+      function itemCard(it){
+        var worn = itemWorn(it);
+        var owned = isOwned(it.id);
+        var card = document.createElement(&quot;button&quot;);
+        card.type = &quot;button&quot;;
+        card.className = &quot;gi&quot; + (worn ? &quot; worn&quot; : &quot;&quot;);
+        var meta;
+        if (worn &amp;&amp; owned) meta = it.slot === &quot;char&quot; ? &quot;使用中&quot; : &quot;使用中 · 再点脱下&quot;;
+        else if (worn) meta = redActive() ? &quot;红钻免费使用中&quot; : &quot;试穿中 · 保存才扣积分&quot;;
+        else if (owned) meta = &#x27;&lt;span class=&quot;owned-tag&quot;&gt;已拥有 · 点我试穿&lt;/span&gt;&#x27;;
+        else if (redActive()) meta = &#x27;&lt;span style=&quot;color:#ff9a8f;font-weight:700&quot;&gt;红钻免费 · 点我穿上&lt;/span&gt;&#x27;;
+        else meta = COIN + fmt(it.price) + &quot; 积分 · 点我试穿&quot;;
+        card.innerHTML = &#x27;&lt;span class=&quot;gi-art&quot;&gt;&#x27; + artHTML(it) + &#x27;&lt;/span&gt;&#x27;
+          + &#x27;&lt;span class=&quot;gi-name&quot;&gt;&#x27; + it.name + &#x27;&lt;/span&gt;&#x27;
+          + &#x27;&lt;span class=&quot;gi-meta&quot;&gt;&#x27; + meta + &quot;&lt;/span&gt;&quot;;
+        card.addEventListener(&quot;click&quot;, function(){ clickItem(it); });
+        return card;
+      }
+      var gridExpanded = false;
+      function renderGrid(){
+        var grid = $(&quot;itemGrid&quot;); grid.innerHTML = &quot;&quot;;
+        var shown = 0, total = 0;
+        Object.keys(ITEMS).forEach(function(id){
+          var it = ITEMS[id];
+          if (it.tab !== curTab) return;
+          if (!itemGenderOK(it)) return;
+          if (curSub !== &quot;全部&quot; &amp;&amp; it.sub !== curSub) return;
+          total++;
+          /* v1.0.0.42: 长列表先出 24 件，点「显示更多」再出全（鞋子 50 件不卡） */
+          if (!gridExpanded &amp;&amp; shown >= 24) return;
+          shown++;
+          grid.appendChild(itemCard(it));
+        });
+        if (!gridExpanded &amp;&amp; total > shown){
+          var more = document.createElement(&quot;button&quot;);
+          more.className = &quot;btn&quot;; more.type = &quot;button&quot;;
+          more.style.gridColumn = &quot;1 / -1&quot;;
+          more.textContent = &quot;显示更多（还有 &quot; + (total - shown) + &quot; 件）&quot;;
+          more.addEventListener(&quot;click&quot;, function(){ gridExpanded = true; renderGrid(); });
+          grid.appendChild(more);
+        }
+        if (!shown){
+          var empty = document.createElement(&quot;div&quot;);
+          empty.className = &quot;grid-empty&quot;;
+          empty.textContent = &quot;「&quot; + curSub + &quot;」小类暂时没有商品，后续批次陆续上架&quot;;
+          grid.appendChild(empty);
+        }
+      }
+      function renderQQ(){
+        renderStage(); renderWorn(); renderTabs(); renderSubs(); renderGrid();
+        $(&quot;qqSub&quot;).textContent = redActive()
+          ? &quot;红钻生效中 · 剩余 &quot; + redDaysLeft() + &quot; 天，装扮随便穿不扣分&quot;
+          : &quot;点商品免费试穿，保存才扣积分&quot;;
+      }
+
+      /* ================= 勋章图（AI 生成图） ================= */
+      function medalArt(m){
+        return &#x27;&lt;span class=&quot;medal-art-slot&quot;&gt;&lt;img class=&quot;medal-art&quot; src=&quot;&#x27; + m.img + &#x27;&quot; alt=&quot;&#x27; + m.name + &#x27;勋章&quot; loading=&quot;lazy&quot; /&gt;&lt;/span&gt;&#x27;;
+      }
+      /* 已拥有的装扮件数（只数 QQ 秀商品，不含商城勋章） */
+      function ownedItemCount(){
+        var n = 0;
+        state.owned.forEach(function(id){ if (ITEMS[id]) n++; });
+        return n;
+      }
+      /* 勋章进度：按 src 从样板数据现算，返回当前值；tool 类样板无数据，恒为 0 */
+      function medalCur(m){ refreshStats();
+        switch(m.src){
+          case &quot;founder&quot;:     return (function(){ try{ return localStorage.getItem(&quot;hongying-founder&quot;) === &quot;1&quot; ? 1 : 0; }catch(e){ return 0; } })();
+          case &quot;examPass&quot;:    return SAMPLE_STATS.examBest &gt;= 60 ? 1 : 0;
+          case &quot;examBest&quot;:    return SAMPLE_STATS.examBest;
+          case &quot;quizDays&quot;:    return SAMPLE_STATS.quizDays;
+          case &quot;correct&quot;:     return SAMPLE_STATS.correct;
+          case &quot;hours&quot;:       return SAMPLE_STATS.hours;
+          case &quot;opens&quot;:       return SAMPLE_STATS.opens;
+          case &quot;ownItems&quot;:    return ownedItemCount();
+          case &quot;savedLooks&quot;:  return state.savedLooks || 0;
+          case &quot;redDiamond&quot;:  return redActive() ? 1 : 0;
+          case &quot;growth&quot;:      return state.growth || 0;
+          default:            return 0;
+        }
+      }
+      function isFounder(){ try{ return localStorage.getItem(&quot;hongying-founder&quot;) === &quot;1&quot;; }catch(e){ return false; } }
+      function medalGot(m){
+        if (isFounder()) return true;
+        if (SAMPLE_ALL_MEDALS) return true;
+        if (m.shop) return isOwned(&quot;medalGold&quot;);
+        return medalCur(m) &gt;= m.max;
+      }
+      /* 展示称号：称号商品（QQ秀称号）与勋章同名合并，已获得任一来源即可展示 */
+      function titlePillHTML(txt, bg, medalName){
+        var len = (txt || &quot;&quot;).length;
+        var fs = len &gt;= 7 ? 10.5 : len === 6 ? 11.5 : len === 5 ? 12.5 : 14;
+        var ls = len &gt;= 5 ? &quot;0.5px&quot; : &quot;1.5px&quot;;
+        return &#x27;&lt;span class=&quot;title-pill&quot; style=&quot;background:&#x27; + bg + &#x27;;font-size:&#x27; + fs + &#x27;px;letter-spacing:&#x27; + ls + &#x27;&quot;&gt;&lt;img class=&quot;title-medal-ico&quot; src=&quot;&#x27; + titleMedalImg(medalName || txt) + &#x27;&quot; alt=&quot;&quot; /&gt;&lt;span class=&quot;tp-txt&quot;&gt;&#x27; + txt + &#x27;&lt;/span&gt;&lt;/span&gt;&#x27;;
+      }
+      function titleColor(name){
+        var found = null;
+        Object.keys(ITEMS).forEach(function(id){
+          var it = ITEMS[id];
+          if (it.tab === &quot;title&quot; &amp;&amp; it.name === name) found = it.c1;
+        });
+        if (found) return found;
+        for (var i=0;i&lt;MEDALS.length;i++){ if (MEDALS[i].name === name) return MEDALS[i].tone; }
+        return &quot;#5b8dd6&quot;;
+      }
+      function displayTitleOptions(){
+        var map = {}, order = [];
+        function push(name, color, owned, source){
+          if (!map[name]){ map[name] = { name:name, color:color, owned:false, sources:[] }; order.push(name); }
+          if (owned) map[name].owned = true;
+          if (source === &quot;title&quot;) map[name].color = color;
+          map[name].sources.push(source);
+        }
+        Object.keys(ITEMS).forEach(function(id){
+          var it = ITEMS[id];
+          if (it.tab === &quot;title&quot;) push(it.name, it.c1, isOwned(id) || isFounder(), &quot;title&quot;);
+        });
+        MEDALS.forEach(function(m){ push(m.name, m.tone, medalGot(m) || isFounder(), &quot;medal&quot;); });
+        return order.map(function(n){ return map[n]; });
+      }
+      /* 称号 -&gt; 对应勋章图：同名勋章优先，其余按称号系别配图 */
+      var TITLE_SUB_MEDAL = { &quot;防骗系&quot;:&quot;assets/medal-shield-v30c.webp&quot;, &quot;红鹰系&quot;:&quot;assets/medal-eagle-v30c.webp&quot;, &quot;智慧系&quot;:&quot;assets/medal-book-v30c.webp&quot;, &quot;生活系&quot;:&quot;assets/medal-heart-v30c.webp&quot; };
+      function titleMedalImg(name){
+        for (var i=0;i&lt;MEDALS.length;i++){ if (MEDALS[i].name === name) return MEDALS[i].img; }
+        var sub = null;
+        Object.keys(ITEMS).forEach(function(id){ var it = ITEMS[id]; if (it.tab === &quot;title&quot; &amp;&amp; it.name === name) sub = it.sub; });
+        return TITLE_SUB_MEDAL[sub] || &quot;assets/medal-sprout-v30c.webp&quot;;
+      }
+      window.__hyTitleMedalImg = titleMedalImg;
+      function titleItemIdByName(name){
+        var found = null;
+        Object.keys(ITEMS).forEach(function(id){
+          var it = ITEMS[id];
+          if (it.tab === &quot;title&quot; &amp;&amp; it.name === name) found = id;
+        });
+        return found;
+      }
+      function goodsArt(g){
+        if (g.kind === &quot;reddiamond&quot;){
+          return &#x27;&lt;svg viewBox=&quot;0 0 72 56&quot; style=&quot;height:74%;width:auto&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M14 20 L27 7 H45 L58 20 L36 50 Z&quot; fill=&quot;#e8402f&quot;/&gt;&lt;path d=&quot;M14 20 H58 L36 50 Z&quot; fill=&quot;#c22e20&quot;/&gt;&lt;path d=&quot;M27 7 L36 20 L45 7 Z&quot; fill=&quot;#ff8a70&quot;/&gt;&lt;path d=&quot;M14 20 L36 20 L27 7 Z&quot; fill=&quot;#f2543a&quot;/&gt;&lt;path d=&quot;M58 20 L36 20 L45 7 Z&quot; fill=&quot;#f2543a&quot;/&gt;&lt;path d=&quot;M23 30 l1.8 3.6 4 .6 -2.9 2.8 .7 4 -3.6 -1.9 -3.6 1.9 .7 -4 -2.9 -2.8 4 -.6z&quot; fill=&quot;#ffd97a&quot;/&gt;&lt;/svg&gt;&#x27;;
+        }
+        if (g.kind === &quot;medal&quot;){
+          return &#x27;&lt;svg viewBox=&quot;0 0 60 72&quot; style=&quot;height:100%;width:auto&quot;&gt;&lt;path d=&quot;M20 40 L14 68 L30 58 L46 68 L40 40&quot; fill=&quot;#c93324&quot;/&gt;&lt;circle cx=&quot;30&quot; cy=&quot;30&quot; r=&quot;21&quot; fill=&quot;#f2b33d&quot;/&gt;&lt;circle cx=&quot;30&quot; cy=&quot;30&quot; r=&quot;15.5&quot; fill=&quot;none&quot; stroke=&quot;#b97e14&quot; stroke-width=&quot;2&quot;/&gt;&lt;path d=&quot;M30 20 l3.1 6.3 7 1 -5 4.9 1.2 6.9 -6.3 -3.3 -6.3 3.3 1.2 -6.9 -5 -4.9 7 -1z&quot; fill=&quot;#b97e14&quot;/&gt;&lt;/svg&gt;&#x27;;
+        }
+        return artHTML(ITEMS[g.id]);
+      }
+
+      /* ================= QQ 风图标条：等级图标组 + 会员图标组 ================= */
+      /* 等级换算（仿 QQ）：成长值每 20 分升 1 级；4 星 = 1 月、4 月 = 1 太阳、4 太阳 = 1 皇冠 */
+      function qqLevelNum(){ return 1 + Math.floor((state.growth || 0) / 20); }
+      function qqLevelParts(){
+        var L = qqLevelNum();
+        var crown = Math.floor(L / 64), rem = L % 64;
+        var sun = Math.floor(rem / 16); rem = rem % 16;
+        var moon = Math.floor(rem / 4), star = rem % 4;
+        return { level:L, crown:crown, sun:sun, moon:moon, star:star };
+      }
+      var LVL_SVGS = {
+        crown: &#x27;&lt;svg class=&quot;lvl-ico&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 18h18l-1.7-9.6L14.2 13 12 6.2 9.8 13l-5.1-4.6L3 18z&quot; fill=&quot;#f2b33d&quot; stroke=&quot;#b97e14&quot; stroke-width=&quot;1.1&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;rect x=&quot;3&quot; y=&quot;19&quot; width=&quot;18&quot; height=&quot;2.2&quot; rx=&quot;1.1&quot; fill=&quot;#d99a26&quot;/&gt;&lt;/svg&gt;&#x27;,
+        sun:   &#x27;&lt;svg class=&quot;lvl-ico&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;g stroke=&quot;#f2b33d&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot;&gt;&lt;path d=&quot;M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19&quot;/&gt;&lt;/g&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;4.6&quot; fill=&quot;#ffd97a&quot; stroke=&quot;#d99a26&quot; stroke-width=&quot;1.2&quot;/&gt;&lt;/svg&gt;&#x27;,
+        moon:  &#x27;&lt;svg class=&quot;lvl-ico&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M20.2 14.6A8.6 8.6 0 1 1 9.4 3.8a7 7 0 0 0 10.8 10.8z&quot; fill=&quot;#f2b33d&quot; stroke=&quot;#b97e14&quot; stroke-width=&quot;1.1&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/svg&gt;&#x27;,
+        star:  &#x27;&lt;svg class=&quot;lvl-ico&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 2.6l2.8 6 6.6.7-4.9 4.4 1.4 6.5L12 16.9l-5.9 3.3 1.4-6.5L2.6 9.3l6.6-.7z&quot; fill=&quot;#ffd97a&quot; stroke=&quot;#d99a26&quot; stroke-width=&quot;1.1&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/svg&gt;&#x27;
+      };
+      /* 会员小图标（全部原创 SVG）：lit=true 彩色点亮，false 灰色 */
+      var MICON_SVGS = {
+        reddiamond: &#x27;&lt;img class=&quot;micon-img&quot; src=&quot;assets/red-diamond-v17c.webp&quot; alt=&quot;&quot; /&gt;&#x27;,
+        vip: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;4.2&quot; y=&quot;4.2&quot; width=&quot;15.6&quot; height=&quot;15.6&quot; rx=&quot;3.4&quot; transform=&quot;rotate(45 12 12)&quot; fill=&quot;#f2b33d&quot; stroke=&quot;#b97e14&quot; stroke-width=&quot;1.2&quot;/&gt;&lt;path d=&quot;M7.2 8.2l4.8 8.6 4.8-8.6h-2.9L12 12.4l-1.9-4.2z&quot; fill=&quot;#5a3400&quot;/&gt;&lt;/svg&gt;&#x27;,
+        medal: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M9 13.5L6.8 21l5.2-2.8L17.2 21 15 13.5&quot; fill=&quot;#c93324&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;9.5&quot; r=&quot;6.4&quot; fill=&quot;#f2b33d&quot; stroke=&quot;#b97e14&quot; stroke-width=&quot;1.2&quot;/&gt;&lt;path d=&quot;M12 5.8l1.1 2.3 2.5.4-1.8 1.8.4 2.5L12 11.6l-2.2 1.2.4-2.5-1.8-1.8 2.5-.4z&quot; fill=&quot;#fff3d6&quot;/&gt;&lt;/svg&gt;&#x27;,
+        quiz: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 3.5h13V17a3.5 3.5 0 0 1-3.5 3.5H6z&quot; fill=&quot;#5b8dd6&quot;/&gt;&lt;path d=&quot;M6 3.5v17&quot; stroke=&quot;#2f4d80&quot; stroke-width=&quot;1.6&quot;/&gt;&lt;path d=&quot;M9.5 13.6l2 2 3.8-4.2&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2.1&quot; fill=&quot;none&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;path d=&quot;M9.5 7.2h6&quot; stroke=&quot;#cfe2ff&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;/svg&gt;&#x27;,
+        flame: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 2.5c.8 3.4-1.2 5-2.6 6.8C8.2 10.8 7 12.5 7 14.8A5 5 0 0 0 17 14.8c0-1.2-.5-2.2-1.2-3.2-.3 1-.9 1.7-1.8 2.1.6-2.9-.4-7.4-2-11.2z&quot; fill=&quot;#ff7a45&quot; stroke=&quot;#d64f1e&quot; stroke-width=&quot;1&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;path d=&quot;M12 21a3.2 3.2 0 0 1-3.2-3.2c0-1.5 1-2.4 1.9-3.5.5-.6 1-1.2 1.3-2 .3.8.8 1.4 1.3 2 .9 1.1 1.9 2 1.9 3.5A3.2 3.2 0 0 1 12 21z&quot; fill=&quot;#ffd97a&quot;/&gt;&lt;/svg&gt;&#x27;,
+        bolt: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;4.6&quot; y=&quot;4.6&quot; width=&quot;14.8&quot; height=&quot;14.8&quot; rx=&quot;3&quot; transform=&quot;rotate(45 12 12)&quot; fill=&quot;#3ecf7a&quot; stroke=&quot;#1f9d55&quot; stroke-width=&quot;1.2&quot;/&gt;&lt;path d=&quot;M13.4 4.5L7.6 13h3.4l-1.2 6.5L16.4 10h-3.6z&quot; fill=&quot;#ffe066&quot; stroke=&quot;#d99a26&quot; stroke-width=&quot;.9&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/svg&gt;&#x27;,
+        clock: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;8.6&quot; fill=&quot;#39c2d7&quot; stroke=&quot;#1e7d94&quot; stroke-width=&quot;1.2&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;1.4&quot; fill=&quot;#fff&quot;/&gt;&lt;path d=&quot;M12 7.4V12l3.4 2.2&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/svg&gt;&#x27;,
+        goldeagle: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 16.5L2.8 8.8 7.8 12 12 5.6 16.2 12l5-3.2L20 16.5z&quot; fill=&quot;#f2b33d&quot; stroke=&quot;#b97e14&quot; stroke-width=&quot;1.1&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;rect x=&quot;4&quot; y=&quot;18&quot; width=&quot;16&quot; height=&quot;2.4&quot; rx=&quot;1.2&quot; fill=&quot;#d99a26&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;13.2&quot; r=&quot;1.5&quot; fill=&quot;#e8402f&quot;/&gt;&lt;/svg&gt;&#x27;
+      };
+      var MICON_LAB = { reddiamond:&quot;红钻&quot;, vip:&quot;VIP&quot;, medal:&quot;勋章&quot;, quiz:&quot;答题&quot;, flame:&quot;七日&quot;, bolt:&quot;活跃&quot;, clock:&quot;时长&quot;, goldeagle:&quot;金鹰&quot; };
+      function medalById(id){
+        for (var i=0;i&lt;MEDALS.length;i++){ if (MEDALS[i].id === id) return MEDALS[i]; }
+        return null;
+      }
+      function memberIconsData(){
+        var gotCount = 0;
+        MEDALS.forEach(function(m){ if (medalGot(m)) gotCount++; });
+        var m4 = medalById(&quot;m4&quot;), m5 = medalById(&quot;m5&quot;), m6 = medalById(&quot;m6&quot;), m8 = medalById(&quot;m8&quot;);
+        var quizDone = !!medalById(&quot;m1&quot;) &amp;&amp; medalGot(medalById(&quot;m1&quot;));
+        return [
+          { key:&quot;reddiamond&quot;, name:&quot;红钻会员&quot;, lit:redActive(),
+            status: redActive() ? &quot;已开通 · &quot; + fmtMemberDate(state.redUntil) + &quot;到期（剩余 &quot; + redDaysLeft() + &quot; 天）&quot; : &quot;未开通&quot;,
+            how:&quot;红钻是QQ秀会员：在积分商城用 1000 积分开通 30 天，开通期间 QQ 秀装扮随便穿、保存不扣积分。&quot; },
+          { key:&quot;vip&quot;, name:&quot;VIP 会员&quot;, lit:vipDaysLeft() &gt; 0,
+            status: vipDaysLeft() &gt; 0 ? &quot;生效中 · 剩余 &quot; + vipDaysLeft() + &quot; 天 · &quot; + fmtMemberDate(state.vipUntil) + &quot;到期&quot; : &quot;已到期，功能已锁定&quot;,
+            how:&quot;VIP 是功能会员：完成每日 20 题模拟考试 +7 天，或用 1000 积分续 30 天；会员期间全部功能无限使用。&quot; },
+          { key:&quot;medal&quot;, name:&quot;勋章墙&quot;, lit:gotCount &gt; 0,
+            status: &quot;已点亮 &quot; + gotCount + &quot; / &quot; + MEDALS.length + &quot; 枚勋章&quot;,
+            how:&quot;完成答题、累计时长、累计打开等条件就能点亮勋章；点资料卡下方的「我的勋章」可以看每一枚的进度。&quot; },
+          { key:&quot;quiz&quot;, name:&quot;答题先锋&quot;, lit:quizDone,
+            status: quizDone ? &quot;已点亮 · 已答题 7 天，累计答对 1000 题&quot; : &quot;还没答过题&quot;,
+            how:&quot;去「入市第一课」完成每日 20 题模拟考试，答对1题 +10 积分（全对200分）；完成一次考试还能给 VIP +7 天。&quot; },
+          { key:&quot;flame&quot;, name:&quot;七日不辍&quot;, lit:!!(m4 &amp;&amp; medalGot(m4)),
+            status: m4 ? (medalGot(m4) ? &quot;已点亮 · 累计答题满 7 天&quot; : &quot;还差 &quot; + (m4.max - medalCur(m4)) + &quot; 天 · 现在累计 &quot; + medalCur(m4) + &quot; / &quot; + m4.max + &quot; 天&quot;) : &quot;未获得&quot;,
+            how:&quot;累计答题满 7 天点亮（不用连续、不断签也算），在勋章墙看进度。&quot; },
+          { key:&quot;bolt&quot;, name:&quot;活跃闪电&quot;, lit:!!(m8 &amp;&amp; medalGot(m8)),
+            status: m8 ? &quot;已点亮 · 累计打开 &quot; + medalCur(m8) + &quot; 次&quot; : &quot;未获得&quot;,
+            how:&quot;累计打开 App 满 50 次点亮（勋章「常来常往」），常用常新。&quot; },
+          { key:&quot;clock&quot;, name:&quot;时长达人&quot;, lit:!!(m5 &amp;&amp; medalGot(m5)),
+            status: m6 ? (medalGot(m6) ? &quot;已点亮 · 累计使用 &quot; + medalCur(m6) + &quot; 小时&quot; : &quot;已点亮 · 累计使用 &quot; + medalCur(m6) + &quot; 小时，距 10 小时还差 &quot; + Math.max(0, m6.max - medalCur(m6)).toFixed(1) + &quot; 小时&quot;) : &quot;未获得&quot;,
+            how:&quot;累计使用满 1 小时点亮第一档，满 10 小时、100 小时在勋章墙继续进阶。&quot; },
+          { key:&quot;goldeagle&quot;, name:&quot;金鹰勋章&quot;, lit:isOwned(&quot;medalGold&quot;),
+            status: isOwned(&quot;medalGold&quot;) ? &quot;已兑换 · 已点亮勋章墙&quot; : &quot;未兑换&quot;,
+            how:&quot;在积分商城用 800 积分兑换，兑换后直接点亮勋章墙，还能选它当展示称号。&quot; }
+        ];
+      }
+      function renderIconStrip(){
+        /* 会员图标组：点亮彩色、未获得灰色，点图标看说明 */
+        var box = $(&quot;memberIcons&quot;); box.innerHTML = &quot;&quot;;
+        memberIconsData().forEach(function(it){
+          var b = document.createElement(&quot;button&quot;);
+          b.type = &quot;button&quot;;
+          b.className = &quot;micon&quot; + (it.lit ? &quot;&quot; : &quot; off&quot;);
+          b.innerHTML = MICON_SVGS[it.key] + &#x27;&lt;span class=&quot;micon-lab&quot;&gt;&#x27; + (MICON_LAB[it.key] || &quot;&quot;) + &#x27;&lt;/span&gt;&#x27;;
+          b.setAttribute(&quot;aria-label&quot;, it.name + &quot;：&quot; + it.status + &quot;，点我看说明&quot;);
+          b.title = it.name;
+          (function(item){ b.addEventListener(&quot;click&quot;, function(){ showMemberIcon(item); }); })(it);
+          box.appendChild(b);
+        });
+      }
+      function showMemberIcon(it){
+        openSheet(
+          &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;返回&quot;&gt;‹&lt;/button&gt;&#x27;
+          + &#x27;&lt;div class=&quot;micon-pop&quot;&gt;&lt;span class=&quot;mp-art&#x27; + (it.lit ? &quot;&quot; : &quot; off&quot;) + &#x27;&quot;&gt;&#x27; + MICON_SVGS[it.key] + &quot;&lt;/span&gt;&quot;
+          + &quot;&lt;h3&gt;&quot; + it.name + &quot;&lt;/h3&gt;&quot;
+          + &#x27;&lt;p class=&quot;mp-status &#x27; + (it.lit ? &quot;on&quot; : &quot;off&quot;) + &#x27;&quot;&gt;&#x27; + (it.lit ? &quot;已点亮 · &quot; : &quot;&quot;) + it.status + &quot;&lt;/p&gt;&lt;/div&gt;&quot;
+          + &quot;&lt;p&gt;&lt;b style=&#x27;color:var(--ink)&#x27;&gt;怎么获得：&lt;/b&gt;&quot; + it.how + &quot;&lt;/p&gt;&quot;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;知道了&lt;/button&gt;&lt;/div&gt;&#x27;
+        );
+        bindClose();
+      }
+
+      /* ================= 渲染：资料 / 勋章 / 商城 ================= */
+      function renderProfile(){
+        refreshStats();
+        $(&quot;statPoints&quot;).textContent = fmt(state.points);
+        var sqd = $(&quot;statQuizDays&quot;); if (sqd) sqd.textContent = (Number(SAMPLE_STATS.quizDays)||0) + &quot; 天&quot;;
+        var sop = $(&quot;statOpens&quot;); if (sop) sop.textContent = (Number(SAMPLE_STATS.opens)||0) + &quot; 次&quot;;
+        $(&quot;shopPoints&quot;).textContent = fmt(state.points);
+        $(&quot;nickText&quot;).textContent = state.nickname;
+        var badgeTxt = $(&quot;titleBadgeText&quot;);
+        if (badgeTxt){ badgeTxt.textContent = state.displayTitle; var _tl = (state.displayTitle || &quot;&quot;).length; badgeTxt.style.fontSize = (_tl &gt;= 7 ? 10 : _tl === 6 ? 10.5 : _tl === 5 ? 11 : 12) + &quot;px&quot;; }
+        var badgeMedal = $(&quot;titleBadgeMedal&quot;); if (badgeMedal) badgeMedal.src = titleMedalImg(state.displayTitle);
+        var badge = $(&quot;titleBadge&quot;);
+        if (badge){
+          var tc = titleColor(state.displayTitle);
+          badge.style.background = tc + &quot;2b&quot;;
+          badge.style.borderColor = tc + &quot;80&quot;;
+          badge.style.color = &quot;var(--gold-soft)&quot;;
+          badge.setAttribute(&quot;aria-label&quot;, &quot;切换展示称号，当前为&quot; + state.displayTitle);
+        }
+        var ring = $(&quot;avatarRing&quot;);
+        if (state.avatarMode === &quot;photo&quot; &amp;&amp; state.avatarImg){
+          ring.style.background = &quot;#222&quot;;
+          ring.innerHTML = &#x27;&lt;img class=&quot;av-img&quot; alt=&quot;&quot; src=&quot;&#x27; + state.avatarImg + &#x27;&quot; /&gt;&#x27;;
+        } else if (state.avatarMode === &quot;qq&quot;){
+          ring.style.background = &quot;#22345c&quot;;
+          ring.innerHTML = &#x27;&lt;img class=&quot;av-img&quot; alt=&quot;&quot; src=&quot;&#x27; + state.equipped.charImg + &#x27;&quot; /&gt;&#x27;;
+        } else {
+          ring.style.background = AVATARS[state.avatar].bg;
+          ring.textContent = state.nickname ? state.nickname.charAt(0) : &quot;鹰&quot;;
+        }
+        var gt = state.gender === &quot;female&quot; ? &quot;女&quot; : &quot;男&quot;;
+        $(&quot;genderToggle&quot;).textContent = gt;
+        $(&quot;genderToggle2&quot;).textContent = gt;
+        $(&quot;genderToggle&quot;).setAttribute(&quot;aria-label&quot;, &quot;切换性别，当前为&quot; + gt);
+        $(&quot;genderToggle2&quot;).setAttribute(&quot;aria-label&quot;, &quot;切换形象性别，当前为&quot; + gt);
+        /* 昵称下方两行会员时间，红钻与 VIP 分开显示，各看各的到期日 */
+        var DIAMOND_ICON = &#x27;&lt;button type=&quot;button&quot; class=&quot;ml-icon-btn&quot; data-member-info=&quot;reddiamond&quot; aria-label=&quot;红钻会员介绍&quot;&gt;&lt;img class=&quot;diamond-img&#x27; + (redActive() ? &quot;&quot; : &quot; off&quot;) + &#x27;&quot; src=&quot;assets/red-diamond-v17c.webp&quot; alt=&quot;红钻&quot; /&gt;&lt;/button&gt;&#x27;;
+        var RED_EXTRA = &quot;&quot;;
+        var memberLine = $(&quot;memberLine&quot;);
+        if (memberLine){
+          /* 第一行只显示红钻（QQ秀会员）到期日，未开通显示未开通；后面紧跟小字简介 */
+          memberLine.innerHTML = (redActive()
+            ? DIAMOND_ICON + &#x27;&lt;span class=&quot;ml-text&quot;&gt;：&lt;b&gt;&#x27; + fmtMemberDate(state.redUntil) + &quot;&lt;/b&gt;到期&lt;/span&gt;&quot;
+            : DIAMOND_ICON + &#x27;&lt;span class=&quot;ml-text&quot;&gt;：未开通&lt;/span&gt;&#x27;) + RED_EXTRA;
+        }
+        var vipLine = $(&quot;vipLine&quot;);
+        if (vipLine){
+          /* 第二行只显示 VIP（功能会员）：黄色V图标 + 到期日，与红钻行同款排版；过期显示已到期；后面紧跟小字简介 + 答题续VIP小按钮 */
+          var vipActive = vipDaysLeft() &gt; 0;
+          var VIP_ICON = &#x27;&lt;button type=&quot;button&quot; class=&quot;ml-icon-btn&quot; data-member-info=&quot;vip&quot; aria-label=&quot;VIP会员介绍&quot;&gt;&lt;span class=&quot;vip-icon&#x27; + (vipActive ? &quot;&quot; : &quot; off&quot;) + &#x27;&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + MICON_SVGS.vip + &quot;&lt;/span&gt;&lt;/button&gt;&quot;;
+          var VIP_EXTRA = &#x27;&lt;span class=&quot;ml-extra&quot;&gt;&#x27;
+            + &#x27;&lt;button class=&quot;btn btn-gold btn-xs&quot; id=&quot;vipRenewBtn&quot; type=&quot;button&quot;&gt;&#x27; + (vipActive ? &quot;答题续VIP&quot; : &quot;答题恢复VIP&quot;) + &quot;&lt;/button&gt;&lt;/span&gt;&quot;;
+          vipLine.innerHTML = (vipActive
+            ? VIP_ICON + &#x27;&lt;span class=&quot;ml-text&quot;&gt;：&lt;b&gt;&#x27; + fmtMemberDate(state.vipUntil) + &quot;&lt;/b&gt;到期&lt;/span&gt;&quot;
+            : VIP_ICON + &#x27;&lt;span class=&quot;ml-text&quot;&gt;：&lt;b class=&quot;expired&quot;&gt;已到期&lt;/b&gt;&lt;/span&gt;&#x27;) + VIP_EXTRA;
+        }
+        /* v1.0.0.41：点红钻/VIP 图标弹介绍（可关闭弹窗，复用会员图标说明） */
+        [memberLine, vipLine].forEach(function(lineEl){
+          if (lineEl &amp;&amp; !lineEl.dataset.infoBound){
+            lineEl.dataset.infoBound = &quot;1&quot;;
+            lineEl.addEventListener(&quot;click&quot;, function(e){
+              var b = e.target.closest(&quot;[data-member-info]&quot;);
+              if (!b) return;
+              var key = b.getAttribute(&quot;data-member-info&quot;);
+              var it = memberIconsData().filter(function(x){ return x.key === key; })[0];
+              if (it) showMemberIcon(it);
+            });
+          }
+        });
+        /* VIP 等级标识（成长值详情点徽章看弹窗） */
+        var lv = vipLevel();
+        $(&quot;vipLvText&quot;).textContent = lv &gt; 0 ? &quot;VIP&quot; + lv : &quot;未达V1&quot;;
+        $(&quot;vipLvBadge&quot;).setAttribute(&quot;aria-label&quot;, (lv &gt; 0 ? &quot;当前 VIP&quot; + lv : &quot;还没到 VIP1&quot;) + &quot;，点我查看成长值&quot;);
+        renderIconStrip();
+      }
+      function renderMedals(){
+        var grid = $(&quot;medalGrid&quot;); grid.innerHTML = &quot;&quot;;
+        var gotCount = 0;
+        MEDAL_GROUPS.forEach(function(g){
+          var inGroup = MEDALS.filter(function(m){ return m.group === g.key; });
+          if (!inGroup.length) return;
+          var gGot = 0;
+          inGroup.forEach(function(m){ if (medalGot(m)) gGot++; });
+          gotCount += gGot;
+          var wrap = document.createElement(&quot;div&quot;);
+          wrap.className = &quot;medal-group&quot;;
+          var head = document.createElement(&quot;div&quot;);
+          head.className = &quot;medal-group-head&quot;;
+          head.innerHTML = &#x27;&lt;span class=&quot;medal-group-name&quot;&gt;&#x27; + g.label + &#x27;&lt;/span&gt;&#x27;
+            + &#x27;&lt;span class=&quot;medal-group-count&quot;&gt;已点亮 &#x27; + gGot + &quot; / &quot; + inGroup.length + &quot;&lt;/span&gt;&quot;;
+          wrap.appendChild(head);
+          var cells = document.createElement(&quot;div&quot;);
+          cells.className = &quot;medal-grid&quot;;
+          inGroup.forEach(function(m){
+            var got = medalGot(m);
+            var cell = document.createElement(&quot;button&quot;);
+            cell.type = &quot;button&quot;;
+            cell.className = &quot;medal-cell &quot; + (got ? &quot;got&quot; : &quot;not&quot;);
+            cell.innerHTML = medalArt(m)
+              + &#x27;&lt;span class=&quot;m-name&quot;&gt;&#x27; + m.name + &quot;&lt;/span&gt;&quot;
+              + &#x27;&lt;span class=&quot;m-state&quot;&gt;&#x27; + (got ? &quot;已获得&quot; : &quot;未获得&quot;) + &quot;&lt;/span&gt;&quot;;
+            cell.addEventListener(&quot;click&quot;, function(){ showMedal(m); });
+            cells.appendChild(cell);
+          });
+          wrap.appendChild(cells);
+          grid.appendChild(wrap);
+        });
+        $(&quot;medalCount&quot;).textContent = &quot;已获得 &quot; + gotCount + &quot; / &quot; + MEDALS.length + &quot; 枚&quot;;
+      }
+      function shopTypeName(g){
+        if (g.kind === &quot;medal&quot;) return &quot;勋章&quot;;
+        if (g.kind === &quot;reddiamond&quot;) return &quot;QQ秀会员&quot;;
+        var it = ITEMS[g.id];
+        var base = TAB_NAMES[it.tab];
+        if (it.g === &quot;m&quot;) return base + &quot; · 男&quot;;
+        if (it.g === &quot;f&quot;) return base + &quot; · 女&quot;;
+        return base;
+      }
+      function renderShop(){
+        var grid = $(&quot;shopGrid&quot;); grid.innerHTML = &quot;&quot;;
+        SHOP.forEach(function(g){
+          var card = document.createElement(&quot;div&quot;);
+          if (g.kind === &quot;reddiamond&quot;){
+            var active = redActive();
+            card.className = &quot;goods&quot; + (active ? &quot; owned&quot; : &quot;&quot;);
+            var rhtml = &#x27;&lt;div class=&quot;goods-art&quot;&gt;&#x27; + goodsArt(g) + &quot;&lt;/div&gt;&quot;
+              + &#x27;&lt;div class=&quot;goods-name&quot;&gt;&#x27; + g.name + &#x27;&lt;span class=&quot;tag&quot;&gt;&#x27; + shopTypeName(g) + &quot;&lt;/span&gt;&lt;/div&gt;&quot;
+              + &#x27;&lt;div class=&quot;goods-desc&quot;&gt;QQ秀会员 · 装扮随便穿&lt;/div&gt;&#x27;
+              + &#x27;&lt;div class=&quot;goods-price&quot;&gt;&#x27; + COIN + fmt(g.price) + &quot; 积分&lt;/div&gt;&quot;
+              + &#x27;&lt;div class=&quot;red-status&#x27; + (active ? &quot;&quot; : &quot; off&quot;) + &#x27;&quot;&gt;&#x27;
+              + (active ? &quot;生效中 · 剩余 &quot; + redDaysLeft() + &quot; 天，装扮随便穿&quot; : &quot;开通后 30 天装扮随便穿、保存不扣分&quot;)
+              + &quot;&lt;/div&gt;&quot;;
+            card.innerHTML = rhtml;
+            var rbtn = document.createElement(&quot;button&quot;);
+            rbtn.type = &quot;button&quot;;
+            rbtn.className = &quot;btn btn-red&quot;;
+            rbtn.textContent = active ? &quot;再续 30 天&quot; : &quot;开通&quot;;
+            rbtn.addEventListener(&quot;click&quot;, function(){ buyRedDiamond(g); });
+            card.appendChild(rbtn);
+            grid.appendChild(card);
+            return;
+          }
+          var owned = isOwned(g.id);
+          card.className = &quot;goods&quot; + (owned ? &quot; owned&quot; : &quot;&quot;);
+          var html = &#x27;&lt;div class=&quot;goods-art&quot;&gt;&#x27; + goodsArt(g) + &quot;&lt;/div&gt;&quot;
+            + &#x27;&lt;div class=&quot;goods-name&quot;&gt;&#x27; + g.name + &#x27;&lt;span class=&quot;tag&quot;&gt;&#x27; + shopTypeName(g) + &quot;&lt;/span&gt;&lt;/div&gt;&quot;
+            + &#x27;&lt;div class=&quot;goods-price&quot;&gt;&#x27; + COIN + fmt(g.price) + &quot; 积分&lt;/div&gt;&quot;;
+          if (owned){
+            html += &#x27;&lt;div class=&quot;owned-txt&quot;&gt;已点亮勋章墙&lt;/div&gt;&#x27;;
+          }
+          card.innerHTML = html;
+          if (!owned){
+            var btn = document.createElement(&quot;button&quot;);
+            btn.type = &quot;button&quot;;
+            btn.className = &quot;btn btn-gold&quot;;
+            btn.textContent = &quot;兑换&quot;;
+            btn.addEventListener(&quot;click&quot;, function(){ buy(g); });
+            card.appendChild(btn);
+          }
+          grid.appendChild(card);
+        });
+      }
+      function renderEntries(){
+        var shopSub = $(&quot;entryShopSub&quot;);
+        if (!shopSub) return;
+        if (redActive()){
+          shopSub.textContent = &quot;红钻生效中 · 剩余 &quot; + redDaysLeft() + &quot; 天 · 余额 &quot; + fmt(state.points) + &quot; 积分&quot;;
+        } else if (isOwned(&quot;medalGold&quot;)){
+          shopSub.textContent = &quot;金鹰勋章已兑换 · 余额 &quot; + fmt(state.points) + &quot; 积分&quot;;
+        } else {
+          shopSub.textContent = &quot;余额 &quot; + fmt(state.points) + &quot; 积分 · 红钻会员 1000 分开通 30 天&quot;;
+        }
+      }
+      /* 首页小预览：只显示已保存的形象（state.equipped），不跟试穿走 */
+      function renderMiniStage(){
+        var o = state.equipped;
+        $(&quot;mBg&quot;).src = ITEMS[o.scene].img;
+        var car = o.car ? ITEMS[o.car] : null;
+        $(&quot;mCar&quot;).hidden = !car;
+        if (car){ $(&quot;mCar&quot;).src = car.img; applySlotPos($(&quot;mCar&quot;), &quot;car&quot;, car); }
+        var wing = o.wing ? ITEMS[o.wing] : null;
+        $(&quot;mWings&quot;).hidden = !wing;
+        if (wing){ $(&quot;mWings&quot;).src = wing.img; applySlotPos($(&quot;mWings&quot;), &quot;wing&quot;, wing); }
+        $(&quot;mCharImg&quot;).src = o.charImg;
+        var gl = o.glasses ? ITEMS[o.glasses] : null;
+        var glEl = $(&quot;mGlasses&quot;);
+        glEl.hidden = !gl;
+        if (gl){
+          glEl.src = gl.img;
+          applySlotPos(glEl, &quot;glasses&quot;, gl);
+        }
+        var cat = o.pet ? ITEMS[o.pet] : null;
+        $(&quot;mCat&quot;).hidden = !cat;
+        if (cat){ $(&quot;mCat&quot;).src = cat.img; applySlotPos($(&quot;mCat&quot;), &quot;pet&quot;, cat); }
+        var head = o.head ? ITEMS[o.head] : null;
+        var headEl = $(&quot;mHead&quot;);
+        headEl.hidden = !head;
+        if (head){
+          headEl.src = head.img;
+          applySlotPos(headEl, &quot;head&quot;, head);
+        }
+        var side = o.side ? ITEMS[o.side] : null;
+        $(&quot;mSide&quot;).hidden = !side;
+        if (side){
+          var sideEl = $(&quot;mSide&quot;);
+          sideEl.src = side.img;
+          applySlotPos(sideEl, &quot;side&quot;, side);
+        }
+        var shoe = o.shoe ? ITEMS[o.shoe] : null;
+        var shoeEl = $(&quot;mShoe&quot;);
+        shoeEl.hidden = !shoe;
+        if (shoe){
+          shoeEl.src = shoe.img;
+          applySlotPos(shoeEl, &quot;shoe&quot;, shoe);
+        }
+        $(&quot;mFx&quot;).innerHTML = o.fx ? fxHTML(ITEMS[o.fx].fx, true) : &quot;&quot;;
+        var titleRow = $(&quot;miniTitleRow&quot;);
+        if (state.displayTitle){
+          titleRow.hidden = false;
+          titleRow.innerHTML = titlePillHTML(state.displayTitle, titleColor(state.displayTitle));
+        } else if (o.title){
+          var tit = ITEMS[o.title];
+          titleRow.hidden = false;
+          titleRow.innerHTML = titlePillHTML(tit.txt, tit.c1, tit.name || tit.txt);
+        } else {
+          titleRow.hidden = true;
+          titleRow.innerHTML = &quot;&quot;;
+        }
+        var sigEl = $(&quot;miniSig&quot;);
+        var sigTxt = (state.signature || &quot;&quot;).trim();
+        sigEl.textContent = sigTxt || &quot;点我写签名&quot;;
+        sigEl.style.fontSize = sigTxt.length &gt; 18 ? &quot;12px&quot; : &quot;&quot;;
+        sigEl.classList.toggle(&quot;empty&quot;, !sigTxt);
+      }
+      function renderMiniMedals(){
+        var row = $(&quot;miniMedalsRow&quot;); row.innerHTML = &quot;&quot;;
+        var got = 0;
+        MEDALS.forEach(function(m){
+          var has = medalGot(m);
+          if (has) got++;
+          var s = document.createElement(&quot;span&quot;);
+          s.className = &quot;mini-medal&quot; + (has ? &quot;&quot; : &quot; not&quot;);
+          s.title = m.name + (has ? &quot;（已获得）&quot; : &quot;（未获得）&quot;);
+          s.innerHTML = medalArt(m);
+          row.appendChild(s);
+        });
+        $(&quot;miniMedalHint&quot;).textContent = &quot;已获得 &quot; + got + &quot; / &quot; + MEDALS.length + &quot; 枚 ›&quot;;
+      }
+      bindAlignDrag();
+      function renderAll(){
+        renderProfile(); renderQQ(); renderMedals(); renderShop(); renderEntries();
+        renderMiniStage(); renderMiniMedals();
+      }
+
+      /* ================= 弹窗导航（QQ秀 / 勋章墙 / 商城） ================= */
+      var MODALS = { viewQQ:&quot;modalQQ&quot;, viewMedals:&quot;modalMedals&quot;, viewShop:&quot;modalShop&quot; };
+      function openModal(key){
+        closeModals();
+        var m = $(MODALS[key]);
+        if (!m) return;
+        m.hidden = false;
+        document.body.classList.add(&quot;modal-open&quot;);
+        var panel = m.querySelector(&quot;.modal-panel&quot;);
+        if (panel) panel.scrollTop = 0;
+      }
+      function closeModals(){
+        [&quot;modalQQ&quot;,&quot;modalMedals&quot;,&quot;modalShop&quot;].forEach(function(id){ $(id).hidden = true; });
+        document.body.classList.remove(&quot;modal-open&quot;);
+      }
+      (function bindNav(){
+        var entries = document.querySelectorAll(&quot;[data-go]&quot;);
+        for (var i=0;i&lt;entries.length;i++){
+          entries[i].addEventListener(&quot;click&quot;, function(){
+            var key = this.getAttribute(&quot;data-go&quot;);
+            /* VIP 到期：QQ 秀和积分商城锁定，弹到期提示；勋章墙照常可看 */
+            if ((key === &quot;viewQQ&quot; || key === &quot;viewShop&quot;) &amp;&amp; vipExpired()){ showVipExpired(); return; }
+            openModal(key);
+          });
+        }
+        var closers = document.querySelectorAll(&quot;[data-close-modal]&quot;);
+        for (var j=0;j&lt;closers.length;j++){
+          closers[j].addEventListener(&quot;click&quot;, closeModals);
+        }
+        [&quot;modalQQ&quot;,&quot;modalMedals&quot;,&quot;modalShop&quot;].forEach(function(id){
+          $(id).addEventListener(&quot;click&quot;, function(e){ if (e.target === this) closeModals(); });
+        });
+        document.addEventListener(&quot;keydown&quot;, function(e){
+          if (e.key !== &quot;Escape&quot;) return;
+          if ($(&quot;overlay&quot;).classList.contains(&quot;open&quot;)) closeSheet();
+          else closeModals();
+        });
+      })();
+
+      /* ================= VIP：答题续期 / 到期锁定 ================= */
+      function showVipRenew(){
+        var days = vipDaysLeft();
+        openSheet(
+          &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;返回&quot;&gt;‹&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;VIP 续期&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;&lt;b style=&#x27;color:var(--ink)&#x27;&gt;方式一 · 答题：&lt;/b&gt;完成「入市第一课」每日 20 题模拟考试，答对1题 &lt;b style=&#x27;color:var(--gold-soft)&#x27;&gt;+10 积分&lt;/b&gt;（全对200分），VIP &lt;b style=&#x27;color:var(--gold-soft)&#x27;&gt;+7 天&lt;/b&gt;、成长值 +30，可以累计叠加。&lt;/p&gt;&quot;
+          + &quot;&lt;p&gt;&lt;b style=&#x27;color:var(--ink)&#x27;&gt;方式二 · 积分续费：&lt;/b&gt;&lt;b style=&#x27;color:var(--gold-soft)&#x27;&gt;1000 积分续 30 天&lt;/b&gt;，成长值 +100。VIP 是功能会员，会员期间全部功能无限使用。&lt;/p&gt;&quot;
+          + &quot;&lt;p&gt;当前 VIP：&quot; + (days &gt; 0 ? &quot;剩余 &lt;b style=&#x27;color:var(--gold-soft)&#x27;&gt;&quot; + days + &quot; 天&lt;/b&gt;&quot; : &quot;&lt;b style=&#x27;color:#ff9a8f&#x27;&gt;已到期&lt;/b&gt;&quot;)
+          + &quot; · 当前等级 &lt;b style=&#x27;color:#ff9a8f&#x27;&gt;&quot; + (vipLevel() &gt; 0 ? &quot;VIP&quot; + vipLevel() : &quot;未达V1&quot;) + &quot;&lt;/b&gt; · 余额 &quot; + fmt(state.points) + &quot; 积分&lt;/p&gt;&quot;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;再想想&lt;/button&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn btn-gold&quot; type=&quot;button&quot; id=&quot;goQuizBtn&quot;&gt;去答题&lt;/button&gt;&lt;/div&gt;&#x27;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn btn-red&quot; type=&quot;button&quot; id=&quot;pointsRenewBtn&quot; style=&quot;flex:1&quot;&gt;1000 积分续 30 天&lt;/button&gt;&lt;/div&gt;&#x27;
+        );
+        bindClose();
+        $(&quot;goQuizBtn&quot;).addEventListener(&quot;click&quot;, function(){
+          closeSheet();
+          try{ parent.postMessage({type:&quot;hy-go-quiz&quot;}, &quot;*&quot;); }catch(e){}
+        });
+        $(&quot;pointsRenewBtn&quot;).addEventListener(&quot;click&quot;, function(){
+          if (state.points &lt; 1000){
+            toast(&quot;积分不足，还差 &quot; + fmt(1000 - state.points) + &quot; 分，先去答题攒分&quot;);
+            return;
+          }
+          state.points -= 1000;
+          state.vipUntil = Math.max(Date.now(), state.vipUntil || 0) + 30 * 86400000;
+          state.growth = (state.growth || 0) + 100;
+          save(); renderAll();
+          closeSheet();
+          toast(&quot;续费成功！VIP +30 天 · 成长值 +100，VIP 剩余 &quot; + vipDaysLeft() + &quot; 天&quot;);
+        });
+      }
+      function showVipExpired(){
+        openSheet(
+          &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;返回&quot;&gt;‹&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;VIP 已到期&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;你的 VIP 使用时间已用完，这个功能暂时用不了。完成「入市第一课」每日 20 题模拟考试，就能恢复 7 天 VIP，顺便练练防骗意识。&lt;/p&gt;&quot;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;稍后再说&lt;/button&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn btn-gold&quot; type=&quot;button&quot; id=&quot;goRenewBtn&quot;&gt;去答题续 VIP&lt;/button&gt;&lt;/div&gt;&#x27;
+        );
+        bindClose();
+        $(&quot;goRenewBtn&quot;).addEventListener(&quot;click&quot;, showVipRenew);
+      }
+      /* 续VIP按钮在 VIP 行内随渲染重建，用事件委托绑定，点开续VIP弹窗 */
+      $(&quot;vipLine&quot;).addEventListener(&quot;click&quot;, function(e){
+        var t = e.target;
+        while (t &amp;&amp; t !== this){ if (t.id === &quot;vipRenewBtn&quot;){ showVipRenew(); return; } t = t.parentNode; }
+      });
+
+      /* ================= VIP 等级说明 ================= */
+      function showVipLevels(){
+        var lv = vipLevel();
+        var g = state.growth || 0;
+        var progHtml;
+        if (lv &gt;= VIP_LEVELS.length){
+          progHtml = &#x27;&lt;div class=&quot;prog prog-growth&quot;&gt;&lt;i style=&quot;width:100%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&#x27;
+            + &#x27;&lt;p class=&quot;prog-txt&quot;&gt;已达最高等级 V&#x27; + VIP_LEVELS.length + &#x27;&lt;/p&gt;&#x27;;
+        } else {
+          var curL = lv &gt; 0 ? VIP_LEVELS[lv - 1] : { need: 0 }, nxtL = VIP_LEVELS[lv];
+          var pct = Math.min(100, Math.max(0, Math.round((g - curL.need) / (nxtL.need - curL.need) * 100)));
+          progHtml = &#x27;&lt;div class=&quot;prog prog-growth&quot;&gt;&lt;i style=&quot;width:&#x27; + pct + &#x27;%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&#x27;
+            + &#x27;&lt;p class=&quot;prog-txt&quot;&gt;距 V&#x27; + (lv + 1) + &quot; 还差 &quot; + fmt(nxtL.need - g) + &quot; 成长值&lt;/p&gt;&quot;;
+        }
+        var html = &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;返回&quot;&gt;‹&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;VIP 等级 · 成长值&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;你现在是 &lt;b style=&#x27;color:#ff9a8f&#x27;&gt;&quot; + (lv &gt; 0 ? &quot;VIP&quot; + lv : &quot;还没到V1&quot;) + &quot;&lt;/b&gt;，成长值 &lt;b style=&#x27;color:var(--gold-soft)&#x27;&gt;&quot; + fmt(g) + &quot;&lt;/b&gt;。成长值靠答题（完成一次 +30）、积分续费（+100）、每日登录（+5）累积，只升不降，攒够门槛自动升级。&lt;/p&gt;&quot;
+          + progHtml
+          + &#x27;&lt;div class=&quot;title-list&quot;&gt;&#x27;;
+        VIP_LEVELS.forEach(function(L){
+          var reached = (state.growth || 0) &gt;= L.need;
+          var isCur = L.lv === lv;
+          html += &#x27;&lt;div class=&quot;lv-row&#x27; + (isCur ? &quot; on&quot; : &quot;&quot;) + (reached ? &quot;&quot; : &quot; locked&quot;) + &#x27;&quot;&gt;&#x27;
+            + &#x27;&lt;span class=&quot;lv-chip&quot;&gt;VIP&#x27; + L.lv + &quot;&lt;/span&gt;&quot;
+            + &#x27;&lt;span class=&quot;lv-main&quot;&gt;&lt;span class=&quot;lv-need&quot;&gt;&#x27; + L.name + &quot; · &quot; + fmt(L.need) + &#x27; 成长值&lt;/span&gt;&lt;br /&gt;&lt;span class=&quot;lv-perk&quot;&gt;&#x27; + L.perk + &quot;&lt;/span&gt;&lt;/span&gt;&quot;
+            + &#x27;&lt;span class=&quot;lv-state&quot;&gt;&#x27; + (isCur ? &quot;当前等级&quot; : (reached ? &quot;已达到&quot; : &quot;未达到&quot;)) + &quot;&lt;/span&gt;&quot;
+            + &quot;&lt;/div&gt;&quot;;
+        });
+        html += &quot;&lt;/div&gt;&quot;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;知道了&lt;/button&gt;&lt;/div&gt;&#x27;;
         openSheet(html);
         bindClose();
-        $(&quot;avUpload&quot;).addEventListener(&quot;click&quot;, function(){ $(&quot;avatarFile&quot;).click(); });
-        $(&quot;avUseQQ&quot;).addEventListener(&quot;click&quot;, function(){
-          state.avatarMode = &quot;qq&quot;;
-          save(); renderProfile(); closeSheet(); toast(&quot;头像已换成 QQ 秀形象&quot;);
+      }
+      $(&quot;vipLvBadge&quot;).addEventListener(&quot;click&quot;, showVipLevels);
+
+      /* ================= QQ秀交互 ================= */
+      function applyItemToOutfit(o, it){
+        if (it.slot === &quot;char&quot;){ o.charImg = it.img; o.charItem = it.id; }
+        else o[it.slot] = it.id;
+      }
+      function clickItem(it){
+        if (it.slot === &quot;char&quot;){
+          if (tryon.charImg === it.img){
+            tryon.charItem = it.id;
+            toast(&quot;「&quot; + it.name + &quot;」正在使用中&quot;);
+            renderWorn(); renderGrid();
+            return;
+          }
+          tryon.charImg = it.img;
+          tryon.charItem = it.id;
+          toast(isOwned(it.id) ? &quot;已换上「&quot; + it.name + &quot;」&quot; : &quot;试穿中：「&quot; + it.name + &quot;」还没买，保存时一起结算&quot;);
+        } else if (tryon[it.slot] === it.id){
+          if (it.id === defaultSlot(it.slot, state.gender)){
+            toast(&quot;「&quot; + it.name + &quot;」是默认装扮，一直使用中&quot;);
+            return;
+          }
+          tryon[it.slot] = defaultSlot(it.slot, state.gender);
+          toast(&quot;已脱下「&quot; + it.name + &quot;」&quot; + (defaultSlot(it.slot, state.gender) ? &quot;，换回默认&quot; : &quot;&quot;));
+        } else {
+          tryon[it.slot] = it.id;
+          toast(isOwned(it.id) ? &quot;已用上「&quot; + it.name + &quot;」&quot; : &quot;试穿中：「&quot; + it.name + &quot;」还没买，保存时一起结算&quot;);
+        }
+        renderStage(); renderWorn(); renderGrid();
+      }
+      $(&quot;revertBtn&quot;).addEventListener(&quot;click&quot;, function(){
+        tryon = cloneOutfit(state.equipped);
+        renderStage(); renderWorn(); renderGrid();
+        toast(&quot;已撤销试穿，回到上次保存的形象&quot;);
+      });
+      function syncCharMemory(){
+        if (state.gender === &quot;female&quot;) state.charF = { img:state.equipped.charImg, item:state.equipped.charItem };
+        else state.charM = { img:state.equipped.charImg, item:state.equipped.charItem };
+      }
+      function commitLook(msg){
+        state.equipped = cloneOutfit(tryon);
+        state.savedLooks = (state.savedLooks || 0) + 1;
+        /* QQ秀里保存了新称号时，资料卡展示称号跟着同步 */
+        if (state.equipped.title &amp;&amp; ITEMS[state.equipped.title]) state.displayTitle = ITEMS[state.equipped.title].name;
+        syncCharMemory();
+        save(); renderAll();
+        toast(msg);
+      }
+      $(&quot;saveLookBtn&quot;).addEventListener(&quot;click&quot;, function(){
+        if (!isDirty()){ toast(&quot;形象没有改动，不用保存&quot;); return; }
+        var list = unboughtWorn();
+        if (!list.length){
+          commitLook(redActive() &amp;&amp; unboughtWornRaw().length ? &quot;形象已保存 · 红钻期间装扮免费穿，不扣积分&quot; : &quot;形象已保存&quot;);
+          return;
+        }
+        var total = 0;
+        list.forEach(function(id){ total += ITEMS[id].price; });
+        var enough = state.points &gt;= total;
+        var html = &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;返回&quot;&gt;‹&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;保存形象&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;下面这些是试穿的、还没买的装扮，保存要先用积分买下来：&lt;/p&gt;&quot;;
+        list.forEach(function(id){
+          html += &#x27;&lt;div class=&quot;buy-row&quot;&gt;&lt;span&gt;&#x27; + ITEMS[id].name + &quot;（&quot; + TAB_NAMES[ITEMS[id].tab] + &#x27;）&lt;/span&gt;&lt;span class=&quot;bp&quot;&gt;&#x27; + fmt(ITEMS[id].price) + &quot; 积分&lt;/span&gt;&lt;/div&gt;&quot;;
         });
-        var opts = $(&quot;sheetBox&quot;).querySelectorAll(&quot;[data-av]&quot;);
-        for (var i=0;i&lt;opts.length;i++){
-          opts[i].addEventListener(&quot;click&quot;, function(){
-            state.avatar = parseInt(this.getAttribute(&quot;data-av&quot;), 10);
-            state.avatarMode = &quot;preset&quot;;
-            save(); renderProfile(); closeSheet(); toast(&quot;头像已更换&quot;);
+        html += &#x27;&lt;div class=&quot;buy-total&quot;&gt;&lt;span&gt;合计&lt;/span&gt;&lt;span class=&quot;bp&quot;&gt;&#x27; + fmt(total) + &quot; 积分&lt;/span&gt;&lt;/div&gt;&quot;
+          + &#x27;&lt;p style=&quot;margin-top:8px&quot;&gt;当前余额 &#x27; + fmt(state.points) + &quot; 积分&quot; + (enough ? &quot;，买完还剩 &quot; + fmt(state.points - total) + &quot; 积分&quot; : &quot;&quot;) + &quot;&lt;/p&gt;&quot;;
+        if (!enough){
+          html += &#x27;&lt;p class=&quot;shortfall&quot;&gt;积分不足，还差 &#x27; + fmt(total - state.points) + &quot; 分。可以先只保存已拥有的装扮。&lt;/p&gt;&quot;;
+        }
+        html += &#x27;&lt;div class=&quot;row-btns&quot;&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;再想想&lt;/button&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn&quot; type=&quot;button&quot; id=&quot;saveOwnedOnly&quot;&gt;只保存已拥有的&lt;/button&gt;&#x27;
+          + (enough ? &#x27;&lt;button class=&quot;btn btn-gold&quot; type=&quot;button&quot; id=&quot;buyAndSave&quot;&gt;购买并保存&lt;/button&gt;&#x27; : &quot;&quot;)
+          + &quot;&lt;/div&gt;&quot;;
+        openSheet(html);
+        bindClose();
+        $(&quot;saveOwnedOnly&quot;).addEventListener(&quot;click&quot;, function(){
+          list.forEach(function(id){
+            var it = ITEMS[id];
+            if (it.slot === &quot;char&quot;){
+              tryon.charImg = state.equipped.charImg;
+              tryon.charItem = state.equipped.charItem;
+            } else {
+              tryon[it.slot] = state.equipped[it.slot];
+            }
+          });
+          closeSheet();
+          commitLook(&quot;已保存，未购买的装扮先脱下了&quot;);
+        });
+        if (enough){
+          $(&quot;buyAndSave&quot;).addEventListener(&quot;click&quot;, function(){
+            state.points -= total;
+            list.forEach(function(id){ if (state.owned.indexOf(id) &lt; 0) state.owned.push(id); });
+            closeSheet();
+            commitLook(&quot;购买成功，形象已保存&quot;);
           });
         }
       });
 
-      function setGender(g){
-        if (state.gender === g) return;
-        /* 先把当前性别的造型记下来，再换上另一性别上次的造型 */
-        if (state.gender === &quot;female&quot;) state.charF = { img:tryon.charImg, item:tryon.charItem };
-        else state.charM = { img:tryon.charImg, item:tryon.charItem };
-        state.gender = g;
-        var c = g === &quot;female&quot; ? state.charF : state.charM;
-        tryon.charImg = c.img;
-        tryon.charItem = c.item;
-        state.equipped.charImg = c.img;
-        state.equipped.charItem = c.item;
-        var wantG = g === &quot;female&quot; ? &quot;f&quot; : &quot;m&quot;;
-        if (tryon.shoe &amp;&amp; ITEMS[tryon.shoe] &amp;&amp; ITEMS[tryon.shoe].g !== wantG) tryon.shoe = null;
-        if (state.equipped.shoe &amp;&amp; ITEMS[state.equipped.shoe] &amp;&amp; ITEMS[state.equipped.shoe].g !== wantG) state.equipped.shoe = null;
-        if (curTab === &quot;look&quot; || curTab === &quot;hair&quot;){ /* 造型/发型按性别过滤，留在原页签即可 */ }
+      /* ================= 商城 / 勋章 ================= */
+      function buyRedDiamond(g){
+        if (state.points &lt; g.price){
+          toast(&quot;积分不足，还差 &quot; + fmt(g.price - state.points) + &quot; 分&quot;);
+          return;
+        }
+        state.points -= g.price;
+        /* 从当前到期时间往后叠加；已过期的从现在算起 */
+        state.redUntil = Math.max(Date.now(), state.redUntil || 0) + 30 * 86400000;
         save(); renderAll();
-        toast(g === &quot;female&quot; ? &quot;已切换为女生形象&quot; : &quot;已切换为男生形象&quot;);
+        toast(&quot;红钻会员已开通！30 天内装扮随便穿，剩余 &quot; + redDaysLeft() + &quot; 天&quot;);
       }
-      function toggleGender(){ setGender(state.gender === &quot;male&quot; ? &quot;female&quot; : &quot;male&quot;); }
-      $(&quot;genderToggle&quot;).addEventListener(&quot;click&quot;, toggleGender);
-      $(&quot;genderToggle2&quot;).addEventListener(&quot;click&quot;, toggleGender);
-
-      $(&quot;logoutBtn&quot;).addEventListener(&quot;click&quot;, function(){
-        openSheet(
-          &quot;&lt;h3&gt;退出登录？&lt;/h3&gt;&quot;
-          + &quot;&lt;p&gt;退出后要重新输入账号密码登录。你的积分、勋章和装扮都还在，不会丢。&lt;/p&gt;&quot;
-          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;再想想&lt;/button&gt;&#x27;
-          + &#x27;&lt;button class=&quot;btn btn-red&quot; type=&quot;button&quot; id=&quot;confirmLogout&quot;&gt;确认退出&lt;/button&gt;&lt;/div&gt;&#x27;
-        );
-        bindClose();
-        $(&quot;confirmLogout&quot;).addEventListener(&quot;click&quot;, function(){
-          closeSheet();
-          closeModals();
-          $(&quot;appView&quot;).hidden = true;
-          $(&quot;loginView&quot;).hidden = false;
-          window.scrollTo(0, 0);
-          toast(&quot;已退出登录&quot;); try{ parent.postMessage({type:&quot;hy-logout&quot;}, &quot;*&quot;); }catch(e){}
-        });
-      });
-
-      $(&quot;loginForm&quot;).addEventListener(&quot;submit&quot;, function(e){
-        e.preventDefault();
-        var acc = $(&quot;accInput&quot;).value.trim();
-        var pwd = $(&quot;pwdInput&quot;).value.trim();
-        if (!acc || !pwd){ toast(&quot;请输入账号和密码&quot;); return; }
-        $(&quot;loginView&quot;).hidden = true;
-        $(&quot;appView&quot;).hidden = false;
-        closeModals();
-        window.scrollTo(0, 0);
-        /* 每日登录 +5 成长值：同一天只加一次 */
-        var today = new Date().toDateString();
-        if (state.lastLoginDay !== today){
-          state.lastLoginDay = today;
-          state.growth = (state.growth || 0) + 5;
-          save(); renderProfile();
-          toast(&quot;登录成功，欢迎回来 · 每日登录成长值 +5&quot;);
-        } else {
-          toast(&quot;登录成功，欢迎回来&quot;);
+      function buy(g){
+        if (state.points &lt; g.price){
+          toast(&quot;积分不足，还差 &quot; + fmt(g.price - state.points) + &quot; 分&quot;);
+          return;
         }
-      });
-
-      /* ================= 隐藏兑换：连点「我的积分」数字 5 次 ================= */
-      var ptsClicks = 0, ptsClickTimer = null;
-      $(&quot;statPoints&quot;).addEventListener(&quot;click&quot;, function(){
-        ptsClicks++;
-        clearTimeout(ptsClickTimer);
-        ptsClickTimer = setTimeout(function(){ ptsClicks = 0; }, 2000);
-        if (ptsClicks &gt;= 5){
-          ptsClicks = 0;
-          clearTimeout(ptsClickTimer);
-          showRedeem();
-        }
-      });
-      function showRedeem(){
-        openSheet(
-          &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;&#x27;
-          + &quot;&lt;h3&gt;兑换码&lt;/h3&gt;&quot;
-          + &quot;&lt;p&gt;输入兑换码，兑换会员时长。&lt;/p&gt;&quot;
-          + &#x27;&lt;input class=&quot;edit-input&quot; id=&quot;redeemInput&quot; type=&quot;text&quot; autocomplete=&quot;off&quot; placeholder=&quot;请输入兑换码&quot; /&gt;&#x27;
-          + &#x27;&lt;p class=&quot;shortfall&quot; id=&quot;redeemErr&quot; hidden&gt;兑换码不对&lt;/p&gt;&#x27;
-          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;取消&lt;/button&gt;&#x27;
-          + &#x27;&lt;button class=&quot;btn btn-gold&quot; type=&quot;button&quot; id=&quot;redeemBtn&quot;&gt;兑换&lt;/button&gt;&lt;/div&gt;&#x27;
-        );
-        bindClose();
-        var input = $(&quot;redeemInput&quot;);
-        input.focus();
-        function doRedeem(){
-          if (input.value.trim() === REDEEM_CODE){
-            /* 从当前到期日往后叠加 365 天；已过期的从今天算起 */
-            state.vipUntil = Math.max(Date.now(), state.vipUntil || 0) + 365 * 86400000;
-            state.redUntil = Math.max(Date.now(), state.redUntil || 0) + 365 * 86400000;
-            save(); renderAll();
-            closeSheet();
-            toast(&quot;兑换成功！VIP 和红钻都延长了 1 年&quot;);
-          } else {
-            $(&quot;redeemErr&quot;).hidden = false;
-            input.focus();
-            try{ input.select(); }catch(e){}
-          }
-        }
-        $(&quot;redeemBtn&quot;).addEventListener(&quot;click&quot;, doRedeem);
-        input.addEventListener(&quot;keydown&quot;, function(e){ if (e.key === &quot;Enter&quot;){ e.preventDefault(); doRedeem(); } });
-        input.addEventListener(&quot;input&quot;, function(){ $(&quot;redeemErr&quot;).hidden = true; });
-      }
-
-      renderAll();
-    })();
-    &lt;/script&gt;
-  
-&lt;script&gt;
-/* v17 glue: sync member state with parent app (postMessage). */
-(function(){
-  var LS = &quot;wo-de-yang-ban-v4&quot;;
-  function readState(){ try{ return JSON.parse(localStorage.getItem(LS) || &quot;null&quot;); }catch(e){ return null; } }
-  var origSet = localStorage.setItem.bind(localStorage);
-  localStorage.setItem = function(k, v){
-    origSet(k, v);
-    if (k === LS){
-      try{ var s = JSON.parse(v); parent.postMessage({type:&quot;hy-member&quot;, vipUntil:s.vipUntil||0, redUntil:s.redUntil||0, points:s.points||0, growth:s.growth||0, nickname:s.nickname||&quot;&quot;, avatarMode:s.avatarMode||&quot;preset&quot;, avatarImg:s.avatarImg||&quot;&quot;, avatarChar:(s.equipped&amp;&amp;s.equipped.charImg)||&quot;&quot;, displayTitle:s.displayTitle||&quot;&quot;}, &quot;*&quot;); }catch(e){}
-    }
-  };
-  function showApp(){ var lv = document.getElementById(&quot;loginView&quot;), av = document.getElementById(&quot;appView&quot;); if (lv) lv.hidden = true; if (av) av.hidden = false; }
-  window.addEventListener(&quot;message&quot;, function(e){
-    var d = e.data || {};
-    if (d.type === &quot;hy-theme&quot;){ document.documentElement.setAttribute(&quot;data-theme&quot;, d.dark ? &quot;dark&quot; : &quot;light&quot;); document.documentElement.style.colorScheme = d.dark ? &quot;dark&quot; : &quot;light&quot;; }
-    if (d.type === &quot;hy-show-app&quot;){ showApp(); }
-    if (d.type === &quot;hy-open-medals&quot;){ showApp(); var mb = document.querySelector(&quot;[data-go=\&quot;viewMedals\&quot;]&quot;); if (mb) mb.click(); }
-    if (d.type === &quot;hy-sync&quot;){
-      var s = readState() || {};
-      var changed = false;
-      [&quot;vipUntil&quot;,&quot;redUntil&quot;,&quot;points&quot;,&quot;growth&quot;].forEach(function(f){ if (typeof d[f] === &quot;number&quot; &amp;&amp; s[f] !== d[f]){ s[f] = d[f]; changed = true; } });
-      if (d.nickname &amp;&amp; (!s.nickname || s.nickname === &quot;鹰友小明&quot;) &amp;&amp; s.nickname !== d.nickname){ s.nickname = d.nickname; changed = true; }
-      try{ origSet(LS, JSON.stringify(s)); }catch(e){}
-      try{ origSet(&quot;hongying-stats-v1&quot;, JSON.stringify(d.stats || {})); }catch(e){}
-      try{ var qd=document.getElementById(&quot;statQuizDays&quot;), op=document.getElementById(&quot;statOpens&quot;); if(qd&amp;&amp;d.stats) qd.textContent=(Number(d.stats.quizDays)||0)+&quot; 天&quot;; if(op&amp;&amp;d.stats) op.textContent=(Number(d.stats.opens)||0)+&quot; 次&quot;; }catch(e){}
-      try{ origSet(&quot;hongying-founder&quot;, d.founder ? &quot;1&quot; : &quot;0&quot;); }catch(e){}
-      showApp();
-      if (changed) location.reload();
-    }
-  });
-  try{ parent.postMessage({type:&quot;hy-mine-ready&quot;}, &quot;*&quot;); }catch(e){}
-})();
-&lt;/script&gt;
-&lt;script&gt;
-(function(){
-  var CUR_CODE=39;
-  var VER_URL=&quot;https://wenzi520777.dpdns.org/hongying/version.json&quot;;
-  var APK_URL=&quot;https://wenzi520777.dpdns.org/hongying/hongying.apk&quot;;
-  var LS_LAST=&quot;hongying-ver-lastcheck&quot;;
-  var LS_LATEST=&quot;hongying-ver-latest&quot;;
-  var WEEK=7*86400000;
-  var badge=document.getElementById(&quot;verBadge&quot;), latest=document.getElementById(&quot;verLatest&quot;),
-      notes=document.getElementById(&quot;verNotes&quot;), btn=document.getElementById(&quot;verBtn&quot;);
-  if(!latest) return;
-  function showLatest(){ latest.textContent=&quot;已是最新版&quot;; badge.hidden=true; btn.hidden=true; }
-  function showOffline(){ latest.textContent=&quot;暂时连不上更新服务器&quot;; }
-  function apply(d){
-    if(!d || typeof d.versionCode!==&quot;number&quot;){ showLatest(); return; }
-    try{ localStorage.setItem(LS_LATEST, JSON.stringify(d)); }catch(e){}
-    if(d.versionCode&gt;CUR_CODE){
-      badge.hidden=false;
-      latest.textContent=&quot;最新版本 v&quot;+(d.versionName||&quot;&quot;)+&quot;（&quot;+d.versionCode+&quot;）&quot;;
-      if(d.notes){ notes.textContent=d.notes; notes.hidden=false; }
-      btn.textContent=&quot;下载更新&quot;+(d.sizeMB?&quot;（&quot;+d.sizeMB+&quot;MB）&quot;:&quot;&quot;);
-      btn.hidden=false;
-      btn.onclick=function(){ location.href=d.url||APK_URL; };
-    } else { showLatest(); }
-  }
-  function timeout(p,ms){ return Promise.race([p,new Promise(function(_,rej){ setTimeout(function(){ rej(new Error(&quot;timeout&quot;)); },ms); })]); }
-  function checkVer(manual){
-    if(manual) latest.textContent=&quot;检查中…&quot;;
-    try{
-      var p;
-      if(window.parent &amp;&amp; window.parent!==window &amp;&amp; typeof window.parent.fetchJSON===&quot;function&quot;){
-        p=window.parent.fetchJSON(VER_URL, 8000);
-      } else {
-        p=fetch(VER_URL).then(function(r){ if(!r.ok) throw new Error(&quot;http&quot;); return r.json(); });
-      }
-      timeout(p,9000).then(function(d){ try{ localStorage.setItem(LS_LAST, String(Date.now())); }catch(e){} apply(d); }).catch(function(){ if(manual) showOffline(); else showLatest(); });
-    }catch(e){ if(manual) showOffline(); else showLatest(); }
-  }
-  /* 启动时：先按上次结果显示徽章；距上次检查满 7 天才自动查（打开页面不查，点卡手动随时查） */
-  (function(){
-    try{
-      var d=JSON.parse(localStorage.getItem(LS_LATEST)||&quot;null&quot;);
-      if(d &amp;&amp; typeof d.versionCode===&quot;number&quot; &amp;&amp; d.versionCode&gt;CUR_CODE) apply(d);
-    }catch(e){}
-    var last=0;
-    try{ last=parseInt(localStorage.getItem(LS_LAST)||&quot;0&quot;,10)||0; }catch(e){}
-    if(Date.now()-last&gt;=WEEK) checkVer(false);
-  })();
-  var card=document.getElementById(&quot;verCard&quot;);
-  if(card) card.addEventListener(&quot;click&quot;, function(e){ if(e.target!==btn) checkVer(true); });
-})();
-&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
-"></iframe></section>
-
-  <section id="page-lesson" class="hidden"><iframe class="modframe" id="frame-lesson" title="入市第一课" srcdoc="&lt;!doctype html&gt;
-&lt;html lang=&quot;zh-CN&quot;&gt;
-  &lt;head&gt;
-    &lt;meta charset=&quot;utf-8&quot; /&gt;
-    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot; /&gt;
-    &lt;meta name=&quot;color-scheme&quot; content=&quot;light dark&quot; /&gt;
-    &lt;link rel=&quot;icon&quot; href=&quot;data:,&quot; /&gt;
-    &lt;title&gt;入市第一课&lt;/title&gt;
-    &lt;style&gt;
-      :root {
-        --bg: #0a0f1c;
-        --card: #131c31;
-        --card-border: #2a3a5c;
-        --inner: #0d1526;
-        --text: #f2f5fa;
-        --muted: #a8b6cf;
-        --red: #f4434f;
-        --red-soft: #ffb3b8;
-        --green: #2ee06f;
-        --green-bg: #0e2b1a;
-        --green-border: #27c25e;
-      }
-      html[data-theme=&quot;light&quot;] {
-        --bg: #f4f6fb;
-        --card: #ffffff;
-        --card-border: #d7deeb;
-        --inner: #eef1f7;
-        --text: #131a29;
-        --muted: #5b6a84;
-        --red: #d43a31;
-        --red-soft: #a02318;
-        --green: #0a8f5b;
-        --green-bg: #e6f6ee;
-        --green-border: #0a8f5b;
-      }
-      * { box-sizing: border-box; }
-      html, body { margin: 0; padding: 0; }
-      body {
-        background: var(--bg);
-        color: var(--text);
-        font-family: &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, system-ui, -apple-system, sans-serif;
-        line-height: 1.6;
-        -webkit-font-smoothing: antialiased;
-      }
-      body.locked { overflow: hidden; }
-      .wrap {
-        max-width: 680px;
-        margin: 0 auto;
-        padding: 28px 18px 40px;
-      }
-      header { margin-bottom: 8px; }
-      h1 {
-        font-size: 26px;
-        font-weight: 800;
-        margin: 0 0 6px;
-        letter-spacing: 0.5px;
-        white-space: nowrap;
-      }
-      .subtitle {
-        font-size: 19px;
-        color: var(--muted);
-        margin: 0 0 16px;
-      }
-      .rule {
-        height: 3px;
-        background: var(--red);
-        border-radius: 2px;
-        margin-bottom: 24px;
-      }
-      h2 {
-        font-size: 23px;
-        font-weight: 800;
-        color: var(--red);
-        margin: 0 0 6px;
-      }
-      .hint {
-        font-size: 15.5px;
-        color: var(--muted);
-        margin: 0 0 18px;
-      }
-      /* 大区块标题行：统一的卡片框 */
-      .sec-toggle {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        width: 100%;
-        background: var(--card);
-        border: 1px solid var(--card-border);
-        border-radius: 12px;
-        padding: 16px 18px;
-        min-height: 74px;
-        margin: 0;
-        cursor: pointer;
-        color: var(--text);
-        font: inherit;
-        text-align: left;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .sec-toggle:focus-visible {
-        outline: 2px solid var(--red);
-        outline-offset: 2px;
-      }
-      .sec-toggle .sec-title {
-        font-size: 23px;
-        font-weight: 800;
-        color: var(--red);
-      }
-      .sec-toggle .sec-count {
-        font-size: 13.5px;
-        font-weight: 700;
-        color: var(--muted);
-        background: var(--inner);
-        border: 1px solid var(--card-border);
-        border-radius: 999px;
-        padding: 3px 11px;
-        white-space: nowrap;
-      }
-      .sec-toggle .sec-chev {
-        margin-left: auto;
-        font-size: 26px;
-        font-weight: 800;
-        color: var(--red-soft);
-        line-height: 1;
-        transition: transform 0.2s ease;
-      }
-      .sec-toggle.open .sec-chev { transform: rotate(90deg); }
-      .sec-body { margin-top: 12px; }
-      .modal-body h3.sub { font-size: 17px; font-weight: 800; margin: 16px 0 10px; }
-      .card {
-        display: block;
-        width: 100%;
-        text-align: left;
-        background: var(--card);
-        border: 1px solid var(--card-border);
-        border-left: 8px solid var(--red);
-        border-radius: 10px;
-        margin-bottom: 16px;
-        padding: 16px 18px 14px;
-        cursor: pointer;
-        color: var(--text);
-        font: inherit;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .card:focus-visible {
-        outline: 2px solid var(--red);
-        outline-offset: 2px;
-      }
-      .card h3 {
-        font-size: 20px;
-        font-weight: 800;
-        margin: 0;
-      }
-      .card .brief {
-        font-size: 16.5px;
-        color: var(--muted);
-        margin: 5px 0 0;
-      }
-      .toggle {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin-top: 10px;
-        font-size: 14.5px;
-        font-weight: 700;
-        color: var(--red-soft);
-      }
-      .seen-tag { margin-left: 8px; font-size: 12px; font-weight: 700; color: #43d17c; border: 1px solid #43d17c; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
-      .detail-source { display: none; }
-      .block { margin-bottom: 18px; }
-      .block:last-child { margin-bottom: 0; }
-      .block h4 {
-        font-size: 16px;
-        font-weight: 800;
-        margin: 0 0 7px;
-        letter-spacing: 0.5px;
-      }
-      .block.case h4 { color: var(--red-soft); }
-      .block.logic h4 { color: var(--text); }
-      .block.flags h4 { color: var(--red-soft); }
-      .block.avoid h4 { color: var(--green); }
-      .block p {
-        font-size: 16px;
-        color: var(--muted);
-        margin: 0;
-      }
-      .block p strong { color: var(--text); font-weight: 700; }
-      .steps {
-        list-style: none;
-        margin: 0 0 10px;
-        padding: 0;
-      }
-      .steps li {
-        position: relative;
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        padding: 0 0 12px;
-      }
-      .steps li:last-child { padding-bottom: 0; }
-      .steps li::before {
-        content: &quot;&quot;;
-        position: absolute;
-        left: 15px;
-        top: 36px;
-        bottom: 2px;
-        width: 2px;
-        background: var(--card-border);
-      }
-      .steps li:last-child::before { display: none; }
-      .steps .num {
-        flex: 0 0 auto;
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        background: var(--inner);
-        border: 1px solid var(--card-border);
-        color: var(--text);
-        font-size: 15px;
-        font-weight: 800;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        z-index: 1;
-      }
-      .steps .step-text {
-        flex: 1 1 auto;
-        background: var(--inner);
-        border: 1px solid var(--card-border);
-        border-radius: 8px;
-        padding: 7px 12px;
-        font-size: 15.5px;
-        font-weight: 700;
-        color: var(--text);
-        line-height: 1.5;
-      }
-      .steps li.bad .num {
-        background: var(--red);
-        border-color: var(--red);
-        color: #fff;
-      }
-      .steps li.bad .step-text {
-        border-color: var(--red);
-        color: var(--red-soft);
-      }
-      .flags ul {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-      }
-      .flags li {
-        position: relative;
-        font-size: 16px;
-        color: var(--muted);
-        padding-left: 22px;
-        margin-bottom: 5px;
-      }
-      .flags li:last-child { margin-bottom: 0; }
-      .flags li::before {
-        content: &quot;✕&quot;;
-        position: absolute;
-        left: 0;
-        top: 0;
-        color: var(--red);
-        font-weight: 800;
-        font-size: 15px;
-      }
-      .avoid {
-        background: var(--green-bg);
-        border: 1px solid var(--green-border);
-        border-radius: 8px;
-        padding: 12px 14px 11px;
-      }
-      .avoid p { color: #c9d8c9; }
-      html[data-theme=&quot;light&quot;] .avoid p { color: var(--text); }
-      .motto {
-        background: var(--green-bg);
-        border: 2px solid var(--green-border);
-        border-radius: 12px;
-        padding: 22px 20px 20px;
-        margin-top: 28px;
-      }
-      .motto .label {
-        font-size: 22px;
-        font-weight: 800;
-        color: var(--green);
-        margin: 0 0 10px;
-      }
-      .motto .big {
-        font-size: 32px;
-        font-weight: 900;
-        line-height: 1.3;
-        margin: 0 0 10px;
-      }
-      .motto .detail-text {
-        font-size: 17px;
-        color: #c9d8c9;
-        margin: 0;
-      }
-      html[data-theme=&quot;light&quot;] .motto .detail-text { color: var(--text); }
-      /* 新人三不 */
-      .guard { margin-top: 30px; }
-      .guard-list {
-        list-style: none;
-        margin: 0 0 14px;
-        padding: 0;
-      }
-      .guard-list li {
-        background: var(--card);
-        border: 1px solid var(--card-border);
-        border-left: 8px solid var(--red);
-        border-radius: 10px;
-        padding: 13px 16px 11px;
-        margin-bottom: 10px;
-      }
-      .guard-list li:last-child { margin-bottom: 0; }
-      .guard-list .g-title {
-        display: block;
-        font-size: 18px;
-        font-weight: 800;
-      }
-      .guard-list .g-desc {
-        display: block;
-        font-size: 15px;
-        color: var(--muted);
-        margin-top: 2px;
-      }
-      .check-note {
-        background: var(--inner);
-        border: 1px solid var(--card-border);
-        border-radius: 10px;
-        padding: 14px 16px 12px;
-      }
-      .check-note h3 {
-        font-size: 17px;
-        font-weight: 800;
-        margin: 0 0 6px;
-      }
-      .check-note p {
-        font-size: 15.5px;
-        color: var(--muted);
-        margin: 0 0 6px;
-      }
-      .check-note p:last-child { margin-bottom: 0; }
-      .check-note p strong { color: var(--text); font-weight: 700; }
-      /* 问AI */
-      .askai {
-        margin-top: 30px;
-        background: var(--card);
-        border: 1px solid var(--card-border);
-        border-radius: 12px;
-        padding: 20px 18px 18px;
-      }
-      .askai h2 { color: var(--text); margin-bottom: 8px; }
-      .askai .intro {
-        font-size: 16px;
-        color: var(--muted);
-        margin: 0 0 16px;
-      }
-      .askai .intro strong { color: var(--text); font-weight: 700; }
-      .ai-group { margin-bottom: 14px; }
-      .ai-group:last-of-type { margin-bottom: 0; }
-      .ai-group .g-label {
-        font-size: 14.5px;
-        font-weight: 800;
-        color: var(--red-soft);
-        letter-spacing: 0.5px;
-        margin: 0 0 8px;
-      }
-      .ai-names {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .ai-names span {
-        background: var(--inner);
-        border: 1px solid var(--card-border);
-        border-radius: 999px;
-        padding: 6px 14px;
-        font-size: 15.5px;
-        font-weight: 700;
-      }
-      .template-box {
-        background: var(--inner);
-        border: 1px dashed var(--card-border);
-        border-radius: 10px;
-        padding: 14px 16px;
-        margin-top: 18px;
-      }
-      .template-box .t-label {
-        font-size: 14.5px;
-        font-weight: 800;
-        color: var(--muted);
-        margin: 0 0 6px;
-      }
-      .template-box .t-text {
-        font-size: 16.5px;
-        line-height: 1.65;
-        margin: 0 0 12px;
-      }
-      .copy-btn {
-        background: var(--red);
-        color: #fff;
-        border: none;
-        border-radius: 8px;
-        padding: 9px 20px;
-        font-size: 15px;
-        font-weight: 700;
-        font-family: inherit;
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .copy-btn:focus-visible {
-        outline: 2px solid var(--red);
-        outline-offset: 2px;
-      }
-      .askai .caution {
-        font-size: 14.5px;
-        color: var(--muted);
-        margin: 14px 0 0;
-      }
-      .askai .caution strong { color: var(--red-soft); font-weight: 700; }
-      /* 案例库 */
-      .case-lib { margin-top: 20px; border-top: 1px solid var(--card-border); padding-top: 16px; }
-      .case-lib h4 { font-size: 16px; font-weight: 800; margin: 0 0 4px; color: var(--text); letter-spacing: 0.5px; }
-      .case-lib .cl-sub { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
-      .case-box { background: var(--inner); border: 1px solid var(--card-border); border-radius: 10px; padding: 14px 16px 12px; }
-      .case-row { margin-bottom: 10px; }
-      .case-row:last-child { margin-bottom: 2px; }
-      .case-row .cr-label { display: block; font-size: 13.5px; font-weight: 800; color: var(--red-soft); margin-bottom: 2px; }
-      .case-row.flaw-row .cr-label { color: var(--green); }
-      .case-row p { font-size: 15.5px; color: var(--text); margin: 0; line-height: 1.6; }
-      .pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
-      .pager-btn { background: var(--inner); border: 1px solid var(--card-border); color: var(--text); border-radius: 8px; padding: 8px 16px; font-size: 14.5px; font-weight: 700; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-      .pager-btn:disabled { opacity: 0.35; cursor: default; }
-      .pager-info { font-size: 14px; color: var(--muted); font-weight: 700; }
-      /* 模拟考试：与上面两个区块同款卡片框行 */
-      .exam { margin-top: 30px; background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px 18px; min-height: 74px; display: flex; align-items: flex-start; gap: 14px; }
-      .exam-main { flex: 1 1 auto; min-width: 0; }
-      .exam h2 { color: var(--red); font-size: 23px; margin: 0; }
-      .exam-status { font-size: 14px; color: var(--muted); margin: 4px 0 0; line-height: 1.5; padding-bottom: 2px; }
-      .exam-status strong { color: var(--text); }
-      .exam-status:empty { display: none; }
-      .start-btn { flex: 0 0 auto; background: var(--red); color: #fff; border: none; border-radius: 8px; padding: 11px 22px; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
-      .start-btn:focus-visible, .q-next:focus-visible, .pager-btn:focus-visible, .q-opt:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
-      .q-prog { font-size: 14px; font-weight: 800; color: var(--red-soft); margin: 0 0 8px; }
-      .q-scene { background: var(--inner); border: 1px solid var(--card-border); border-radius: 10px; padding: 13px 15px; font-size: 16px; line-height: 1.65; margin: 0 0 12px; }
-      .q-text { font-size: 17px; font-weight: 800; margin: 0 0 12px; }
-      .q-opts { display: flex; flex-direction: column; gap: 9px; }
-      .q-opt { text-align: left; background: var(--inner); border: 1px solid var(--card-border); border-radius: 9px; padding: 11px 14px; font-size: 15.5px; color: var(--text); font-family: inherit; cursor: pointer; line-height: 1.5; -webkit-tap-highlight-color: transparent; }
-      .q-opt:disabled { cursor: default; opacity: 0.8; }
-      .q-opt.correct { border-color: var(--green-border); background: var(--green-bg); opacity: 1; }
-      .q-opt.wrong { border-color: var(--red); opacity: 1; }
-      .q-feed { display: none; border-radius: 9px; padding: 12px 14px; font-size: 15.5px; line-height: 1.65; margin-top: 12px; }
-      .q-feed.show { display: block; }
-      .q-feed.good { background: var(--green-bg); border: 1px solid var(--green-border); }
-      .q-feed.bad { background: var(--inner); border: 1px solid var(--red); }
-      .q-feed .qf-title { font-weight: 800; display: block; margin-bottom: 4px; }
-      .q-feed.good .qf-title { color: var(--green); }
-      .q-feed.bad .qf-title { color: var(--red-soft); }
-      .q-next { display: none; margin-top: 12px; background: var(--red); color: #fff; border: none; border-radius: 8px; padding: 10px 24px; font-size: 15.5px; font-weight: 700; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-      .q-next.show { display: inline-block; }
-      .score-big { font-size: 30px; font-weight: 900; margin: 0 0 6px; }
-      .score-comment { font-size: 16px; color: var(--muted); margin: 0 0 6px; }
-      .exam h3.sub { font-size: 17px; font-weight: 800; margin: 16px 0 10px; }
-      .wrong-item { background: var(--inner); border: 1px solid var(--card-border); border-radius: 9px; padding: 11px 14px; margin-bottom: 9px; font-size: 15px; line-height: 1.6; color: var(--muted); }
-      .wrong-item .w-title { font-weight: 800; color: var(--red-soft); display: block; margin-bottom: 3px; }
-      .wrong-item strong { color: var(--text); }
-      /* 弹窗 */
-      .modal-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(4, 8, 16, 0.78);
-        display: none;
-        align-items: flex-end;
-        justify-content: center;
-        z-index: 50;
-      }
-      .modal-backdrop.show { display: flex; }
-      .modal {
-        background: var(--card);
-        border: 1px solid var(--card-border);
-        border-bottom: none;
-        border-radius: 16px 16px 0 0;
-        width: 100%;
-        max-width: 680px;
-        max-height: 88vh;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-      .modal-head {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        padding: 18px 18px 12px;
-        border-bottom: 1px solid var(--card-border);
-        border-top: 4px solid var(--red);
-      }
-      .modal-head h3 {
-        flex: 1 1 auto;
-        font-size: 21px;
-        font-weight: 800;
-        margin: 0;
-        line-height: 1.4;
-      }
-      .modal-close {
-        flex: 0 0 auto;
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        border: 1px solid var(--card-border);
-        background: var(--inner);
-        color: var(--text);
-        font-size: 17px;
-        line-height: 1;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .modal-close:focus-visible {
-        outline: 2px solid var(--red);
-        outline-offset: 2px;
-      }
-      .modal-body {
-        padding: 16px 18px 22px;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-      }
-      @media (min-width: 720px) {
-        .wrap { padding-top: 40px; }
-        h1 { font-size: 36px; }
-        .motto .big { font-size: 38px; }
-        .modal-backdrop { align-items: center; padding: 24px; }
-        .modal { border-radius: 16px; border-bottom: 1px solid var(--card-border); max-height: 86vh; }
-      }
-    &lt;/style&gt;
-  &lt;/head&gt;
-  &lt;body&gt;
-    &lt;main class=&quot;wrap&quot;&gt;
-      &lt;header&gt;
-        &lt;h1&gt;入市第一课 · 警示法则&lt;/h1&gt;
-        &lt;p class=&quot;subtitle&quot;&gt;先认清骗局，再谈赚钱&lt;/p&gt;
-        &lt;div class=&quot;rule&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
-      &lt;/header&gt;
-
-      &lt;section aria-label=&quot;十五种常见金融骗局&quot;&gt;
-        &lt;button type=&quot;button&quot; class=&quot;sec-toggle&quot; id=&quot;scamToggle&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;scamBody&quot;&gt;
-          &lt;span class=&quot;sec-title&quot;&gt;十五种常见金融骗局&lt;/span&gt;
-          &lt;span class=&quot;sec-count&quot;&gt;共 15 种&lt;/span&gt;
-          &lt;span class=&quot;sec-chev&quot; aria-hidden=&quot;true&quot;&gt;›&lt;/span&gt;
-        &lt;/button&gt;
-        &lt;div class=&quot;sec-body&quot; id=&quot;scamBody&quot; hidden&gt;
-        &lt;p class=&quot;hint&quot;&gt;点开任意一张，弹窗里看真实案例、钱是怎么被骗走的、识别信号，还有 50 多个情景案例可以翻。前十一种是骗局，后四种是新人最容易踩的坑。&lt;/p&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s1&quot; data-title=&quot;1. 资金盘 / 庞氏骗局&quot;&gt;
-          &lt;h3&gt;1. 资金盘 / 庞氏骗局&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;真实案例&lt;/h4&gt;
-              &lt;p&gt;&lt;strong&gt;e租宝&lt;/strong&gt;：打着「网络借贷」的旗号，承诺高利息，2015 年底被查，涉案七百多亿元，九十多万投资人的钱拿不回来。&lt;strong&gt;钱宝网&lt;/strong&gt;：号称「交押金、看广告、做任务」就能赚钱，2017 年底老板投案自首，大量投资人本金未兑付。两个盘子看着业务完全不同，死法一模一样。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
-              &lt;ol class=&quot;steps&quot;&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你投的钱&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;发给先进来的人当「收益」&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;剩下被老板挥霍、转移&lt;/span&gt;&lt;/li&gt;
-                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;新人不够 → 崩盘&lt;/span&gt;&lt;/li&gt;
-              &lt;/ol&gt;
-              &lt;p&gt;它根本没有真生意在赚钱。你拿到的「利息」，就是下一个人交的本金。盘子必须越滚越大才能撑住，一旦新钱进得慢了，立刻断链——&lt;strong&gt;不是会不会崩，是哪天崩&lt;/strong&gt;。先进去的人赚的钱，全是后来人的本金。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block flags&quot;&gt;
-              &lt;h4&gt;识别信号&lt;/h4&gt;
-              &lt;ul&gt;
-                &lt;li&gt;承诺稳赚不赔、利息明显高于银行理财&lt;/li&gt;
-                &lt;li&gt;拉人进来有奖励，拉得越多「收益」越高&lt;/li&gt;
-                &lt;li&gt;钱投到哪、靠什么赚钱，永远说不清楚&lt;/li&gt;
-                &lt;li&gt;提现要先交费、要升级会员、要再拉人&lt;/li&gt;
-                &lt;li&gt;公司、产品在官方渠道查不到牌照和备案&lt;/li&gt;
-              &lt;/ul&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;怎么躲&lt;/h4&gt;
-              &lt;p&gt;听到「保本高息」四个字，直接走人。收益高得不讲道理的，图的不是你的利息，是你的本金。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s2&quot; data-title=&quot;2. 杀猪盘&quot;&gt;
-          &lt;h3&gt;2. 杀猪盘&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;典型案例&lt;/h4&gt;
-              &lt;p&gt;公安机关通报过多起同类案件，套路高度一致：骗子在交友软件上包装成事业有成的「高富帅」「白富美」，每天嘘寒问暖谈恋爱，等感情稳了，不经意透露自己在某个平台投资赚了钱，带着受害人一起「发财」。受害人先小赚并成功提现，放松警惕后把积蓄、甚至借来的钱全投进去，平台随即关闭，人也失联。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
-              &lt;ol class=&quot;steps&quot;&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;谈感情取得信任&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;小额试投让你尝甜头&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;诱导大额充值&lt;/span&gt;&lt;/li&gt;
-                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;提现要交费 → 拉黑跑路&lt;/span&gt;&lt;/li&gt;
-              &lt;/ol&gt;
-              &lt;p&gt;那个投资平台是骗子自己搭的，&lt;strong&gt;涨跌、余额都是后台改的数字&lt;/strong&gt;。你转进去的钱第一时间就被转走分赃，根本没做过任何投资。小额能提现，是为了钓你投大额——那点甜头，就是鱼饵。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block flags&quot;&gt;
-              &lt;h4&gt;识别信号&lt;/h4&gt;
-              &lt;ul&gt;
-                &lt;li&gt;网上认识、没见过面，却很快确定恋爱关系&lt;/li&gt;
-                &lt;li&gt;对方主动教你投资、炒币、买彩票，说有「内幕」「漏洞」&lt;/li&gt;
-                &lt;li&gt;让你下载陌生 App 或点链接进不知名平台&lt;/li&gt;
-                &lt;li&gt;提现时要交保证金、税费、解冻费&lt;/li&gt;
-                &lt;li&gt;催你借钱、贷款、抵押房子加大投入&lt;/li&gt;
-              &lt;/ul&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;怎么躲&lt;/h4&gt;
-              &lt;p&gt;网恋对象只要一提投资，立刻拉黑。真感情不会带你下注，带你下注的一定不是感情。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s3&quot; data-title=&quot;3. 虚拟币 / 合约盘&quot;&gt;
-          &lt;h3&gt;3. 虚拟币 / 合约盘&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;真实案例&lt;/h4&gt;
-              &lt;p&gt;&lt;strong&gt;PlusToken&lt;/strong&gt;：打着「智能搬砖钱包」的旗号，存币进去每月给高额「收益」，还按拉人头分层返利，短短一年多席卷全球大量持币人。2019 年突然无法提币、团队跑路，后被公安机关打掉，主犯被判刑。它发的「收益」同样是后来者的币，本质就是穿了区块链外衣的资金盘。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
-              &lt;ol class=&quot;steps&quot;&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你把真币转进去&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;换成平台里的假数字&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;币被转进骗子钱包&lt;/span&gt;&lt;/li&gt;
-                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;关平台 → 数字归零&lt;/span&gt;&lt;/li&gt;
-              &lt;/ol&gt;
-              &lt;p&gt;假交易所里根本没有真实交易，K 线是画出来的。玩合约更狠：&lt;strong&gt;平台就是你的对手盘&lt;/strong&gt;，它能看到你的仓位，还能改价格，你「爆仓」亏掉的钱直接进它口袋。你以为在和市场斗，其实在和庄家斗，规则还是庄家定的。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block flags&quot;&gt;
-              &lt;h4&gt;识别信号&lt;/h4&gt;
-              &lt;ul&gt;
-                &lt;li&gt;承诺月化百分之几十的固定「搬砖」「量化」收益&lt;/li&gt;
-                &lt;li&gt;拉人头分层返利，层级越多拿得越多&lt;/li&gt;
-                &lt;li&gt;平台、币种在任何正规渠道都查不到&lt;/li&gt;
-                &lt;li&gt;只能充值不能提币，或提币要交「手续费」解冻&lt;/li&gt;
-                &lt;li&gt;群里天天晒盈利截图，导师喊着「梭哈」&lt;/li&gt;
-              &lt;/ul&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;怎么躲&lt;/h4&gt;
-              &lt;p&gt;凡是承诺固定高收益的「币圈理财」，一律按资金盘处理。币价涨跌没人能保证，保证收益的一定是骗子。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s4&quot; data-title=&quot;4. 期货外汇喊单盘&quot;&gt;
-          &lt;h3&gt;4. 期货外汇喊单盘&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;典型案例&lt;/h4&gt;
-              &lt;p&gt;证监会和公安机关多次曝光非法期货、外汇平台案件：受害人被拉进直播群，「老师」天天讲课喊单，分析得头头是道。学员跟着在推荐的境外平台开户入金，起初小赚，后来「老师」带着重仓反向操作，几次就亏光。查获后发现，平台是嫌疑人自己搭建的，压根没接入真实市场，学员的亏损就是团伙的利润。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
-              &lt;ol class=&quot;steps&quot;&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你入金到假平台&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;钱没进市场，在平台账上&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;「老师」喊你频繁交易、重仓&lt;/span&gt;&lt;/li&gt;
-                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你亏多少，他们赚多少&lt;/span&gt;&lt;/li&gt;
-              &lt;/ol&gt;
-              &lt;p&gt;这是最阴的一点：&lt;strong&gt;你和平台是对手&lt;/strong&gt;。正规市场里你跟其他交易者成交；这种盘里，你亏的钱直接归平台，「老师」按你的亏损和手续费拿提成。所以他拼命喊你加仓、频繁进出——你交易越猛，他赚得越多。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block flags&quot;&gt;
-              &lt;h4&gt;识别信号&lt;/h4&gt;
-              &lt;ul&gt;
-                &lt;li&gt;陌生人拉你进群听课，「老师」免费带单&lt;/li&gt;
-                &lt;li&gt;平台是境外的，查不到国内期货经营牌照&lt;/li&gt;
-                &lt;li&gt;入金转到个人账户或奇怪的第三方公司&lt;/li&gt;
-                &lt;li&gt;鼓励杠杆重仓、频繁交易，亏损后劝你「补仓翻本」&lt;/li&gt;
-                &lt;li&gt;盈利了想出金，各种理由拖延、扣费&lt;/li&gt;
-              &lt;/ul&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;怎么躲&lt;/h4&gt;
-              &lt;p&gt;国内合法期货公司名单在证监会官网可查，名单之外的平台一律不碰。外汇保证金在境内没有合法牌照，谁推谁是骗子。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s5&quot; data-title=&quot;5. 股票老师荐股盘&quot;&gt;
-          &lt;h3&gt;5. 股票老师荐股盘&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;真实案例&lt;/h4&gt;
-              &lt;p&gt;2018 年，证监会公布对电视股评人&lt;strong&gt;廖英强&lt;/strong&gt;的处罚：他利用节目主持人的影响力，先用自己的账户买入股票，再在节目里公开推荐，等股民跟风买入拉高股价后卖出获利——这种手法叫「抢帽子」交易，他被罚没约 1.29 亿元。电视上的名嘴尚且如此，微信群里自称「老师」「股神」的，套路只会更脏。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
-              &lt;ol class=&quot;steps&quot;&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;庄家和「老师」先低价买好&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;免费荐股、晒收益聚人气&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你们跟风买入抬高股价&lt;/span&gt;&lt;/li&gt;
-                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;他们高位卖给你们&lt;/span&gt;&lt;/li&gt;
-              &lt;/ol&gt;
-              &lt;p&gt;免费荐股只是第一步。后面两条收割路线：&lt;strong&gt;一是让你接盘&lt;/strong&gt;，他们提前埋伏的票靠你们的买单出货；&lt;strong&gt;二是收钱&lt;/strong&gt;，交几万「学费」进核心群、买「内幕票」，进去之后推荐的票一路跌，老师永远有下一只。真正的赚钱方法没人会免费教陌生人。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block flags&quot;&gt;
-              &lt;h4&gt;识别信号&lt;/h4&gt;
-              &lt;ul&gt;
-                &lt;li&gt;主动加你好友、拉你进荐股群的「助理」&lt;/li&gt;
-                &lt;li&gt;天天晒盈利截图、学员转账感谢截图&lt;/li&gt;
-                &lt;li&gt;承诺「翻倍票」「内幕消息」「保证收益」&lt;/li&gt;
-                &lt;li&gt;免费一段时间后，开始收费、卖课、卖软件&lt;/li&gt;
-                &lt;li&gt;推荐的多是没听过的小盘股、冷门股&lt;/li&gt;
-              &lt;/ul&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;怎么躲&lt;/h4&gt;
-              &lt;p&gt;收费荐股必须持有证券投资咨询牌照，没牌照收费就是违法。股票自己研究，别把账户交给群里的「老师」。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s6&quot; data-title=&quot;6. 高息理财盘&quot;&gt;
-          &lt;h3&gt;6. 高息理财盘&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;真实案例&lt;/h4&gt;
-              &lt;p&gt;2018 年前后 P2P 网贷集中爆雷，大批平台一夜跑路。&lt;strong&gt;善林金融&lt;/strong&gt;是其中典型：在线下大量开门店、做广告，卖年化百分之十几的「理财产品」，2018 年老板投案自首，公安机关认定其非法集资达数百亿元。受害者很多是冲着「大公司、有门店、收益稳」去的中老年人。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
-              &lt;ol class=&quot;steps&quot;&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你买「高息理财」&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;钱进公司自己的资金池&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;拆东墙补西墙付利息&lt;/span&gt;&lt;/li&gt;
-                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;新钱断档 → 跑路爆雷&lt;/span&gt;&lt;/li&gt;
-              &lt;/ol&gt;
-              &lt;p&gt;算一笔账：银行定期才 1% 上下，正规理财也就百分之三四。它凭什么给你 15% 还保本？要么项目是编的，要么钱被挪去填别的窟窿。&lt;strong&gt;高出的那截利息，本身就是拿你的本金发的&lt;/strong&gt;——发到哪天本金被掏空，就爆雷。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block flags&quot;&gt;
-              &lt;h4&gt;识别信号&lt;/h4&gt;
-              &lt;ul&gt;
-                &lt;li&gt;年化收益远高于银行理财，还白纸黑字写「保本」&lt;/li&gt;
-                &lt;li&gt;线下门店拉人送礼品、请吃饭、组织旅游&lt;/li&gt;
-                &lt;li&gt;产品投向含糊，只说「优质项目」「政府合作」&lt;/li&gt;
-                &lt;li&gt;在银保监、证监会渠道查不到发行机构牌照&lt;/li&gt;
-                &lt;li&gt;到期续投有额外奖励，劝你别取出来&lt;/li&gt;
-              &lt;/ul&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;怎么躲&lt;/h4&gt;
-              &lt;p&gt;牢记一句话：你看上的是利息，人家看上的是你的本金。超过 6% 就要打问号，超过 10% 基本可以扭头走。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s7&quot; data-title=&quot;7. 私募 / 量化保本盘&quot;&gt;
-          &lt;h3&gt;7. 私募 / 量化保本盘&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;真实案例&lt;/h4&gt;
-              &lt;p&gt;上海&lt;strong&gt;阜兴集团&lt;/strong&gt;旗下多家私募机构曾风光一时，发行了大量私募产品。2018 年资金链断裂爆雷，调查发现募集来的钱被老板朱一栋大量挪用，拿去炒股、操纵股价，投资人的钱被挥霍亏空。朱一栋最终被判无期徒刑，但普通投资人追回的钱只是零头。牌子再大、办公室再气派，钱被挪走了一样归零。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
-              &lt;ol class=&quot;steps&quot;&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你认购「私募产品」&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;钱没按合同投项目&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;被挪去炒股、还债、消费&lt;/span&gt;&lt;/li&gt;
-                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;窟窿堵不上 → 爆雷&lt;/span&gt;&lt;/li&gt;
-              &lt;/ol&gt;
-              &lt;p&gt;关键漏洞在&lt;strong&gt;钱和账不透明&lt;/strong&gt;：净值是它自己报的，投向是它自己说的，没有托管和审计盯着，老板就能随便挪。所谓「量化策略」「AI 交易」，很多只是 PPT 上的词，实际钱去了哪，只有老板自己知道。等你发现净值造假，钱早没了。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block flags&quot;&gt;
-              &lt;h4&gt;识别信号&lt;/h4&gt;
-              &lt;ul&gt;
-                &lt;li&gt;承诺保本、固定收益——正规私募明文禁止承诺保本&lt;/li&gt;
-                &lt;li&gt;起投门槛远低于 100 万，还向普通人公开推销&lt;/li&gt;
-                &lt;li&gt;在中国证券投资基金业协会查不到备案&lt;/li&gt;
-                &lt;li&gt;钱打到个人账户或与产品无关的公司账户&lt;/li&gt;
-                &lt;li&gt;净值永远平稳上涨，从不回撤——好得不像真的&lt;/li&gt;
-              &lt;/ul&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;怎么躲&lt;/h4&gt;
-              &lt;p&gt;凡是承诺保本的「私募」，不用查，直接假。正规私募只向合格投资者非公开募集，起投 100 万起步，还必须提示风险。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s8&quot; data-title=&quot;8. 加盟实业盘&quot;&gt;
-          &lt;h3&gt;8. 加盟实业盘&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;真实案例&lt;/h4&gt;
-              &lt;p&gt;2021 年，上海警方破获「&lt;strong&gt;茶芝兰&lt;/strong&gt;」奶茶加盟诈骗案，涉案金额 7 亿多元。这个品牌背后是「快招公司」：雇人排队装火爆、伪造获奖证书、请人假冒明星代言，把根本没名气的牌子包装成网红爆款，专骗外地创业者交加盟费。全国大量加盟商交了几十万，开的店根本没生意，公司收完钱就不管了。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
-              &lt;ol class=&quot;steps&quot;&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;包装一个「网红品牌」&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;收加盟费、设备费、材料费&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你的店死活与它无关&lt;/span&gt;&lt;/li&gt;
-                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;换个牌子继续招下一批&lt;/span&gt;&lt;/li&gt;
-              &lt;/ol&gt;
-              &lt;p&gt;算清楚它的生意模式：&lt;strong&gt;它真正的客户不是喝奶茶的人，是你&lt;/strong&gt;。一家直营店辛辛苦苦一年赚的钱，不如签一个加盟商来得快。所以它全部精力都花在招商广告上，品牌寿命就一两年，赚够加盟费就换个新牌子重来。你的店能不能活，它根本不在乎。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block flags&quot;&gt;
-              &lt;h4&gt;识别信号&lt;/h4&gt;
-              &lt;ul&gt;
-                &lt;li&gt;品牌突然爆火，但你身边从没见过它的店&lt;/li&gt;
-                &lt;li&gt;承诺「三个月回本」「托管经营、躺着赚钱」&lt;/li&gt;
-                &lt;li&gt;催你当场签约，过了今天优惠就没了&lt;/li&gt;
-                &lt;li&gt;设备、原料必须高价从总部买，明显贵于市场价&lt;/li&gt;
-                &lt;li&gt;公司成立时间很短，在商务部查不到特许经营备案&lt;/li&gt;
-              &lt;/ul&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;怎么躲&lt;/h4&gt;
-              &lt;p&gt;加盟前先去它的直营店蹲点数客流，再上商务部官网查特许经营备案。承诺稳赚的加盟，和承诺稳赚的理财，是同一种骗局。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s9&quot; data-title=&quot;9. 刷单返利&quot;&gt;
-          &lt;h3&gt;9. 刷单返利&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;典型案例&lt;/h4&gt;
-              &lt;p&gt;公安机关和国家反诈中心反复通报：刷单返利是发案量最高的诈骗类型之一。套路高度一致——在短视频、社交软件上发「兼职刷单、日赚几百」的广告，先派几单几十元的小任务，佣金秒到账；等你信了，换成几千上万的「组合任务」「连单任务」，让你先垫钱，做完却说操作失误、账户冻结，要再充钱才能一起提现，越陷越深，最后拉黑。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
-              &lt;ol class=&quot;steps&quot;&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;小单返钱，让你尝到甜头&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;换大额「任务」，要你先垫钱&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;以出错、冻结为由让你继续充钱&lt;/span&gt;&lt;/li&gt;
-                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;钱够多了 → 拉黑跑路&lt;/span&gt;&lt;/li&gt;
-              &lt;/ol&gt;
-              &lt;p&gt;记住一个事实：&lt;strong&gt;刷单本身就是违法的&lt;/strong&gt;，正规商家不会雇人刷单。前面返给你的小钱，是骗子自掏的鱼饵，成本早就从后面垫付的大钱里算好了。你垫出去的每一笔，都直接进了骗子的账户，没有任何「任务」在真实发生。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block flags&quot;&gt;
-              &lt;h4&gt;识别信号&lt;/h4&gt;
-              &lt;ul&gt;
-                &lt;li&gt;网上招「兼职刷单、点赞、做任务」，日结高薪&lt;/li&gt;
-                &lt;li&gt;先返小钱建立信任，后来任务金额越来越大&lt;/li&gt;
-                &lt;li&gt;要你先垫钱、充值，才能「完成任务」提现&lt;/li&gt;
-                &lt;li&gt;提现时说操作失误、账户冻结，要再交钱解冻&lt;/li&gt;
-                &lt;li&gt;只用陌生 App 或链接操作，不走正规电商平台&lt;/li&gt;
-              &lt;/ul&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;怎么躲&lt;/h4&gt;
-              &lt;p&gt;凡是「先垫钱、后返利」的兼职，一律是诈骗。已经垫了钱，立刻停手报警——继续充钱「解冻」，只会亏得更多。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s10&quot; data-title=&quot;10. 假券商 / 假 App&quot;&gt;
-          &lt;h3&gt;10. 假券商 / 假 App&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;典型案例&lt;/h4&gt;
-              &lt;p&gt;证监会多次发布风险警示，曝光过假冒证券公司名义的非法 App 名单。这类骗局的做法是：仿冒知名券商的名字、图标和界面做一个假 App，通过短信链接、群二维码、陌生人发的安装包传播。受害人以为在正规券商开了户，往里转钱炒股，看到的行情和账户余额都是假的，钱一转进去就进了骗子的账户，想提现时才发现提不出来。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
-              &lt;ol class=&quot;steps&quot;&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;仿冒正规券商做个假 App&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你下载注册，以为开了真户&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;转账入金，钱进骗子账户&lt;/span&gt;&lt;/li&gt;
-                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;提现被拒 → App 打不开&lt;/span&gt;&lt;/li&gt;
-              &lt;/ol&gt;
-              &lt;p&gt;关键区别在钱的去向：正规券商的钱走&lt;strong&gt;银行第三方存管&lt;/strong&gt;，你转出是到自己绑定的银行卡；假 App 让你把钱转到某个公司账户或个人账户，钱离开你名下的那一刻就没了。App 里的涨跌数字再逼真，也只是骗子后台的一张表。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block flags&quot;&gt;
-              &lt;h4&gt;识别信号&lt;/h4&gt;
-              &lt;ul&gt;
-                &lt;li&gt;App 不是从官方应用商店或券商官网下载的&lt;/li&gt;
-                &lt;li&gt;下载靠短信链接、群二维码、陌生人发的安装包&lt;/li&gt;
-                &lt;li&gt;入金要转到公司账户、个人账户，而不是银行存管&lt;/li&gt;
-                &lt;li&gt;名字、图标和知名券商高度相似，但细节对不上&lt;/li&gt;
-                &lt;li&gt;客服只在 App 内或社交软件联系，没有官方电话&lt;/li&gt;
-              &lt;/ul&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;怎么躲&lt;/h4&gt;
-              &lt;p&gt;开户只走券商官网和官方应用商店下载的 App，入金只走自己银行卡的第三方存管。来路不明的安装包，再像真的也别装。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s11&quot; data-title=&quot;11. 借贷杠杆炒股&quot;&gt;
-          &lt;h3&gt;11. 借贷杠杆炒股&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;典型情形&lt;/h4&gt;
-              &lt;p&gt;证监会长期警示场外配资风险：一些配资平台按 1 比 5、1 比 10 借钱给股民炒股，收高额利息。2015 年股市大幅下跌时，大量配资账户跌破平仓线被强制卖出，很多人不但本金亏光，还倒欠平台的钱。借消费贷、网贷、信用卡套现炒股的也一样——行情好的时候觉得自己是股神，跌一次就全明白了。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;爆仓逻辑：钱是怎么没的&lt;/h4&gt;
-              &lt;ol class=&quot;steps&quot;&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;借钱放大仓位，涨跌都放大几倍&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;股价小跌，本金先被吃掉一大块&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;跌到平仓线，被强制卖出&lt;/span&gt;&lt;/li&gt;
-                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;本金清零，还可能倒欠债&lt;/span&gt;&lt;/li&gt;
-              &lt;/ol&gt;
-              &lt;p&gt;算笔账：10 倍杠杆，股价跌 10%，你的本金就是 &lt;strong&gt;100% 亏光&lt;/strong&gt;，连等它涨回来的机会都没有——跌到平仓线，系统直接替你卖了。没杠杆的人跌 10% 只是浮亏，扛得住；上了杠杆，一次普通的回调就能让你出局，还背上一身债。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block flags&quot;&gt;
-              &lt;h4&gt;识别信号&lt;/h4&gt;
-              &lt;ul&gt;
-                &lt;li&gt;有人劝你配资、借钱、贷款来「放大收益」&lt;/li&gt;
-                &lt;li&gt;平台承诺低息借钱炒股、亏损不用你全担&lt;/li&gt;
-                &lt;li&gt;账户里有平仓线、预警线，跌了会被强卖&lt;/li&gt;
-                &lt;li&gt;场外配资平台——这类业务在国内本身就是非法的&lt;/li&gt;
-                &lt;li&gt;你开始用生活费、借来的钱补仓摊低成本&lt;/li&gt;
-              &lt;/ul&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;怎么躲&lt;/h4&gt;
-              &lt;p&gt;只用自己的闲钱炒股，亏光了也不影响生活。任何借钱炒股的建议，不管说得多好听，直接拒绝。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s12&quot; data-title=&quot;12. 追高炒热点&quot;&gt;
-          &lt;h3&gt;12. 追高炒热点&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;典型情形&lt;/h4&gt;
-              &lt;p&gt;每次市场出了热门概念——人工智能、新能源、某个风口板块——总有一批股票短期翻倍，新闻、群聊、短视频全在讲。大量新人这时候才听说、才冲进去，正好买在最高点附近。随后热点退潮，股价几个月阴跌回原地，追高的人套牢割肉。交易所的风险提示公告里，这类「短期涨幅过大、请投资者注意风险」的情形反复出现。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;套牢逻辑：钱亏在哪&lt;/h4&gt;
-              &lt;ol class=&quot;steps&quot;&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;热点爆发，股价已经涨了一大截&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;消息传到你耳朵里，热度最高&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你追高买入，早期资金开始卖出&lt;/span&gt;&lt;/li&gt;
-                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;热点退潮 → 高位套牢&lt;/span&gt;&lt;/li&gt;
-              &lt;/ol&gt;
-              &lt;p&gt;这里没有骗子，亏钱亏在&lt;strong&gt;节奏&lt;/strong&gt;：等一条消息传到普通人耳朵里，往往已经是行情的后半段。你买的每一股，都是早进场的人卖给你的。股价涨不涨跟公司赚不赚钱脱了节，纯靠情绪撑着，情绪一散，跌得比涨得快。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block flags&quot;&gt;
-              &lt;h4&gt;识别信号&lt;/h4&gt;
-              &lt;ul&gt;
-                &lt;li&gt;一只股票已经连涨多日，你才第一次听说它&lt;/li&gt;
-                &lt;li&gt;买它的理由是「大家都在买」「再不上车来不及」&lt;/li&gt;
-                &lt;li&gt;说不清这家公司靠什么赚钱、业绩怎么样&lt;/li&gt;
-                &lt;li&gt;群里、短视频里突然全在推同一只票&lt;/li&gt;
-                &lt;li&gt;涨的时候舍不得卖，跌了又慌着割肉&lt;/li&gt;
-              &lt;/ul&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;怎么躲&lt;/h4&gt;
-              &lt;p&gt;买之前先问自己：这家公司靠什么赚钱、现在的价格贵不贵。答不上来就别买。涨得越猛的，越要冷静——正股是真的，但买贵了照样亏钱。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s13&quot; data-title=&quot;13. 冒充公检法&quot;&gt;
-          &lt;h3&gt;13. 冒充公检法&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;典型案例&lt;/h4&gt;
-              &lt;p&gt;多地警方通报过此类案件，套路高度一致：骗子自称公安局、检察院、法院工作人员，打电话说你涉嫌洗钱、诈骗等案件，报得出你的姓名和身份证号，还发来带公章的「通缉令」图片。接着以「保密办案」为由不许你告诉家人，要求把钱转到所谓的「安全账户」接受审查，或让你下载软件远程「做笔录」。钱一转走，对方立刻失联。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
-              &lt;ol class=&quot;steps&quot;&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;冒充公检法吓唬你涉案&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;要求保密、不许核实&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;转钱到「安全账户」或远程操控手机&lt;/span&gt;&lt;/li&gt;
-                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;钱被转走 → 拉黑失联&lt;/span&gt;&lt;/li&gt;
-              &lt;/ol&gt;
-              &lt;p&gt;关键一句：&lt;strong&gt;公检法办案从来没有「安全账户」&lt;/strong&gt;，也不会电话里让你转账自证清白。真警察查案会让你去派出所当面配合；报得出你的个人信息也不代表是真的——信息很可能早就泄露了。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block flags&quot;&gt;
-              &lt;h4&gt;识别信号&lt;/h4&gt;
-              &lt;ul&gt;
-                &lt;li&gt;电话里说你涉案，要求把钱转到「安全账户」&lt;/li&gt;
-                &lt;li&gt;强调「保密」，不许告诉家人、不许挂电话核实&lt;/li&gt;
-                &lt;li&gt;通过微信、短信发「通缉令」「逮捕令」图片&lt;/li&gt;
-                &lt;li&gt;让你下载软件远程「做笔录」「查资金」&lt;/li&gt;
-                &lt;li&gt;威胁不配合就冻结资产、上门抓人&lt;/li&gt;
-              &lt;/ul&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;怎么躲&lt;/h4&gt;
-              &lt;p&gt;听到「安全账户」四个字直接挂断。自己打 110 或去就近派出所当面核实——真有案子，派出所会告诉你。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s14&quot; data-title=&quot;14. 冒充客服退款 / 理赔&quot;&gt;
-          &lt;h3&gt;14. 冒充客服退款 / 理赔&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;典型案例&lt;/h4&gt;
-              &lt;p&gt;多地警方通报过此类案件：骗子自称电商、快递、航空公司客服，准确说出你买过什么、坐哪班飞机，称商品有质量问题、快递丢失、航班取消，要给你退款理赔，还承诺「双倍赔付」。接着发来链接让你填信息，或让你下载「售后 App」一步步「指导」操作，索要验证码、让你先交保证金。操作完才发现，银行卡被一笔笔转走。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
-              &lt;ol class=&quot;steps&quot;&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;冒充客服说要退款理赔&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;发链接、装假售后 App&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;索要验证码、让你先交保证金&lt;/span&gt;&lt;/li&gt;
-                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;账户被转走 → 客服失联&lt;/span&gt;&lt;/li&gt;
-              &lt;/ol&gt;
-              &lt;p&gt;记住：&lt;strong&gt;真退款原路退回你的付款账户&lt;/strong&gt;，不需要你点链接、装软件、报验证码，更不会让你先交一笔钱。赔钱还要你先掏钱的，一定是假的。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block flags&quot;&gt;
-              &lt;h4&gt;识别信号&lt;/h4&gt;
-              &lt;ul&gt;
-                &lt;li&gt;陌生号码自称客服，主动说要给你退款、赔付&lt;/li&gt;
-                &lt;li&gt;让你点链接填信息，或下载「售后」「理赔」App&lt;/li&gt;
-                &lt;li&gt;索要短信验证码，或让你开启屏幕共享&lt;/li&gt;
-                &lt;li&gt;理赔、退款之前要先交保证金、手续费&lt;/li&gt;
-                &lt;li&gt;让你扫二维码「收款」，扫的其实是付款码&lt;/li&gt;
-              &lt;/ul&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;怎么躲&lt;/h4&gt;
-              &lt;p&gt;退款只认原购物平台和官方客服电话：自己打开购物 App 查订单、打平台官方电话核实。对方发来的链接和软件，一律不点、不装。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s15&quot; data-title=&quot;15. AI 换脸冒充亲友&quot;&gt;
-          &lt;h3&gt;15. AI 换脸冒充亲友&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;典型案例&lt;/h4&gt;
-              &lt;p&gt;多地警方通报过此类案件：骗子用 AI 克隆亲友的声音、合成换脸视频，冒充子女、亲戚、老板打来视频或语音电话，哭诉出车祸、被扣住、项目急需垫款，要求立刻转账，还特意叮嘱「别打我原来的电话」。受害人看着熟悉的脸、听着熟悉的声音就把钱转了，事后打原号码一问，本人根本没事。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
-              &lt;ol class=&quot;steps&quot;&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;AI 克隆声音、合成换脸视频&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;冒充亲友哭诉急需用钱&lt;/span&gt;&lt;/li&gt;
-                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;催你马上转账、不许打原电话核实&lt;/span&gt;&lt;/li&gt;
+        state.points -= g.price;
+        if (state.owned.indexOf(g.id) &lt; 0) state.owned.push(g.id);
+        save(); renderAll();
+        toast(&quot;兑换成功！「金鹰勋章」已点亮勋章墙&quot;);
+      }
+      function medalGroupLabel(key){
+        for (var i=0;i&lt;MEDAL_GROUPS.length;i++){ if (MEDAL_GROUPS[i].key === key) return MEDAL_GROUPS[i].label; }
+        return &quot;&quot;;
+      }
+      function showMedal(m){
+        var got = medalGot(m);
+        var cur = m.shop ? state.points : medalCur(m);
+t;/span&gt;&lt;/li&gt;
                 &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;钱进陌生账户 → 本人毫不知情&lt;/span&gt;&lt;/li&gt;
               &lt;/ol&gt;
               &lt;p&gt;现在的技术，&lt;strong&gt;看见脸、听见声音都不算数了&lt;/strong&gt;：几秒音频就能克隆声音，换脸视频能实时合成。唯一的防法是换一条路核实——挂断后打他原来的电话、问一句只有你们知道的事。&lt;/p&gt;
