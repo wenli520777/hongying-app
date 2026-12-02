@@ -1,7 +1,823 @@
-4px; }
+        var cardsBox = document.getElementById(&quot;cards&quot;);
+        var cardEls = {};
+        PHASES.forEach(function (p) {
+          var b = document.createElement(&quot;button&quot;);
+          b.type = &quot;button&quot;;
+          b.className = &quot;phase-card&quot;;
+          b.dataset.phase = p.id;
+          b.innerHTML = '<span class=&quot;bar&quot;></span><span><span class=&quot;pname&quot;></span><span class=&quot;pline&quot; style=&quot;display:block&quot;></span></span>';
+          b.querySelector(&quot;.bar&quot;).style.background = pColor(p);
+          b.querySelector(&quot;.pname&quot;).textContent = p.full;
+          b.querySelector(&quot;.pname&quot;).style.color = pColor(p);
+          b.querySelector(&quot;.pline&quot;).textContent = p.line;
+          b.addEventListener(&quot;click&quot;, function () { setYear(p.rep); });
+          cardsBox.appendChild(b);
+          cardEls[p.id] = b;
+        });
+
+        var yearNum = document.getElementById(&quot;yearNum&quot;);
+        var phaseChip = document.getElementById(&quot;phaseChip&quot;);
+        var detailBox = document.getElementById(&quot;detailBox&quot;);
+        var range = document.getElementById(&quot;yearRange&quot;);
+        var currentYear = NOW;
+
+        function setYear(y) {
+          y = Math.max(Y0, Math.min(Y1, Math.round(y)));
+          currentYear = y;
+          var p = phaseOf(y);
+          var x = X(y);
+          nowLine.setAttribute(&quot;x1&quot;, x); nowLine.setAttribute(&quot;x2&quot;, x);
+          nowDot.setAttribute(&quot;cx&quot;, x); nowDot.setAttribute(&quot;cy&quot;, Y(waveV(y)));
+          nowLabel.setAttribute(&quot;x&quot;, Math.max(34, Math.min(326, x)));
+          nowLabel.textContent = (y === NOW ? &quot;▲ 现在 &quot; : &quot;▲ &quot;) + y;
+          yearNum.textContent = y;
+          range.value = y;
+          phaseChip.textContent = p.full;
+          phaseChip.style.color = pColor(p);
+          detailBox.innerHTML = &quot;&quot;;
+          var dt = document.createElement(&quot;div&quot;);
+          dt.className = &quot;d-title&quot;;
+          dt.style.color = pColor(p);
+          dt.textContent = y + &quot;年 · &quot; + p.full + (y === NOW ? &quot;（现在就在这一段）&quot; : cycleStartOf(y) < CS_NOW ? &quot;（上一轮）&quot; : cycleStartOf(y) > CS_NOW ? &quot;（下一轮）&quot; : &quot;&quot;);
+          var dd = document.createElement(&quot;div&quot;);
+          dd.textContent = p.detail;
+          detailBox.appendChild(dt);
+          detailBox.appendChild(dd);
+          var seg = segmentOf(y);
+          bandList.forEach(function (b) {
+            var active = b.seg === seg;
+            b.el.setAttribute(&quot;fill&quot;, b.phase.band.replace(&quot;ALPHA&quot;, active ? &quot;0.30&quot; : &quot;0.10&quot;));
+          });
+          PHASES.forEach(function (q) {
+            var active = q.id === p.id;
+            var c = cardEls[q.id];
+            c.classList.toggle(&quot;active&quot;, active);
+            c.style.borderColor = active ? pColor(q) : &quot;&quot;;
+            c.setAttribute(&quot;aria-pressed&quot;, active ? &quot;true&quot; : &quot;false&quot;);
+          });
+        }
+
+        range.addEventListener(&quot;input&quot;, function () { setYear(parseInt(range.value, 10)); });
+        document.getElementById(&quot;nowBtn&quot;).addEventListener(&quot;click&quot;, function () { setYear(NOW); });
+
+        // Click / drag on the chart moves the year line.
+        var dragging = false;
+        function yearAt(clientX) {
+          var r = svg.getBoundingClientRect();
+          var svgX = (clientX - r.left) / r.width * W;
+          return Y0 + (svgX - PL) / (PR - PL) * (Y1 - Y0);
+        }
+        svg.addEventListener(&quot;pointerdown&quot;, function (e) {
+          dragging = true;
+          svg.setPointerCapture(e.pointerId);
+          setYear(yearAt(e.clientX));
+        });
+        svg.addEventListener(&quot;pointermove&quot;, function (e) {
+          if (dragging) setYear(yearAt(e.clientX));
+        });
+        svg.addEventListener(&quot;pointerup&quot;, function () { dragging = false; });
+        svg.addEventListener(&quot;pointercancel&quot;, function () { dragging = false; });
+
+        window.addEventListener(&quot;message&quot;, function (e) {
+          var d = e.data || {};
+          if (d.type !== &quot;hy-theme&quot;) return;
+          document.documentElement.setAttribute(&quot;data-theme&quot;, d.dark ? &quot;dark&quot; : &quot;light&quot;);
+          document.documentElement.style.colorScheme = d.dark ? &quot;dark&quot; : &quot;light&quot;;
+          wavePath.setAttribute(&quot;stroke&quot;, cssVar(&quot;--text&quot;) || &quot;#ffffff&quot;);
+          pkLabel.setAttribute(&quot;fill&quot;, cssVar(&quot;--red&quot;) || &quot;#f4536a&quot;);
+          pkDot.setAttribute(&quot;fill&quot;, cssVar(&quot;--red&quot;) || &quot;#f4536a&quot;);
+          pkDot.setAttribute(&quot;stroke&quot;, cssVar(&quot;--card&quot;) || &quot;#101828&quot;);
+          btDot.setAttribute(&quot;fill&quot;, cssVar(&quot;--green&quot;) || &quot;#34d399&quot;);
+          btDot.setAttribute(&quot;stroke&quot;, cssVar(&quot;--card&quot;) || &quot;#101828&quot;);
+          btLabel.setAttribute(&quot;fill&quot;, cssVar(&quot;--green&quot;) || &quot;#34d399&quot;);
+          nowLine.setAttribute(&quot;stroke&quot;, cssVar(&quot;--orange&quot;) || &quot;#f5a623&quot;);
+          nowDot.setAttribute(&quot;fill&quot;, cssVar(&quot;--orange&quot;) || &quot;#f5a623&quot;);
+          nowDot.setAttribute(&quot;stroke&quot;, cssVar(&quot;--card&quot;) || &quot;#101828&quot;);
+          nowLabel.setAttribute(&quot;fill&quot;, cssVar(&quot;--orange&quot;) || &quot;#f5a623&quot;);
+          bandList.forEach(function (b) { if (b.lbl) b.lbl.setAttribute(&quot;fill&quot;, pColor(b.phase)); });
+          PHASES.forEach(function (q) {
+            var c = cardEls[q.id];
+            c.querySelector(&quot;.bar&quot;).style.background = pColor(q);
+            c.querySelector(&quot;.pname&quot;).style.color = pColor(q);
+          });
+          setYear(currentYear);
+        });
+
+        /* 滑杆与刻度随动态年份范围走 */
+        range.min = Y0; range.max = Y1; range.value = NOW;
+        (function () {
+          var marks = document.querySelector(&quot;.range-marks&quot;);
+          if (marks) {
+            var html = &quot;&quot;, step = Math.round((Y1 - Y0) / 5);
+            for (var i = 0; i <= 5; i++) html += &quot;<span>&quot; + Math.min(Y1, Y0 + step * i) + &quot;</span>&quot;;
+            marks.innerHTML = html;
+          }
+          svg.setAttribute(&quot;aria-label&quot;, &quot;康波周期波浪线：&quot; + Y0 + &quot;年到&quot; + Y1 + &quot;年，顶在&quot; + Math.floor(PEAK) + &quot;年，底在&quot; + BOTTOM + &quot;年，现在&quot; + NOW + &quot;年&quot;);
+        })();
+
+        setYear(NOW);
+      })();
+    </script>
+  </body>
+</html>
+"></iframe></section>
+
+  <!-- ============ 观察名单 ============ -->
+  <section id="page-watch" class="hidden">
+    <div class="wl-status-row">
+      <div class="wl-status" id="wl-status">先显示上次数据，3 秒后自动刷新…</div>
+      <button class="wl-auto-chip hidden" id="wl-retry-failed">只重试暂缺的</button>
+      <button class="wl-auto-chip" id="wl-auto-btn">自动刷新：3秒</button>
+    </div>
+    <div class="wl-tabs">
+      <div class="wl-tabscroll" id="wl-tabscroll"></div>
+      <button class="wl-tabmenu" id="wl-tabmenu" title="分区管理">☰</button>
+    </div>
+    <div class="wl-tools" id="wl-tools">
+      <button class="wl-tool" id="wl-manage-btn">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+        <span class="tx">管理</span>
+      </button>
+      <button class="wl-tool" id="wl-float-open">
+        <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="10" width="6" height="6" rx="1"/></svg></span>
+        <span class="tx">悬浮窗</span>
+      </button>
+      <button class="wl-tool" id="wl-alerts-open">
+        <span class="ic">🔔</span>
+        <span class="tx">预警</span>
+      </button>
+      <button class="wl-tool" id="wl-refresh">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg></span>
+        <span class="tx">刷新</span>
+      </button>
+      <button class="wl-tool add" id="wl-add-btn">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+        <span class="tx">添加股票</span>
+      </button>
+    </div>
+    <div class="wl-thead" id="wl-thead">
+      <div class="th">名称</div>
+      <div class="th r" id="wl-th-price">现价<span class="sa">⇅</span></div>
+      <div class="th r" id="wl-th-chg">涨跌幅<span class="sa">⇅</span></div>
+    </div>
+    <div class="wl-manage-bar hidden" id="wl-manage-bar">
+      <span class="cnt" id="wl-manage-cnt">已选 0 只 · 点卡片勾选，↑↓ 改顺序</span>
+      <button class="btn" id="wl-manage-sec">分区</button>
+      <button class="btn wl-danger" id="wl-manage-del">删除选中</button>
+      <button class="btn primary" id="wl-manage-done">完成</button>
+    </div>
+    <div id="wl-sections"></div>
+    <div class="wl-note" id="wl-add-note"></div>
+    <div class="wl-modal" id="wl-search-pop" aria-hidden="true">
+      <div class="wl-modal-scrim" data-search-close="1"></div>
+      <div class="wl-modal-box">
+        <div class="wl-modal-head wl-head-back"><button class="wl-namebar-back wl-modal-x" data-search-close="1" aria-label="返回"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><b class="wl-head-ttl">添加股票</b><span class="wl-namebar-sp"></span></div>
+        <div class="wl-modal-body">
+          <input class="wl-search-input" id="wl-search-input" type="text" placeholder="搜名字或代码：如 英伟达 / NVDA / 600993 / BTC" autocomplete="off" />
+          <div class="wl-search-list" id="wl-search-list"></div>
+          <div class="wl-note" id="wl-search-note"></div>
+        </div>
+      </div>
+    </div>
+    <div class="wl-note" id="wl-fx-note"></div>
+    <footer class="page">数据打开时现拉，拉不到显示「暂缺」；设置只存本机。</footer>
+    <div class="wl-modal" id="wl-modal" aria-hidden="true">
+      <div class="wl-modal-scrim"></div>
+      <div class="wl-modal-box">
+        <div class="wl-modal-head wl-detail-head"><button class="wl-namebar-back wl-modal-x" aria-label="返回"><svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M15 4 L7 12 L15 20" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="wl-detail-titlewrap"><button class="wl-nav-arrow" id="wl-nav-prev" aria-label="上一只股票"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 4 L7 12 L15 20" stroke="#22d3ee" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="wl-namebar-nm"><b id="wl-modal-title">—</b><span id="wl-modal-code"></span></div><button class="wl-nav-arrow" id="wl-nav-next" aria-label="下一只股票"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 4 L17 12 L9 20" stroke="#22d3ee" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><span class="wl-detail-rightsp"></span></div>
+        <div class="wl-modal-body" id="wl-modal-body"></div>
+      </div>
+    </div>
+    <div class="wl-modal wl-alert-modal" id="wl-alert-modal" aria-hidden="true">
+      <div class="wl-modal-scrim" data-al-close="1"></div>
+      <div class="wl-modal-box">
+        <div class="wl-modal-head wl-head-back"><button class="wl-namebar-back wl-modal-x" data-al-close="1" aria-label="返回"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><b class="wl-head-ttl" id="al-title">创建预警</b><span class="wl-namebar-sp"></span></div>
+        <div class="wl-modal-body">
+          <div class="wl-modal-price" id="al-cur-price">—</div>
+          <div class="wl-alert-field"><label>提醒类型</label><div>价格达到</div></div>
+          <div class="wl-alert-field"><label>预警价格（数值）</label>
+            <input type="number" step="any" id="al-target" placeholder="输入价格" />
+            <div class="wl-note" id="al-rmb"></div>
+            <div class="wl-note">方向：<span class="wl-alert-dir" id="al-dir">输入价格后自动判定</span></div>
+          </div>
+          <div class="wl-alert-field"><label>预警频率</label>
+            <div class="wl-alert-opts">
+              <label><input type="radio" name="al-freq" value="once" checked /> 单次（触发后自动删除）</label>
+              <label><input type="radio" name="al-freq" value="minute" /> 长期（到了就提醒，每1分钟重复，直到手动删）</label>
+            </div>
+          </div>
+          <div class="wl-alert-field"><label>通知方式（可多选）</label>
+            <div class="wl-alert-opts">
+              <label><input type="checkbox" id="al-n-app" checked /> APP通知</label>
+              <label><input type="checkbox" id="al-n-vib" checked /> 震动</label>
+              <label><input type="checkbox" id="al-n-music" checked /> 音乐（没选音乐文件时用系统默认提示音）</label>
+              <label class="wl-alert-off"><input type="checkbox" id="al-n-email" disabled /> 邮箱（暂未开通）</label>
+            </div>
+            <div class="wl-alert-sec" style="margin-top:8px">
+              <span class="wl-note">预警铃声：</span>
+              <select class="al-sound-sel">
+                <option value="default">默认（系统提示音）</option>
+                <option value="ai">AI预警</option>
+                <option value="custom">自定义文件（下面选）</option>
+              </select>
+            </div>
+            <div class="wl-alert-sec al-music-row" style="margin-top:8px">
+              <button class="btn" id="al-music-pick" type="button">选音乐</button>
+              <span class="wl-note" id="al-music-name">还没选音乐</span>
+              <input type="file" id="al-music-file" accept="audio/*" class="hidden" />
+            </div>
+          </div>
+          <div class="wl-alert-field"><label>备注（限30字）</label>
+            <input type="text" id="al-remark" maxlength="30" placeholder="可选" />
+            <div class="wl-note" id="al-remark-count">0/30</div>
+          </div>
+          <button class="btn primary" id="al-create-btn" style="width:100%;min-height:48px">创建预警</button>
+          <div class="wl-note" id="al-msg"></div>
+          <h4>当前预警</h4>
+          <div id="al-cur-list"></div>
+          <div class="wl-note">判定说明：App在前台或悬浮窗开着、价格刷新到新数据时判定；App被系统杀掉后不保证提醒。</div>
+        </div>
+      </div>
+    </div>
+    <div class="wl-modal wl-alert-modal" id="wl-alerts-modal" aria-hidden="true">
+      <div class="wl-modal-scrim" data-alm-close="1"></div>
+      <div class="wl-modal-box">
+        <div class="wl-modal-head wl-head-back"><button class="wl-namebar-back wl-modal-x" data-alm-close="1" aria-label="返回"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><b class="wl-head-ttl">我的预警</b><span class="wl-namebar-sp"></span></div>
+        <div class="wl-modal-body">
+          <label class="wl-alert-switch"><input type="checkbox" id="al-set-master" /> 接收预警通知（总开关）</label>
+          <label class="wl-alert-switch"><input type="checkbox" id="al-set-icon" /> 显示预警图标（卡片上给有预警的个股加🔔）</label>
+          <div class="wl-alert-sec" style="margin:8px 0">
+            <span class="wl-note">弹窗提醒时长（不关自动关）：</span>
+            <select id="al-set-popupsec">
+              <option value="5">5秒</option>
+              <option value="10">10秒</option>
+              <option value="15">15秒</option>
+              <option value="30">30秒</option>
+            </select>
+          </div>
+<div class="wl-alert-sec" style="margin:8px 0">
+            <span class="wl-note">预警铃声：</span>
+            <select class="al-sound-sel">
+              <option value="default">默认（系统提示音）</option>
+              <option value="ai">AI预警</option>
+              <option value="custom">自定义文件（下面选）</option>
+            </select>
+          </div>
+          <div class="wl-alert-sec al-music-row" style="margin:8px 0">
+            <button class="btn" id="al-m-music-pick" type="button">选音乐</button>
+            <span class="wl-note" id="al-m-music-name">还没选音乐</span>
+            <input type="file" id="al-m-music-file" accept="audio/*" class="hidden" />
+          </div>
+          <div class="wl-alert-sec" style="margin:8px 0">
+            <button class="btn" id="al-perm-btn" type="button">申请通知权限</button>
+            <span class="wl-note" id="al-perm-note"></span>
+          </div>
+          <div class="wl-alert-sec" style="margin:8px 0">
+            <button class="btn" id="al-test-vib" type="button">测震动</button>
+            <button class="btn" id="al-test-music" type="button">测音乐</button>
+            <button class="btn" id="al-test-notify" type="button">测弹窗</button>
+            <span class="wl-note" id="al-test-note"></span>
+          </div>
+          <h4>全部预警</h4>
+          <div id="al-mine-list"></div>
+          <div class="wl-note">判定说明：App在前台或悬浮窗开着、价格刷新到新数据时判定；App被系统杀掉后不保证提醒。邮箱通知暂未开通。</div>
+        </div>
+      </div>
+    </div>
+    <div class="wl-alert-banner" id="wl-alert-banner" role="alert"></div>
+    <div class="wl-modal" id="wl-float-modal" aria-hidden="true">
+      <div class="wl-modal-scrim"></div>
+      <div class="wl-modal-box">
+        <div class="wl-modal-head wl-head-back"><button class="wl-namebar-back wl-modal-x"  aria-label="返回"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><b class="wl-head-ttl">个股悬浮窗</b><span class="wl-namebar-sp"></span></div>
+        <div class="wl-modal-body" id="wl-float-body"></div>
+      </div>
+    </div>
+    <div class="wl-modal" id="wl-auto-pop" aria-hidden="true">
+      <div class="wl-modal-scrim" data-auto-close="1"></div>
+      <div class="wl-modal-box">
+        <div class="wl-modal-head wl-head-back"><button class="wl-namebar-back wl-modal-x" data-auto-close="1" aria-label="返回"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><b class="wl-head-ttl">自动刷新价格</b><span class="wl-namebar-sp"></span></div>
+        <div class="wl-modal-body">
+          <div class="wl-auto-opts" id="wl-auto-opts"></div>
+          <div class="wl-note">极速刷新会消耗较大流量，请酌情使用</div>
+          <div class="wlf-sec">涨跌颜色</div>
+          <div class="wl-color-seg" id="wl-color-seg"><button type="button" data-colormode="cn"><span class="up-t">红涨</span><span class="dn-t">绿跌</span></button><button type="button" data-colormode="us"><span class="up-t">绿涨</span><span class="dn-t">红跌</span></button></div>
+          <div class="wl-note">全 App 生效：观察名单胶囊、详情页价格、K线蜡烛、悬浮窗。MACD 红绿柱口径不变（红柱=正柱、绿柱=负柱）。</div>
+          <div class="wl-note">只拉报价更新价格，不拉K线和全历史，省流量。页面切走或没网时自动暂停，回来继续。选择只存在这台手机里。</div>
+          <div class="wl-note">自动报价只在各市场交易时段刷，休市不空刷、保留旧价：A股 周一至五 9:30-11:30、13:00-15:00（北京时间）；港股 周一至五 9:30-12:00、13:00-16:00（北京时间）；美股 盘前 4:00-9:30、常规 9:30-16:00、盘后 16:00-20:00，另有夜间时段（周日 21:00 至周五 20:00，仅每日 20:00-21:00 维护暂停、周六停市）（美东时间，夏令时自动换算）；加密货币和期货全天刷。美股盘前/盘后/夜盘时段卡片价格跟随延长时段成交价，涨跌块下方小字是延长时段涨跌（按昨收算，Yahoo 数据）。节假日没有日历数据，只按星期和时段判断，节假日当天仍会按时段尝试刷新。手动点「刷新」不受时段限制，随时可刷。</div>
+          <div class="wl-note" id="wl-auto-mkt"></div>
+        </div>
+      </div>
+    </div>
+    <div class="wl-modal" id="wl-sec-pop" aria-hidden="true">
+      <div class="wl-modal-scrim" data-sec-close="1"></div>
+      <div class="wl-modal-box">
+        <div class="wl-modal-head wl-head-back"><button class="wl-namebar-back wl-modal-x" data-sec-close="1" aria-label="返回"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><b class="wl-head-ttl">分区管理</b><span class="wl-namebar-sp"></span></div>
+        <div class="wl-modal-body">
+          <div id="wl-sec-list"></div>
+          <div class="wl-sec-addrow"><input id="wl-sec-new" type="text" maxlength="12" placeholder="新分区名字，如：港股、ETF" autocomplete="off" /><button class="btn primary" id="wl-sec-add">新增分区</button></div>
+          <div class="wl-note">改名点「保存」生效（名字最长12字）。个股换分区：点开个股详情，在「所属分区」里选。删自加分区时，里面的个股会移到自选区，不会丢；内置两区只能改名、不能删。设置只存在这台手机里。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="page-mine" class="hidden"><iframe class="modframe" id="frame-mine" title="我的" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot; /&gt;
+    &lt;meta name=&quot;color-scheme&quot; content=&quot;light dark&quot; /&gt;
+    &lt;link rel=&quot;icon&quot; href=&quot;data:,&quot; /&gt;
+    &lt;title&gt;我的（样板）&lt;/title&gt;
+    &lt;style&gt;
+      :root{
+        --bg:#0a1120;
+        --card:#101828;
+        --card-2:#0c1322;
+        --ink:#eef2f9;
+        --muted:#93a3bd;
+        --faint:#6b7d9c;
+        --red:#e8402f;
+        --red-dark:#c93324;
+        --gold:#f2b33d;
+        --gold-soft:#ffd97a;
+        --green:#3ecf7a;
+        --line:rgba(148,170,205,.16);
+        --radius:14px;
+      }
+      html[data-theme=&quot;light&quot;]{
+        --bg:#eef1f7;
+        --card:#ffffff;
+        --card-2:#f4f6fb;
+        --ink:#131a29;
+        --muted:#5b6a84;
+        --faint:#7c8aa3;
+        --gold:#b97e14;
+        --gold-soft:#8a5a00;
+        --green:#0a8f5b;
+        --line:rgba(20,35,70,.14);
+      }
+      html[data-theme=&quot;light&quot;] .gi-art{ background:radial-gradient(ellipse at 50% 88%, #e8edf6 0%, #f4f6fb 62%, #ffffff 100%); }
+      html[data-theme=&quot;light&quot;] .logout-btn{ color:#c22e20; }
+      html[data-theme=&quot;light&quot;] .red-status{ color:#c22e20; }
+      html[data-theme=&quot;light&quot;] .member-line b.expired{ color:#c22e20; }
+      html[data-theme=&quot;light&quot;] .wchip.unbought{ color:#c22e20; }
+      html[data-theme=&quot;light&quot;] .lv-row.on .lv-state{ color:#c22e20; }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        overflow-x:hidden;
+        background:var(--bg);
+        color:var(--ink);
+        font-family:-apple-system,BlinkMacSystemFont,&quot;PingFang SC&quot;,&quot;Hiragino Sans GB&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,sans-serif;
+        font-size:15px;
+        line-height:1.55;
+      }
+      button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+      input{ font:inherit; }
+      .wrap{ max-width:460px; margin:0 auto; padding:16px 14px 40px; display:flex; flex-direction:column; gap:16px; }
+
+      /* ---------- 通用 ---------- */
+      .card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px; }
+      .sec-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+      .sec-title{ font-size:16px; font-weight:700; display:flex; align-items:center; gap:8px; margin:0; white-space:nowrap; flex:none; }
+      .sec-title::before{ content:&quot;&quot;; width:4px; height:16px; border-radius:2px; background:var(--red); flex:none; }
+      .sec-sub{ font-size:12px; color:var(--faint); text-align:right; min-width:0; }
+      .btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:6px;
+        min-height:40px; padding:8px 16px; border-radius:10px; font-weight:600; font-size:14px;
+        background:var(--card-2); border:1px solid var(--line); color:var(--ink);
+      }
+      .btn-red{ background:var(--red); border-color:var(--red-dark); color:#fff; }
+      .btn-red:active{ background:var(--red-dark); }
+      .btn-gold{ background:var(--gold); border-color:#d99a26; color:#3a2703; }
+      .btn:disabled{ opacity:.45; cursor:default; }
+      .btn-sm{ min-height:36px; padding:6px 12px; font-size:13px; border-radius:9px; }
+      .coin{ width:16px; height:16px; flex:none; }
+
+      /* ---------- 资料卡 ---------- */
+      .profile-top{ display:flex; gap:14px; align-items:flex-start; }
+      .avatar-btn{ flex:none; width:96px; text-align:center; padding:0; }
+      .avatar-ring{ overflow:hidden; position:relative; }
+      .avatar-ring img.av-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 0; display:block; }
+      .avatar-ring{
+        width:92px; height:92px; border-radius:50%; margin:0 auto;
+        display:flex; align-items:center; justify-content:center;
+        font-size:38px; font-weight:800; color:#fff;
+        border:2px solid rgba(255,255,255,.25);
+      }
+      .avatar-hint{ font-size:11px; color:var(--faint); margin-top:5px; }
+      .profile-main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+      .nick-row{ display:flex; align-items:center; min-width:0; }
+      .nick{ font-size:19px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .nick-btn{ display:flex; align-items:center; padding:2px 0; min-height:32px; min-width:0; text-align:left; }
+      .nick-btn:active .nick{ color:var(--gold-soft); }
+      .badge-row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px; }
+      .bottom-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
+      .title-badge{
+        display:inline-flex; align-items:center; gap:4px;
+        background:rgba(242,179,61,.14); color:var(--gold-soft);
+        border:1px solid rgba(242,179,61,.45);
+        font-size:12px; font-weight:700; padding:2px 9px; border-radius:999px;
+        min-height:26px; cursor:pointer;
+      }
+      .title-badge:active{ filter:brightness(1.2); }
+      .title-badge{ white-space:nowrap; }
+      .crop-box{ width:260px; height:260px; margin:10px auto; position:relative; overflow:hidden; border-radius:12px; border:2px solid var(--gold); background:#000; touch-action:none; }
+      .crop-box img{ position:absolute; max-width:none; -webkit-user-drag:none; }
+      .crop-ctl{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); margin:6px 0 12px; }
+      .crop-ctl input[type=&quot;range&quot;]{ flex:1; accent-color:var(--gold); min-height:36px; }
+      .title-badge img.title-badge-medal{ width:18px; height:18px; object-fit:contain; flex:none; }
+      .edit-input{
+        width:100%; min-height:46px; padding:10px 12px; border-radius:10px;
+        background:var(--bg); border:1px solid var(--line); color:var(--ink); outline:none; font-size:16px;
+      }
+      .edit-input:focus{ border-color:var(--red); }
+      .edit-count{ font-size:12px; color:var(--faint); text-align:right; margin-top:5px; }
+      .title-list{ display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+      .title-opt{
+        display:flex; align-items:center; gap:9px; width:100%; text-align:left;
+        background:var(--bg); border:1px solid var(--line); border-radius:11px;
+        padding:10px 12px; min-height:48px;
+      }
+      .title-opt .t-dot{ width:10px; height:10px; border-radius:50%; flex:none; }
+      .title-opt .t-medal{ width:30px; height:38px; object-fit:contain; flex:none; }
+      .title-opt:disabled .t-medal{ filter:grayscale(1); opacity:.55; }
+      .title-opt .t-name{ font-size:15px; font-weight:700; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .title-opt .t-state{ font-size:12px; color:var(--muted); flex:none; }
+      .title-opt.on{ border-color:var(--gold); background:rgba(242,179,61,.09); }
+      .title-opt.on .t-state{ color:var(--gold-soft); font-weight:700; }
+      .title-opt:disabled{ opacity:.42; cursor:default; }
+      .title-opt:disabled .t-name{ color:var(--muted); }
+      .gender-group{ display:flex; align-items:center; gap:8px; }
+      .gender-label{ font-size:13px; color:var(--muted); flex:none; white-space:nowrap; }
+      .gender-toggle{
+        min-width:58px; min-height:34px; padding:4px 18px; border-radius:9px;
+        background:var(--red); border:1px solid var(--red-dark); color:#fff;
+        font-size:14px; font-weight:700;
+      }
+      .gender-toggle:active{ background:var(--red-dark); }
+      .logout-btn{ flex:none; color:#ff9a8f; border-color:rgba(232,64,47,.4); }
+      .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px; }
+      .stat{ background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 6px; text-align:center; }
+      .stat b{ display:block; font-size:18px; line-height:1.25; }
+      .stat span{ font-size:12px; color:var(--muted); }
+      .stat .pts{ color:var(--gold-soft); }
+
+      /* ---------- 会员行右侧简介 / 小按钮 ---------- */
+      .btn-xs{ min-height:30px; padding:3px 10px; font-size:12px; border-radius:8px; flex:none; }
+      .vip-demo{ text-align:center; margin:12px 0 0 !important; }
+      .vip-demo button{ color:var(--faint); font-size:12px; text-decoration:underline; text-underline-offset:3px; min-height:32px; }
+
+      /* ---------- VIP 等级（成长值）· QQ 式金色横幅徽章 ---------- */
+      .vip-lv-badge{
+        position:relative;
+        display:inline-flex; align-items:center; gap:4px;
+        background:linear-gradient(180deg,#fff3b0 0%,#ffe066 30%,#f2b33d 58%,#d9930d 82%,#b97e14 100%);
+        color:#5a3400;
+        font-size:12.5px; font-weight:800; font-style:italic; letter-spacing:.3px;
+        padding:2px 12px 2px 9px; min-height:26px;
+        border:1px solid #a86e0a; border-radius:5px 13px 13px 5px;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(122,72,0,.35), 0 2px 6px rgba(185,126,20,.45);
+        text-shadow:0 1px 0 rgba(255,246,200,.7);
+      }
+      .vip-lv-badge:active{ filter:brightness(1.08); }
+      .vip-lv-badge svg{ width:13px; height:13px; flex:none; filter:drop-shadow(0 1px 0 rgba(255,246,200,.6)); }
+
+      /* ---------- QQ 风图标条：会员图标组（一行） ---------- */
+      .qq-strip{
+        display:flex; align-items:center; margin-top:12px; width:100%; min-width:0;
+        background:var(--bg); border:1px solid var(--line); border-radius:12px;
+        padding:6px 8px;
+      }
+      .member-icons{ display:flex; align-items:center; gap:4px; flex:1 1 auto; min-width:0; justify-content:space-between; }
+      .micon{
+        width:34px; height:auto; min-height:42px; flex:0 1 34px; min-width:0; border-radius:8px; padding:4px 0 3px;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+        background:rgba(255,255,255,.04); border:1px solid rgba(148,170,205,.10);
+      }
+      .micon-lab{ font-size:9.5px; line-height:1.2; color:var(--muted); white-space:nowrap; }
+      .micon svg{ width:19px; height:19px; flex:none; display:block; filter:drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+      .micon img.micon-img{ width:27px; height:27px; object-fit:contain; flex:none; display:block; filter:drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+      .micon-pop .mp-art img{ width:52px; height:52px; object-fit:contain; display:block; }
+      .micon.off{ filter:grayscale(1); opacity:.4; background:transparent; }
+      .micon:active{ background:var(--card-2); }
+      .micon-pop{ text-align:center; padding-top:2px; }
+      .micon-pop .mp-art{ display:inline-flex; align-items:center; justify-content:center; width:64px; height:64px; border-radius:16px; background:var(--bg); border:1px solid var(--line); }
+      .micon-pop .mp-art svg{ width:42px; height:42px; }
+      .micon-pop .mp-art.off{ filter:grayscale(1); opacity:.45; }
+      .micon-pop h3{ margin:10px 0 4px; }
+      .mp-status{ text-align:center; font-weight:700; font-size:14px; margin:0 0 10px !important; }
+      .mp-status.on{ color:var(--gold-soft); }
+      .mp-status.off{ color:var(--muted); }
+      /* 昵称下方会员到期行（QQ 资料页式灰字）：图标与文字用 flex 同行垂直居中，基线对齐不走位 */
+      .member-line{ display:grid; grid-template-columns:28px auto auto; align-items:center; column-gap:5px; font-size:13.5px; color:var(--muted); margin-top:8px; line-height:1.4; min-height:28px; min-width:0; }
+      .member-line.sub{ margin-top:3px; }
+      .member-line .ml-text{ display:inline-flex; align-items:center; line-height:1.4; white-space:nowrap; flex:none; }
+      .member-line b{ color:var(--gold-soft); font-weight:600; }
+      .member-line b.expired{ color:#ff9a8f; }
+      .goods-desc{ font-size:12px; color:var(--muted); line-height:1.45; }
+      .member-line .diamond-icon{ width:17px; height:17px; flex:none; display:block; }
+      .member-line .diamond-img{ width:28px; height:28px; object-fit:contain; flex:none; display:block; }
+      .member-line .diamond-img.off{ filter:grayscale(1); opacity:.45; }
+      .member-line .vip-icon{ width:28px; height:28px; flex:none; display:flex; align-items:center; justify-content:center; }
+      .member-line .vip-icon svg{ width:26px; height:26px; display:block; }
+      .member-line .vip-icon.off{ filter:grayscale(1); opacity:.45; }
+      /* 会员行简介（+VIP行续费按钮）：紧跟到期日后面左排，不留空隙 */
+      .member-line .ml-extra{ display:contents; }
+      .member-line .ml-icon-btn{ background:none; border:0; padding:0; margin:0; cursor:pointer; display:flex; align-items:center; justify-content:center; width:28px; height:28px; flex:none; }
+      .member-line .ml-desc{ overflow:hidden; text-overflow:ellipsis; }
+      .member-line .btn-xs{ flex:none; white-space:nowrap; }
+      .member-line .ml-desc{ font-size:11.5px; color:var(--faint); white-space:nowrap; line-height:1.4; }
+      .prog-growth i{ background:linear-gradient(90deg,#ff7a45,#e8402f); }
+      .lv-row{ display:flex; align-items:center; gap:9px; width:100%; text-align:left; background:var(--bg); border:1px solid var(--line); border-radius:11px; padding:10px 12px; min-height:48px; }
+      .lv-row .lv-chip{
+        flex:none; font-size:11px; font-weight:800; color:#fff; letter-spacing:.4px;
+        background:linear-gradient(135deg,#ff6a4d,#d61f06); border-radius:6px; padding:2px 7px; line-height:1.6;
+      }
+      .lv-row.locked .lv-chip{ background:#3d4b63; }
+      .lv-row .lv-main{ flex:1; min-width:0; }
+      .lv-row .lv-need{ font-size:13px; font-weight:700; }
+      .lv-row .lv-perk{ font-size:12px; color:var(--muted); line-height:1.45; }
+      .lv-row .lv-state{ font-size:12px; color:var(--muted); flex:none; }
+      .lv-row.on{ border-color:var(--red); background:rgba(232,64,47,.08); }
+      .lv-row.on .lv-state{ color:#ff9a8f; font-weight:700; }
+
+      /* ---------- 红钻会员 ---------- */
+      .red-status{ font-size:12.5px; font-weight:700; color:#ff9a8f; }
+      .red-status.off{ color:var(--muted); font-weight:600; }
+
+      /* ---------- QQ秀舞台（图片分层） ---------- */
+      .stage{
+        position:relative; border-radius:12px; overflow:hidden;
+        border:1px solid var(--line); background:#1b2a47;
+        aspect-ratio:3/4; user-select:none;
+      }
+      .stage img{ -webkit-user-drag:none; }
+      .st-bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+      .st-car{ position:absolute; left:1%; bottom:2.5%; width:52%; z-index:1; animation:carVibe 1.4s ease-in-out infinite; }
+      .st-wings{
+        position:absolute; left:50%; transform:translateX(-50%); top:24%; width:85%; z-index:2;
+        transform-origin:50% 67%; animation:wingFlap 2.2s ease-in-out infinite;
+      }
+      .st-shadow{
+        position:absolute; left:50%; transform:translateX(-50%); bottom:1.2%;
+        width:48%; height:5%; z-index:2; pointer-events:none;
+        background:radial-gradient(ellipse at center, rgba(20,16,8,.34), rgba(20,16,8,0) 68%);
+        animation:shadowPulse 2.8s ease-in-out infinite;
+      }
+      .st-char{
+        position:absolute; left:50%; transform:translateX(-50%); bottom:0; height:90%; z-index:3;
+        transform-origin:50% 100%; animation:charBob 2.4s ease-in-out infinite;
+      }
+      .st-charimg{ height:100%; width:auto; display:block; }
+      .st-glasses{ position:absolute; left:50%; transform:translateX(-50%); z-index:4; }
+      .st-head{ position:absolute; left:50%; transform:translateX(-50%); z-index:5; }
+      .st-shoe{ position:absolute; left:50%; transform:translateX(-50%); z-index:3; }
+      .st-cat{ position:absolute; right:3%; bottom:1.5%; width:20%; z-index:4; transform-origin:50% 92%; animation:catSway 3s ease-in-out infinite alternate; }
+      .st-side{ position:absolute; left:1%; bottom:15%; width:32%; z-index:4; transform-origin:50% 96%; animation:sideSway 3.6s ease-in-out infinite alternate; }
+      .st-fx{ position:absolute; inset:0; z-index:5; pointer-events:none; overflow:hidden; }
+      .st-fx span{ position:absolute; display:block; line-height:0; }
+      .st-fx svg{ display:block; width:100%; height:auto; }
+      .st-title{
+        position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:6;
+        display:flex; align-items:center; gap:6px; white-space:nowrap;
+        color:#fff; font-size:15px; font-weight:800; letter-spacing:2px;
+        padding:5px 18px 6px; border-radius:999px;
+        box-shadow:0 3px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      .st-title svg{ width:13px; height:13px; flex:none; }
+      .title-pill{ display:inline-flex; align-items:center; gap:6px; color:#fff; font-size:14px; font-weight:800; letter-spacing:1.5px; padding:5px 16px 6px; border-radius:999px; box-shadow:0 3px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35); max-width:100%; white-space:nowrap; }
+      .title-pill .tp-txt{ white-space:nowrap; }
+      .title-pill img.title-medal-ico{ width:18px; height:18px; object-fit:contain; flex:none; }
+      .stage-title-row{ display:flex; justify-content:center; margin-top:10px; }
+      .mini-title-row{ display:flex; justify-content:center; margin-top:10px; }
+      .mini-open{ display:block; width:100%; background:none; border:none; padding:0; margin:0; text-align:left; color:inherit; font:inherit; cursor:pointer; }
+      .mini-sig{ display:block; width:100%; max-width:92%; margin:8px auto 0; text-align:center; text-wrap:balance; line-height:1.55; font-size:13px; color:var(--muted); background:none; border:none; padding:4px 6px; cursor:pointer; font:inherit; }
+      .mini-sig.empty{ color:var(--faint); }
+      .align-bar{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px; background:var(--bg); border:1px solid var(--gold); border-radius:10px; padding:8px 10px; }
+      .align-name{ font-size:13px; font-weight:700; }
+      .align-scale{ display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--muted); flex:1; min-width:140px; }
+      .align-scale input[type=&quot;range&quot;]{ flex:1; accent-color:var(--gold); min-height:36px; }
+      .align-hint{ font-size:12px; color:var(--faint); margin-top:8px; line-height:1.5; }
+      .stage .adj-target{ touch-action:none; cursor:grab; }
+      .stage .adj-selected{ outline:2px dashed var(--gold); outline-offset:2px; border-radius:6px; }
+      .worn-bar{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; align-items:center; }
+      .worn-label{ font-size:12.5px; color:var(--faint); flex:none; }
+      .wchip{ font-size:12px; background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:3px 9px; line-height:1.5; }
+      .wchip.unbought{ border-color:rgba(232,64,47,.55); color:#ff9a8f; }
+      .dirty-badge{ font-size:11.5px; color:#3a2703; background:var(--gold); border-radius:999px; padding:2px 8px; font-weight:700; flex:none; }
+      .save-row{ display:flex; gap:10px; margin-top:12px; }
+      .save-row .grow{ flex:1; }
+      .qq-gender-row{ display:flex; align-items:center; gap:8px; margin-top:14px; flex-wrap:wrap; }
+      .qq-gender-hint{ font-size:12px; color:var(--faint); }
+      .qq-tabs{ display:flex; flex-wrap:wrap; gap:7px; margin-top:16px; }
+      .qq-tab{
+        min-height:34px; padding:5px 14px; border-radius:999px;
+        background:var(--bg); border:1px solid var(--line);
+        font-size:13px; font-weight:600; color:var(--muted);
+      }
+      .qq-tab.on{ background:var(--red); border-color:var(--red-dark); color:#fff; }
+      .qq-subs{ margin-top:8px; }
+      .qq-sub{ min-height:30px; padding:3px 11px; font-size:12px; }
+      .qq-sub.on{ background:var(--card-2); border-color:var(--gold); color:var(--gold-soft); }
+      .grid-empty{ grid-column:1 / -1; text-align:center; color:var(--faint); font-size:13px; padding:22px 10px; }
+      .item-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:12px; }
+      .gi{
+        background:var(--bg); border:1px solid var(--line); border-radius:12px;
+        padding:8px 6px 9px; display:flex; flex-direction:column; align-items:center; gap:5px;
+        min-height:44px; text-align:center; width:100%; min-width:0;
+      }
+      .gi-art{
+        height:96px; width:100%; display:flex; align-items:center; justify-content:center;
+        line-height:0; border-radius:8px; overflow:hidden; position:relative;
+        background:radial-gradient(ellipse at 50% 88%, #2c3d5e 0%, #1c2a44 62%, #16223a 100%);
+      }
+      .gi-art img{ max-width:100%; max-height:100%; display:block; }
+      .gi-art img.char{ height:100%; width:auto; }
+      .gi-art img.scene{ width:100%; height:100%; object-fit:cover; }
+      .gi-art img.acc{ width:88%; height:88%; object-fit:contain; }
+      .gi-art .fx-mini{ position:absolute; inset:0; overflow:hidden; }
+      .gi-art .fx-mini span{ position:absolute; display:block; line-height:0; }
+      .gi-art .fx-mini svg{ display:block; width:100%; height:auto; }
+      .gi-art .title-mini{
+        color:#fff; font-size:12.5px; font-weight:800; letter-spacing:1.5px; white-space:nowrap;
+        max-width:100%; overflow:hidden; text-overflow:ellipsis;
+        padding:4px 12px 5px; border-radius:999px; display:flex; align-items:center; gap:5px;
+        box-shadow:0 2px 7px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      .gi-art .title-mini img.title-medal-ico{ width:14px; height:14px; object-fit:contain; flex:none; }
+      .gi-name{ font-size:12.5px; font-weight:600; line-height:1.3; }
+      .gi-meta{ font-size:11.5px; color:var(--gold-soft); font-weight:700; display:flex; align-items:center; gap:3px; line-height:1.3; }
+      .gi-meta .coin{ width:12px; height:12px; }
+      .gi-meta .owned-tag{ color:var(--green); }
+      .gi.worn{ border-color:var(--gold); background:rgba(242,179,61,.08); }
+      .gi.worn .gi-meta{ color:var(--gold-soft); }
+
+      /* ---------- 勋章墙 ---------- */
+      .medal-group{ margin-bottom:18px; }
+      .medal-group:last-child{ margin-bottom:2px; }
+      .medal-group-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px; }
+      .medal-group-name{ font-size:14px; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:7px; }
+      .medal-group-name::before{ content:&quot;&quot;; width:3px; height:13px; border-radius:2px; background:var(--gold); flex:none; }
+      .medal-group-count{ font-size:12px; color:var(--faint); flex:none; }
+      .medal-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; align-items:stretch; }
+      .medal-cell{
+        display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:6px;
+        padding:10px 2px 8px; border-radius:12px; background:var(--bg); border:1px solid var(--line);
+        min-height:112px; width:100%; height:100%; min-width:0; box-sizing:border-box;
+      }
+      .medal-cell .m-name{ font-size:12px; font-weight:600; text-align:center; line-height:16px; height:16px; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .medal-cell .m-state{ font-size:11px; color:var(--faint); }
+      .medal-cell.got .m-state{ color:var(--gold-soft); }
+      .medal-cell.not .medal-art-slot{ filter:grayscale(1); opacity:.38; }
+      .medal-cell.not .m-name{ color:var(--muted); }
+      /* 统一图标盒：每枚勋章占同样大小的正方形盒子，图在盒内等比缩放居中，行列对齐、末行也左对齐成列 */
+      .medal-art-slot{ width:min(72px,100%); height:auto; aspect-ratio:512/440; flex:none; display:flex; align-items:center; justify-content:center; }
+      .medal-art{ width:100%; height:100%; object-fit:contain; display:block; }
+      #sheetBox .medal-art-slot{ width:min(128px,100%); height:auto; aspect-ratio:512/440; margin:0 auto; }
+
+      /* ---------- 商城 ---------- */
+      .balance-line{ display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); }
+      .balance-line b{ color:var(--gold-soft); font-size:16px; }
+      .shop-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      .goods{
+        background:var(--bg); border:1px solid var(--line); border-radius:12px;
+        padding:12px; display:flex; flex-direction:column; gap:8px;
+      }
+      .goods-art{
+        height:110px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+        background:radial-gradient(ellipse at 50% 88%, #2c3d5e 0%, #1c2a44 62%, #16223a 100%);
+        overflow:hidden; line-height:0; position:relative;
+      }
+      .goods-art img{ max-width:100%; max-height:100%; display:block; }
+      .goods-art img.char{ height:100%; width:auto; }
+      .goods-art img.scene{ width:100%; height:100%; object-fit:cover; }
+      .goods-art img.acc{ width:88%; height:88%; object-fit:contain; }
+      .goods-art .fx-mini{ position:absolute; inset:0; overflow:hidden; }
+      .goods-art .fx-mini span{ position:absolute; display:block; line-height:0; }
+      .goods-art .fx-mini svg{ display:block; width:100%; height:auto; }
+      .goods-art .title-mini{
+        color:#fff; font-size:13px; font-weight:800; letter-spacing:1.5px; white-space:nowrap;
+        padding:4px 13px 5px; border-radius:999px; display:flex; align-items:center; gap:5px;
+        box-shadow:0 2px 7px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      .goods-art .title-mini svg{ width:11px; height:11px; }
+      .goods-name{ font-size:14px; font-weight:700; display:flex; align-items:center; gap:6px; }
+      .tag{ font-size:11px; font-weight:600; color:var(--muted); border:1px solid var(--line); border-radius:5px; padding:0 5px; line-height:18px; flex:none; }
+      .goods-price{ display:flex; align-items:center; gap:5px; color:var(--gold-soft); font-weight:800; font-size:15px; }
+      .goods .btn{ margin-top:auto; width:100%; }
+      .goods.owned{ border-color:rgba(62,207,122,.4); }
+      .goods .owned-txt{ color:var(--green); font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; min-height:40px; text-align:center; }
+
+      .foot-note{ text-align:center; color:var(--faint); font-size:12.5px; line-height:1.9; padding:2px 10px 0; }
+      .foot-note b{ color:var(--muted); font-weight:600; }
+
+      /* ---------- 首页功能入口 / 子页返回 ---------- */
+      .entries{ display:flex; flex-direction:row; gap:10px; align-items:stretch; }
+.entries .entry{ flex:1 1 0; min-width:0; width:auto; }
+.vercard{ flex-direction:column; align-items:stretch; cursor:pointer; }
+.ver-badge{ background:#e61e28; color:#fff; font-size:11px; border-radius:8px; padding:1px 7px; font-weight:700; white-space:nowrap; }
+.ver-btn{ margin-top:8px; width:100%; padding:8px 6px; border:none; border-radius:9px; background:#e61e28; color:#fff; font-size:13px; font-weight:700; white-space:normal; overflow-wrap:anywhere; line-height:1.35; }
+.vercard .entry-sub{ white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
+.vercard #verNotes:not([hidden]){ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.vercard .entry-title{ flex-wrap:wrap; }
+      .entry{
+        display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+        background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+        padding:16px; min-height:44px;
+      }
+      .entry:active{ background:var(--card-2); }
+      .entry-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+      .entry-title{ font-size:16px; font-weight:700; display:flex; align-items:center; gap:8px; }
+      .entry-title::before{ content:&quot;&quot;; width:4px; height:16px; border-radius:2px; background:var(--red); flex:none; }
+      .entry-sub{ font-size:12.5px; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .entry-arrow{ font-size:24px; color:var(--faint); flex:none; line-height:1; }
+      .back-row{ display:flex; align-items:center; }
+
+      /* ---------- 首页小预览（QQ秀 + 勋章） ---------- */
+      .mini-card{
+        display:block; width:100%; text-align:left;
+        background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+        padding:14px 16px 16px;
+      }
+      .mini-card:active{ background:var(--card-2); }
+      .mini-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+      .mini-title{ font-size:15px; font-weight:700; display:flex; align-items:center; gap:8px; }
+      .mini-title::before{ content:&quot;&quot;; width:4px; height:15px; border-radius:2px; background:var(--red); flex:none; }
+      .mini-hint{ font-size:12px; color:var(--faint); flex:none; }
+      .mini-stage{ width:60%; max-width:230px; margin:12px auto 0; display:block; }
+      .mini-stage .st-title{ font-size:12px; letter-spacing:1px; padding:3px 12px 4px; top:6px; }
+      .mini-stage .st-title svg{ width:11px; height:11px; }
+      .mini-look{ display:block; text-align:center; font-size:12.5px; color:var(--muted); margin-top:10px; }
+      .mini-medals-row{ display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-top:12px; }
+      .mini-medal{ display:flex; align-items:center; justify-content:center; width:100%; aspect-ratio:512/440; line-height:0; }
+      .mini-medal .medal-art-slot{ width:100%; height:100%; }
+      .mini-medal.not .medal-art-slot{ filter:grayscale(1); opacity:.38; }
+
+      /* ---------- 登录页 ---------- */
+      .login-wrap{ max-width:460px; margin:0 auto; padding:56px 22px 40px; }
+      .login-card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:26px 20px 22px; }
+      .login-avatar{ width:64px; height:64px; border-radius:50%; margin:0 auto 12px; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; color:#fff; background:var(--red); }
+      .login-title{ text-align:center; font-size:18px; font-weight:800; margin:0 0 4px; }
+      .login-sub{ text-align:center; color:var(--muted); font-size:13px; margin:0 0 20px; }
+      .field{ margin-bottom:14px; }
+      .field label{ display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:6px; }
+      .field input{
+        width:100%; min-height:46px; padding:10px 12px; border-radius:10px;
+        background:var(--bg); border:1px solid var(--line); color:var(--ink); outline:none;
+      }
+      .field input:focus{ border-color:var(--red); }
+      .login-btn{ width:100%; min-height:48px; font-size:16px; margin-top:4px; }
+      .login-tip{ text-align:center; font-size:12px; color:var(--faint); margin-top:14px; }
+
+      /* ---------- 子页弹窗（QQ秀 / 勋章墙 / 商城） ---------- */
+      .modal-overlay{
+        position:fixed; inset:0; background:rgba(4,8,16,.72);
+        display:flex; align-items:flex-end; justify-content:center; z-index:40;
+      }
+      .modal-panel{
+        position:relative; width:100%; max-width:480px;
+        max-height:92dvh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+        padding:10px 10px 18px;
+        animation:sheetUp .25s ease;
+      }
+      @keyframes sheetUp{ from{ transform:translateY(26px); opacity:.5; } to{ transform:translateY(0); opacity:1; } }
+      .modal-x{
+        position:absolute; top:20px; left:20px; z-index:5;
+        width:38px; height:38px; border-radius:50%;
+        background:var(--bg); border:1px solid var(--line);
+        font-size:24px; line-height:1;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .modal-x:active{ background:var(--card-2); }
+      .modal-card .sec-head{ padding-left:44px; }
+      body.modal-open{ overflow:hidden; }
+      @media (min-width:560px){
+        .modal-overlay{ align-items:center; padding:20px 12px; }
+        .modal-panel{ max-height:88dvh; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .modal-panel{ animation:none; }
+      }
+
+      /* ---------- 弹窗 / 提示 ---------- */
+      .overlay{
+        position:fixed; inset:0; background:rgba(4,8,16,.72);
+        display:none; align-items:center; justify-content:center; padding:20px; z-index:50;
+      }
+      .overlay.open{ display:flex; }
+      .sheet{
+        background:var(--card); border:1px solid var(--line); border-radius:16px;
+        width:100%; max-width:360px; padding:20px; max-height:86vh; overflow-y:auto;
+      }
+      .sheet h3{ margin:0 0 8px; font-size:17px; }
+      .sheet p{ margin:0 0 10px; color:var(--muted); font-size:14px; }
       .sheet .row-btns{ display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
       .sheet .row-btns .btn{ flex:1; }
-      .sheet-x{ float:right; width:36px; height:36px; border-radius:9px; background:var(--bg); border:1px solid var(--line); font-size:16px; line-height:1; }
+      .sheet-x{ float:left; width:36px; height:36px; border-radius:9px; background:var(--bg); border:1px solid var(--line); font-size:24px; line-height:1; margin-right:8px; }
       .buy-row{ display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:14px; padding:7px 0; border-bottom:1px dashed var(--line); }
       .buy-row .bp{ color:var(--gold-soft); font-weight:700; flex:none; }
       .buy-total{ display:flex; justify-content:space-between; font-size:14.5px; font-weight:700; padding-top:10px; }
@@ -106,8 +922,8 @@
                 &lt;span id=&quot;vipLvText&quot;&gt;VIP1&lt;/span&gt;
               &lt;/button&gt;
             &lt;/div&gt;
-            &lt;div class=&quot;member-line&quot; id=&quot;memberLine&quot;&gt;&lt;img class=&quot;diamond-img off&quot; src=&quot;assets/red-diamond-v17c.webp&quot; alt=&quot;红钻&quot; /&gt;&lt;span class=&quot;ml-text&quot;&gt;：未开通&lt;/span&gt;&lt;span class=&quot;ml-extra&quot;&gt;&lt;span class=&quot;ml-desc&quot;&gt;QQ秀会员·装扮随便穿&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;
-            &lt;div class=&quot;member-line sub&quot; id=&quot;vipLine&quot;&gt;&lt;span class=&quot;vip-icon off&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;4.2&quot; y=&quot;4.2&quot; width=&quot;15.6&quot; height=&quot;15.6&quot; rx=&quot;3.4&quot; transform=&quot;rotate(45 12 12)&quot; fill=&quot;#f2b33d&quot; stroke=&quot;#b97e14&quot; stroke-width=&quot;1.2&quot;/&gt;&lt;path d=&quot;M7.2 8.2l4.8 8.6 4.8-8.6h-2.9L12 12.4l-1.9-4.2z&quot; fill=&quot;#5a3400&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span class=&quot;ml-text&quot;&gt;：&lt;b class=&quot;expired&quot;&gt;已到期&lt;/b&gt;&lt;/span&gt;&lt;span class=&quot;ml-extra&quot;&gt;&lt;span class=&quot;ml-desc&quot;&gt;功能会员·功能可用&lt;/span&gt;&lt;button class=&quot;btn btn-gold btn-xs&quot; id=&quot;vipRenewBtn&quot; type=&quot;button&quot;&gt;答题恢复VIP&lt;/button&gt;&lt;/span&gt;&lt;/div&gt;
+            &lt;div class=&quot;member-line&quot; id=&quot;memberLine&quot;&gt;&lt;img class=&quot;diamond-img off&quot; src=&quot;assets/red-diamond-v17c.webp&quot; alt=&quot;红钻&quot; /&gt;&lt;span class=&quot;ml-text&quot;&gt;：未开通&lt;/span&gt;&lt;/div&gt;
+            &lt;div class=&quot;member-line sub&quot; id=&quot;vipLine&quot;&gt;&lt;span class=&quot;vip-icon off&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;4.2&quot; y=&quot;4.2&quot; width=&quot;15.6&quot; height=&quot;15.6&quot; rx=&quot;3.4&quot; transform=&quot;rotate(45 12 12)&quot; fill=&quot;#f2b33d&quot; stroke=&quot;#b97e14&quot; stroke-width=&quot;1.2&quot;/&gt;&lt;path d=&quot;M7.2 8.2l4.8 8.6 4.8-8.6h-2.9L12 12.4l-1.9-4.2z&quot; fill=&quot;#5a3400&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span class=&quot;ml-text&quot;&gt;：&lt;b class=&quot;expired&quot;&gt;已到期&lt;/b&gt;&lt;/span&gt;&lt;span class=&quot;ml-extra&quot;&gt;&lt;button class=&quot;btn btn-gold btn-xs&quot; id=&quot;vipRenewBtn&quot; type=&quot;button&quot;&gt;答题恢复VIP&lt;/button&gt;&lt;/span&gt;&lt;/div&gt;
             &lt;div class=&quot;bottom-row&quot;&gt;
               &lt;span class=&quot;gender-group&quot;&gt;
                 &lt;span class=&quot;gender-label&quot;&gt;性别&lt;/span&gt;
@@ -174,7 +990,7 @@
                   &lt;div class=&quot;entry vercard&quot; id=&quot;verCard&quot;&gt;
             &lt;span class=&quot;entry-main&quot;&gt;
               &lt;span class=&quot;entry-title&quot;&gt;🔄 版本更新 &lt;span class=&quot;ver-badge&quot; id=&quot;verBadge&quot; hidden&gt;有新版&lt;/span&gt;&lt;/span&gt;
-              &lt;span class=&quot;entry-sub&quot; id=&quot;verCur&quot;&gt;当前版本 v1.0.0.20（39）&lt;/span&gt;
+              &lt;span class=&quot;entry-sub&quot; id=&quot;verCur&quot;&gt;当前版本 v1.0.0.51（52）&lt;/span&gt;
               &lt;span class=&quot;entry-sub&quot; id=&quot;verLatest&quot;&gt;已是最新版&lt;/span&gt;
               &lt;span class=&quot;entry-sub&quot; id=&quot;verNotes&quot; hidden&gt;&lt;/span&gt;
             &lt;/span&gt;
@@ -182,224 +998,4 @@
           &lt;/div&gt;
 &lt;/nav&gt;
 
-        &lt;p class=&quot;foot-note&quot;&gt;&lt;b&gt;积分来源：&lt;/b&gt;答题奖励（完成考试 +200 积分）· 使用时长 · 使用次数&lt;br /&gt;红钻会员（QQ秀会员）1000 分开通 30 天，装扮随便穿；VIP（功能会员）1000 分续 30 天，会员期间功能无限用。&lt;/p&gt;
-        &lt;p class=&quot;foot-note&quot;&gt;本App：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在这台手机里。&lt;/p&gt;
-      &lt;/div&gt;
-
-      &lt;!-- QQ秀弹窗 --&gt;
-      &lt;div class=&quot;modal-overlay&quot; id=&quot;modalQQ&quot; hidden&gt;
-        &lt;div class=&quot;modal-panel&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;我的QQ秀&quot;&gt;
-          &lt;button class=&quot;modal-x&quot; type=&quot;button&quot; data-close-modal aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;
-      &lt;section class=&quot;card modal-card&quot; aria-label=&quot;我的QQ秀&quot;&gt;
-        &lt;div class=&quot;sec-head&quot;&gt;
-          &lt;h2 class=&quot;sec-title&quot;&gt;我的 QQ 秀&lt;/h2&gt;
-          &lt;span class=&quot;sec-sub&quot; id=&quot;qqSub&quot;&gt;点商品免费试穿，保存才扣积分&lt;/span&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;stage&quot; id=&quot;stageBox&quot;&gt;
-          &lt;img class=&quot;st-bg&quot; id=&quot;stBg&quot; alt=&quot;场景背景&quot; /&gt;
-          &lt;img class=&quot;st-car&quot; id=&quot;stCar&quot; alt=&quot;红色小汽车&quot; hidden /&gt;
-          &lt;img class=&quot;st-wings&quot; id=&quot;stWings&quot; alt=&quot;天使翅膀&quot; hidden /&gt;
-          &lt;div class=&quot;st-shadow&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
-          &lt;div class=&quot;st-char&quot; id=&quot;stChar&quot;&gt;
-            &lt;img class=&quot;st-charimg&quot; id=&quot;stCharImg&quot; alt=&quot;我的QQ秀形象&quot; /&gt;
-            &lt;img class=&quot;st-glasses&quot; id=&quot;stGlasses&quot; alt=&quot;墨镜&quot; hidden /&gt;
-            &lt;img class=&quot;st-head&quot; id=&quot;stHead&quot; alt=&quot;头饰&quot; hidden /&gt;
-            &lt;img class=&quot;st-shoe&quot; id=&quot;stShoe&quot; alt=&quot;鞋子&quot; hidden /&gt;
-          &lt;/div&gt;
-          &lt;img class=&quot;st-cat&quot; id=&quot;stCat&quot; alt=&quot;脚边陪伴&quot; hidden /&gt;
-          &lt;img class=&quot;st-side&quot; id=&quot;stSide&quot; alt=&quot;气球束&quot; hidden /&gt;
-          &lt;div class=&quot;st-fx&quot; id=&quot;stFx&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;stage-title-row&quot; id=&quot;stTitle&quot; hidden&gt;&lt;/div&gt;
-        &lt;div class=&quot;worn-bar&quot; id=&quot;wornBar&quot;&gt;&lt;/div&gt;
-        &lt;div class=&quot;align-bar&quot; id=&quot;alignBar&quot; hidden&gt;
-          &lt;span class=&quot;align-name&quot; id=&quot;alignName&quot;&gt;&lt;/span&gt;
-          &lt;label class=&quot;align-scale&quot;&gt;大小&lt;input type=&quot;range&quot; id=&quot;alignScale&quot; min=&quot;50&quot; max=&quot;200&quot; step=&quot;1&quot; value=&quot;100&quot; /&gt;&lt;/label&gt;
-          &lt;button class=&quot;btn btn-sm&quot; id=&quot;alignReset&quot; type=&quot;button&quot;&gt;重置&lt;/button&gt;
-          &lt;button class=&quot;btn btn-sm btn-red&quot; id=&quot;alignRemove&quot; type=&quot;button&quot;&gt;删除&lt;/button&gt;
-          &lt;button class=&quot;btn btn-sm&quot; id=&quot;alignDone&quot; type=&quot;button&quot;&gt;完成&lt;/button&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;align-hint&quot;&gt;小提示：点舞台上的头饰 / 眼镜 / 翅膀 / 手持等饰品，可以拖动位置、用滑杆调大小，调整会自动保存；点「删除」可直接去掉选中的道具。&lt;/div&gt;
-        &lt;div class=&quot;save-row&quot;&gt;
-          &lt;button class=&quot;btn&quot; id=&quot;revertBtn&quot; type=&quot;button&quot;&gt;撤销试穿&lt;/button&gt;
-          &lt;button class=&quot;btn btn-red grow&quot; id=&quot;saveLookBtn&quot; type=&quot;button&quot;&gt;保存形象&lt;/button&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;qq-gender-row&quot;&gt;
-          &lt;span class=&quot;gender-label&quot;&gt;形象性别&lt;/span&gt;
-          &lt;button class=&quot;gender-toggle&quot; id=&quot;genderToggle2&quot; type=&quot;button&quot; aria-label=&quot;切换形象性别&quot;&gt;男&lt;/button&gt;
-          &lt;span class=&quot;qq-gender-hint&quot;&gt;服装 / 表情 / 发型只显示所选性别&lt;/span&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;qq-tabs&quot; id=&quot;qqTabs&quot; role=&quot;tablist&quot; aria-label=&quot;装扮分类&quot;&gt;&lt;/div&gt;
-        &lt;div class=&quot;qq-tabs qq-subs&quot; id=&quot;qqSubs&quot; aria-label=&quot;二级分类筛选&quot;&gt;&lt;/div&gt;
-        &lt;div class=&quot;item-grid&quot; id=&quot;itemGrid&quot;&gt;&lt;/div&gt;
-      &lt;/section&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
-
-      &lt;!-- 勋章墙弹窗 --&gt;
-      &lt;div class=&quot;modal-overlay&quot; id=&quot;modalMedals&quot; hidden&gt;
-        &lt;div class=&quot;modal-panel&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;勋章墙&quot;&gt;
-          &lt;button class=&quot;modal-x&quot; type=&quot;button&quot; data-close-modal aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;
-      &lt;section class=&quot;card modal-card&quot; aria-label=&quot;勋章墙&quot;&gt;
-        &lt;div class=&quot;sec-head&quot;&gt;
-          &lt;h2 class=&quot;sec-title&quot;&gt;勋章墙&lt;/h2&gt;
-          &lt;span class=&quot;sec-sub&quot; id=&quot;medalCount&quot;&gt;&lt;/span&gt;
-        &lt;/div&gt;
-        &lt;div id=&quot;medalGrid&quot;&gt;&lt;/div&gt;
-      &lt;/section&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
-
-      &lt;!-- 积分商城弹窗 --&gt;
-      &lt;div class=&quot;modal-overlay&quot; id=&quot;modalShop&quot; hidden&gt;
-        &lt;div class=&quot;modal-panel&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;积分商城&quot;&gt;
-          &lt;button class=&quot;modal-x&quot; type=&quot;button&quot; data-close-modal aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;
-      &lt;section class=&quot;card modal-card&quot; id=&quot;shopCard&quot; aria-label=&quot;积分商城&quot;&gt;
-        &lt;div class=&quot;sec-head&quot;&gt;
-          &lt;h2 class=&quot;sec-title&quot;&gt;积分商城&lt;/h2&gt;
-          &lt;span class=&quot;balance-line&quot;&gt;
-            &lt;svg class=&quot;coin&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot; fill=&quot;#f2b33d&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;7&quot; fill=&quot;none&quot; stroke=&quot;#b97e14&quot; stroke-width=&quot;1.6&quot;/&gt;&lt;path d=&quot;M12 8.2l1.2 2.4 2.6.4-1.9 1.9.5 2.6L12 14.2l-2.4 1.3.5-2.6-1.9-1.9 2.6-.4z&quot; fill=&quot;#b97e14&quot;/&gt;&lt;/svg&gt;
-            余额 &lt;b id=&quot;shopPoints&quot;&gt;99,999&lt;/b&gt;
-          &lt;/span&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;shop-grid&quot; id=&quot;shopGrid&quot;&gt;&lt;/div&gt;
-      &lt;/section&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-
-    &lt;!-- ================= 登录页样板 ================= --&gt;
-    &lt;div id=&quot;loginView&quot; class=&quot;login-wrap&quot; hidden&gt;
-      &lt;div class=&quot;login-card&quot;&gt;
-        &lt;div class=&quot;login-avatar&quot;&gt;鹰&lt;/div&gt;
-        &lt;h2 class=&quot;login-title&quot;&gt;欢迎回来&lt;/h2&gt;
-        &lt;p class=&quot;login-sub&quot;&gt;登录后查看你的积分、勋章和 QQ 秀&lt;/p&gt;
-        &lt;form id=&quot;loginForm&quot;&gt;
-          &lt;div class=&quot;field&quot;&gt;
-            &lt;label for=&quot;accInput&quot;&gt;账号&lt;/label&gt;
-            &lt;input id=&quot;accInput&quot; type=&quot;text&quot; value=&quot;yingyou_xiaoming&quot; autocomplete=&quot;username&quot; /&gt;
-          &lt;/div&gt;
-          &lt;div class=&quot;field&quot;&gt;
-            &lt;label for=&quot;pwdInput&quot;&gt;密码&lt;/label&gt;
-            &lt;input id=&quot;pwdInput&quot; type=&quot;password&quot; value=&quot;123456&quot; autocomplete=&quot;current-password&quot; /&gt;
-          &lt;/div&gt;
-          &lt;button class=&quot;btn btn-red login-btn&quot; type=&quot;submit&quot;&gt;登 录&lt;/button&gt;
-        &lt;/form&gt;
-        &lt;p class=&quot;login-tip&quot;&gt;这是样板页，输入任意账号密码都能登录&lt;/p&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-
-    &lt;!-- ================= 弹窗 ================= --&gt;
-    &lt;div class=&quot;overlay&quot; id=&quot;overlay&quot;&gt;
-      &lt;div class=&quot;sheet&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; id=&quot;sheetBox&quot;&gt;&lt;/div&gt;
-    &lt;/div&gt;
-    &lt;input type=&quot;file&quot; id=&quot;avatarFile&quot; accept=&quot;image/*&quot; hidden /&gt;
-    &lt;div class=&quot;toast&quot; id=&quot;toast&quot;&gt;&lt;/div&gt;
-
-    &lt;script&gt;
-    (function(){
-      &quot;use strict&quot;;
-      var LS_KEY = &quot;wo-de-yang-ban-v4&quot;;
-      var LS_OLD = &quot;wo-de-yang-ban-v3&quot;;
-
-      /* ================= 数据 ================= */
-      var AVATARS = [
-        { name:&quot;红鹰&quot;, bg:&quot;#c93324&quot; },
-        { name:&quot;蓝鹰&quot;, bg:&quot;#2f6fd0&quot; },
-        { name:&quot;金鹰&quot;, bg:&quot;#d99a26&quot; },
-        { name:&quot;墨鹰&quot;, bg:&quot;#3d4b63&quot; }
-      ];
-
-      /* 商品目录：tab 分类 / slot 槽位 / g 性别 / img 素材图（造型与发型共用整图，拥有按图算） */
-      var ITEMS = {
-        /* ---- 场景 scene ---- */
-        scene_living: { sub:&quot;室内&quot;, name:&quot;温馨客厅&quot;, tab:&quot;scene&quot;, slot:&quot;scene&quot;, g:&quot;all&quot;, price:0,   img:&quot;assets/bg-livingroom-v14c.jpg&quot; },
-        scene_starry: { sub:&quot;梦幻&quot;, name:&quot;璀璨星空&quot;, tab:&quot;scene&quot;, slot:&quot;scene&quot;, g:&quot;all&quot;, price:200, img:&quot;assets/bg-starry-v14c.jpg&quot; },
-        scene_sakura: { sub:&quot;自然&quot;, name:&quot;樱花公园&quot;, tab:&quot;scene&quot;, slot:&quot;scene&quot;, g:&quot;all&quot;, price:220, img:&quot;assets/bg-sakura-v14c.jpg&quot; },
-        scene_beach:  { sub:&quot;自然&quot;, name:&quot;海边假日&quot;, tab:&quot;scene&quot;, slot:&quot;scene&quot;, g:&quot;all&quot;, price:160, img:&quot;assets/bg-beach-v14c.jpg&quot; },
-        scene_castle: { sub:&quot;梦幻&quot;, name:&quot;梦幻城堡&quot;, tab:&quot;scene&quot;, slot:&quot;scene&quot;, g:&quot;all&quot;, price:260, img:&quot;assets/bg-castle-v14c.jpg&quot; },
-        scene_snow:   { sub:&quot;季节&quot;, name:&quot;雪地世界&quot;, tab:&quot;scene&quot;, slot:&quot;scene&quot;, g:&quot;all&quot;, price:210, img:&quot;assets/bg-snow-v14c.jpg&quot; },
-        /* ---- 饰品 acc：透明图叠加层 ---- */
-        acc_wings:   { sub:&quot;天使&quot;, name:&quot;天使翅膀&quot;,   tab:&quot;wing&quot;, slot:&quot;wing&quot;,    g:&quot;all&quot;, price:280, img:&quot;assets/acc-wings-v23c.webp&quot; },
-        acc_glasses: { sub:&quot;墨镜&quot;, name:&quot;酷黑墨镜&quot;,   tab:&quot;glasses&quot;, slot:&quot;glasses&quot;, g:&quot;all&quot;, price:120, img:&quot;assets/acc-glasses-v23c.webp&quot;, pos:{top:12,width:42,left:50} },
-        acc_cat:     { sub:&quot;猫&quot;, name:&quot;橘猫陪伴&quot;,   tab:&quot;pet&quot;, slot:&quot;pet&quot;,     g:&quot;all&quot;, price:220, img:&quot;assets/acc-cat-v23c.webp&quot; },
-        acc_car:     { sub:&quot;日常车&quot;, name:&quot;红色小汽车&quot;, tab:&quot;car&quot;, slot:&quot;car&quot;,     g:&quot;all&quot;, price:300, img:&quot;assets/acc-car-v23c.webp&quot;, pos:{width:52,left:1,bottom:2.5} },
-        acc_dog:       { sub:&quot;狗&quot;, name:&quot;小狗陪伴&quot;,   tab:&quot;pet&quot;, slot:&quot;pet&quot;,  g:&quot;all&quot;, price:220, img:&quot;assets/acc-dog-v23c.webp&quot; },
-        acc_balloons:  { sub:&quot;气球&quot;, name:&quot;气球束&quot;,     tab:&quot;side&quot;, slot:&quot;side&quot;, g:&quot;all&quot;, price:180, img:&quot;assets/acc-balloons-v23c.webp&quot;, pos:{width:34,left:1,bottom:15} },
-        acc_crown:     { sub:&quot;皇冠&quot;, name:&quot;宝石皇冠&quot;,   tab:&quot;head&quot;, slot:&quot;head&quot;, g:&quot;all&quot;, price:300, img:&quot;assets/acc-crown-v23c.webp&quot;, pos:{top:-2,width:52,left:50}, head:&quot;crown&quot; },
-        /* ---- 特效 fx：CSS 动画粒子 ---- */
-        fx_stars:  { sub:&quot;星光&quot;, name:&quot;星光闪烁&quot;, tab:&quot;fx&quot;, slot:&quot;fx&quot;, g:&quot;all&quot;, price:120, fx:{ shape:&quot;star&quot;, colors:[&quot;#ffd97a&quot;,&quot;#ffd97a&quot;], motion:&quot;twinkle&quot; } },
-        fx_hearts: { sub:&quot;爱心&quot;, name:&quot;爱心飘浮&quot;, tab:&quot;fx&quot;, slot:&quot;fx&quot;, g:&quot;all&quot;, price:130, fx:{ shape:&quot;heart&quot;, colors:[&quot;#f49ec0&quot;,&quot;#f276b3&quot;], motion:&quot;float&quot; } },
-        fx_bubbles:{ sub:&quot;泡泡&quot;, name:&quot;梦幻泡泡&quot;, tab:&quot;fx&quot;, slot:&quot;fx&quot;, g:&quot;all&quot;, price:110, fx:{ shape:&quot;bubble&quot;, colors:[&quot;#a8dcff&quot;,&quot;#a8dcff&quot;], motion:&quot;float&quot; } },
-        fx_petals: { sub:&quot;花瓣&quot;, name:&quot;花瓣飘落&quot;, tab:&quot;fx&quot;, slot:&quot;fx&quot;, g:&quot;all&quot;, price:140, fx:{ shape:&quot;petal&quot;, colors:[&quot;#f49ec0&quot;,&quot;#f276b3&quot;], motion:&quot;fall&quot; } },
-        /* ---- 称号 title：头顶横幅 ---- */
-        title_rookie: { sub:&quot;红鹰系&quot;, name:&quot;红鹰新秀&quot;,   tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, price:0,   txt:&quot;红鹰新秀&quot;,   c1:&quot;#5b8dd6&quot; },
-        title_guard:  { sub:&quot;防骗系&quot;, name:&quot;防骗达人&quot;,   tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, price:150, txt:&quot;防骗达人&quot;,   c1:&quot;#e8402f&quot; },
-        title_eye:    { sub:&quot;防骗系&quot;, name:&quot;火眼金睛&quot;,   tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, price:220, txt:&quot;火眼金睛&quot;,   c1:&quot;#d99a26&quot; },
-        title_money:  { sub:&quot;智慧系&quot;, name:&quot;理财小能手&quot;, tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, price:200, txt:&quot;理财小能手&quot;, c1:&quot;#2ea862&quot; },
-        title_owl:    { sub:&quot;生活系&quot;, name:&quot;夜猫子&quot;,     tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, price:130, txt:&quot;夜猫子&quot;,     c1:&quot;#7aa5e8&quot; },
-        title_lucky:  { sub:&quot;生活系&quot;, name:&quot;幸运星&quot;,     tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, price:180, txt:&quot;幸运星&quot;,     c1:&quot;#e05e9e&quot; },
-        title_scholar:{ sub:&quot;智慧系&quot;, name:&quot;学霸本霸&quot;,   tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, price:240, txt:&quot;学霸本霸&quot;,   c1:&quot;#2a9db5&quot; },
-        title_happy:  { sub:&quot;生活系&quot;, name:&quot;开心果&quot;,     tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, price:140, txt:&quot;开心果&quot;,     c1:&quot;#e2703a&quot; }
-      };
-      /* ---- 特效补满 50：粒子形状 × 配色程序化生成（与已有 4 款同组合的跳过） ---- */
-      var FX_SHAPE_DEFS = [
-        { key:&quot;star&quot;,   label:&quot;星光&quot;,   motion:&quot;twinkle&quot; },
-        { key:&quot;heart&quot;,  label:&quot;爱心&quot;,   motion:&quot;float&quot; },
-        { key:&quot;bubble&quot;, label:&quot;泡泡&quot;,   motion:&quot;float&quot; },
-        { key:&quot;petal&quot;,  label:&quot;花瓣&quot;,   motion:&quot;fall&quot; },
-        { key:&quot;snow&quot;,   label:&quot;雪花&quot;,   motion:&quot;fall&quot; },
-        { key:&quot;note&quot;,   label:&quot;音符&quot;,   motion:&quot;float&quot; },
-        { key:&quot;leaf&quot;,   label:&quot;落叶&quot;,   motion:&quot;fall&quot; },
-        { key:&quot;gem&quot;,    label:&quot;宝石&quot;,   motion:&quot;twinkle&quot; },
-        { key:&quot;moon&quot;,   label:&quot;月光&quot;,   motion:&quot;twinkle&quot; },
-        { key:&quot;clover&quot;, label:&quot;四叶草&quot;, motion:&quot;float&quot; }
-      ];
-      var FX_SCHEMES = [
-        { n:&quot;金色&quot;, c:[&quot;#ffd97a&quot;,&quot;#f2b33d&quot;] },
-        { n:&quot;粉色&quot;, c:[&quot;#f9b8d4&quot;,&quot;#f276b3&quot;] },
-        { n:&quot;蓝色&quot;, c:[&quot;#a8dcff&quot;,&quot;#5bb8f5&quot;] },
-        { n:&quot;绿色&quot;, c:[&quot;#b9f5cd&quot;,&quot;#3ecf7a&quot;] },
-        { n:&quot;橙色&quot;, c:[&quot;#ffc59a&quot;,&quot;#ff7a45&quot;] }
-      ];
-      var FX_SKIP = { &quot;star|金色&quot;:1, &quot;heart|粉色&quot;:1, &quot;bubble|蓝色&quot;:1, &quot;petal|粉色&quot;:1 };
-      var fxGenCount = 0;
-      FX_SHAPE_DEFS.forEach(function(sh, si){
-        FX_SCHEMES.forEach(function(sc, ci){
-          if (FX_SKIP[sh.key + &quot;|&quot; + sc.n]) return;
-          fxGenCount++;
-          ITEMS[&quot;fx_g&quot; + fxGenCount] = {
-            name: sc.n + sh.label, tab:&quot;fx&quot;, slot:&quot;fx&quot;, g:&quot;all&quot;, sub: sh.label,
-            price: 110 + ((si * 7 + ci * 3) % 5) * 40,
-            fx: { shape: sh.key, colors: sc.c, motion: sh.motion }
-          };
-        });
-      });
-      /* ---- 称号补满 50：词组 × 配色程序化生成（与已有 8 款同名的跳过） ---- */
-      var TITLE_ADJ = [&quot;红鹰&quot;,&quot;金牌&quot;,&quot;闪电&quot;,&quot;元气&quot;,&quot;沉稳&quot;,&quot;幸运&quot;,&quot;智慧&quot;,&quot;勇敢&quot;,&quot;温柔&quot;,&quot;霸气&quot;,&quot;清风&quot;,&quot;星辰&quot;];
-      var TITLE_NOUN = [
-        { n:&quot;先锋&quot;,   s:&quot;红鹰系&quot; }, { n:&quot;守护者&quot;, s:&quot;防骗系&quot; }, { n:&quot;侦察兵&quot;, s:&quot;防骗系&quot; },
-        { n:&quot;领航员&quot;, s:&quot;红鹰系&quot; }, { n:&quot;观察家&quot;, s:&quot;智慧系&quot; }, { n:&quot;答题王&quot;, s:&quot;智慧系&quot; },
-        { n:&quot;夜行者&quot;, s:&quot;生活系&quot; }, { n:&quot;乐天派&quot;, s:&quot;生活系&quot; }
-      ];
-      var TITLE_COLORS = [&quot;#e8402f&quot;,&quot;#d99a26&quot;,&quot;#2ea862&quot;,&quot;#2a9db5&quot;,&quot;#5b8dd6&quot;,&quot;#e05e9e&quot;,&quot;#e2703a&quot;,&quot;#7aa5e8&quot;,&quot;#c93324&quot;,&quot;#8a6d3b&quot;];
-      var titleGenCount = 0;
-      TITLE_ADJ.forEach(function(adj){
-        TITLE_NOUN.forEach(function(nn){
-          if (titleGenCount &gt;= 42) return;
-          var nm = adj + nn.n;
-          var dup = false;
-          Object.keys(ITEMS).forEach(function(id){
-            if (ITEMS[id].tab === &quot;title&quot; &amp;&amp; ITEMS[id].name === nm) dup = true;
-          });
-          if (dup) return;
-          titleGenCount++;
-          ITEMS[&quot;title_g&quot; + titleGenCount] = {
-            name: nm, tab:&quot;title&quot;, slot:&quot;title&quot;, g:&quot;all&quot;, sub: nn.s,
-            price: 120 + (titleGenCount % 5) * 35,
-            txt: nm, c1: TITLE_COLORS[titleGenCount % TITLE_COLORS.length]
-          };
-        });
-      });
-      /* ---- v18 批量上架：造型/发型/场景/头饰/眼镜/翅膀/宠物/车辆/手持 每类补满 50 款（素材 -v18） ---- */
-      var V18_ITEMS = [{&quot;id&quot;: &quot;look_boy_denim2&quot;, &quot;sub&quot;: &quot;休闲&quot;, &quot;name&quot;: &quot;水洗牛仔套装&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 210, &quot;img&quot;: &quot;assets/boy-denim-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_basketball&quot;, &quot;sub&quot;: &quot;运动&quot;, &quot;name&quot;: &quot;篮球少年&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 220, &quot;img&quot;: &quot;assets/boy-basketball-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_chef&quot;, &quot;sub&quot;: &quot;职业&quot;, &quot;name&quot;: &quot;小厨师造型&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/boy-chef-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_hanfu&quot;, &quot;sub&quot;: &quot;民族&quot;, &quot;name&quot;: &quot;汉服少年&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 260, &quot;img&quot;: &quot;assets/boy-hanfu-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_astronaut&quot;, &quot;sub&quot;: &quot;职业&quot;, &quot;name&quot;: &quot;小宇航员&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 300, &quot;img&quot;: &quot;assets/boy-astronaut-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_knight&quot;, &quot;sub&quot;: &quot;奇幻&quot;, &quot;name&quot;: &quot;骑士少年&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 300, &quot;img&quot;: &quot;assets/boy-knight-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_wizard&quot;, &quot;sub&quot;: &quot;奇幻&quot;, &quot;name&quot;: &quot;小魔法师&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 280, &quot;img&quot;: &quot;assets/boy-wizard-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_overalls&quot;, &quot;sub&quot;: &quot;休闲&quot;, &quot;name&quot;: &quot;背带裤造型&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 180, &quot;img&quot;: &quot;assets/boy-overalls-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_doctor&quot;, &quot;sub&quot;: &quot;职业&quot;, &quot;name&quot;: &quot;小医生造型&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 220, &quot;img&quot;: &quot;assets/boy-doctor-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_pilot&quot;, &quot;sub&quot;: &quot;职业&quot;, &quot;name&quot;: &quot;小飞行员&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 260, &quot;img&quot;: &quot;assets/boy-pilot-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_boxer&quot;, &quot;sub&quot;: &quot;运动&quot;, &quot;name&quot;: &quot;小拳击手&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 220, &quot;img&quot;: &quot;assets/boy-boxer-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_ski&quot;, &quot;sub&quot;: &quot;运动&quot;, &quot;name&quot;: &quot;滑雪造型&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 240, &quot;img&quot;: &quot;assets/boy-ski-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_school&quot;, &quot;sub&quot;: &quot;校园&quot;, &quot;name&quot;: &quot;学院校服&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/boy-school-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_tuxedo&quot;, &quot;sub&quot;: &quot;正装&quot;, &quot;name&quot;: &quot;小燕尾服&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 280, &quot;img&quot;: &quot;assets/boy-tuxedo-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_sailor&quot;, &quot;sub&quot;: &quot;校园&quot;, &quot;name&quot;: &quot;水手服造型&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 190, &quot;img&quot;: &quot;assets/boy-sailor-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_pajama&quot;, &quot;sub&quot;: &quot;休闲&quot;, &quot;name&quot;: &quot;星星睡衣&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 160, &quot;img&quot;: &quot;assets/boy-pajama-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_kimono&quot;, &quot;sub&quot;: &quot;民族&quot;, &quot;name&quot;: &quot;和风浴衣&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 240, &quot;img&quot;: &quot;assets/boy-kimono-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_cowboy&quot;, &quot;sub&quot;: &quot;休闲&quot;, &quot;name&quot;: &quot;小牛仔造型&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 230, &quot;img&quot;: &quot;assets/boy-cowboy-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_biker&quot;, &quot;sub&quot;: &quot;休闲&quot;, &quot;name&quot;: &quot;机车少年&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 250, &quot;img&quot;: &quot;assets/boy-biker-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_firefighter&quot;, &quot;sub&quot;: &quot;职业&quot;, &quot;name&quot;: &quot;小消防员&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 240, &quot;img&quot;: &quot;assets/boy-firefighter-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_superhero&quot;, &quot;sub&quot;: &quot;奇幻&quot;, &quot;name&quot;: &quot;小超级英雄&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 300, &quot;img&quot;: &quot;assets/boy-superhero-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_boy_pirate&quot;, &quot;sub&quot;: &quot;奇幻&quot;, &quot;name&quot;: &quot;小海盗&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 260, &quot;img&quot;: &quot;assets/boy-pirate-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_girl_lolita&quot;, &quot;sub&quot;: &quot;礼服&quot;, &quot;name&quot;: &quot;洛丽塔洋装&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 300, &quot;img&quot;: &quot;assets/girl-lolita-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_girl_ballet&quot;, &quot;sub&quot;: &quot;礼服&quot;, &quot;name&quot;: &quot;芭蕾舞裙&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 280, &quot;img&quot;: &quot;assets/girl-ballet-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_girl_maid&quot;, &quot;sub&quot;: &quot;休闲&quot;, &quot;name&quot;: &quot;女仆装造型&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 240, &quot;img&quot;: &quot;assets/girl-maid-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_girl_miko&quot;, &quot;sub&quot;: &quot;民族&quot;, &quot;name&quot;: &quot;巫女服造型&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 260, &quot;img&quot;: &quot;assets/girl-miko-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_girl_cheer&quot;, &quot;sub&quot;: &quot;运动&quot;, &quot;name&quot;: &quot;啦啦队服&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 220, &quot;img&quot;: &quot;assets/girl-cheer-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_girl_qipao-short&quot;, &quot;sub&quot;: &quot;民族&quot;, &quot;name&quot;: &quot;短旗袍造型&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 250, &quot;img&quot;: &quot;assets/girl-qipao-short-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_girl_knight&quot;, &quot;sub&quot;: &quot;奇幻&quot;, &quot;name&quot;: &quot;女骑士造型&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 300, &quot;img&quot;: &quot;assets/girl-knight-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_girl_witch&quot;, &quot;sub&quot;: &quot;奇幻&quot;, &quot;name&quot;: &quot;小魔女造型&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 280, &quot;img&quot;: &quot;assets/girl-witch-v18c.webp&quot;}, {&quot;id&quot;: &quot;look_girl_mermaid&quot;, &quot;sub&quot;: &quot;奇幻&quot;, &quot;name&quot;: &quot;美人鱼裙&quot;, &quot;tab&quot;: &quot;look&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 300, &quot;img&quot;: &quot;assets/girl-mermaid-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_blue&quot;, &quot;sub&quot;: &quot;特殊色&quot;, &quot;name&quot;: &quot;蓝发少年&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/boy-hair-blue-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_bowl&quot;, &quot;sub&quot;: &quot;短发&quot;, &quot;name&quot;: &quot;锅盖头&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/boy-hair-bowl-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_braid&quot;, &quot;sub&quot;: &quot;长发&quot;, &quot;name&quot;: &quot;麻花辫&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/boy-hair-braid-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_bun&quot;, &quot;sub&quot;: &quot;短发&quot;, &quot;name&quot;: &quot;丸子头&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/boy-hair-bun-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_buzz&quot;, &quot;sub&quot;: &quot;短发&quot;, &quot;name&quot;: &quot;清爽寸头&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/boy-hair-buzz-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_centerpart&quot;, &quot;sub&quot;: &quot;短发&quot;, &quot;name&quot;: &quot;中分发型&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/boy-hair-centerpart-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_curly&quot;, &quot;sub&quot;: &quot;卷发&quot;, &quot;name&quot;: &quot;蓬松卷发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/boy-hair-curly-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_green&quot;, &quot;sub&quot;: &quot;特殊色&quot;, &quot;name&quot;: &quot;绿发少年&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/boy-hair-green-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_longstraight&quot;, &quot;sub&quot;: &quot;长发&quot;, &quot;name&quot;: &quot;长直发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/boy-hair-longstraight-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_mohawk&quot;, &quot;sub&quot;: &quot;短发&quot;, &quot;name&quot;: &quot;莫霍克头&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 180, &quot;img&quot;: &quot;assets/boy-hair-mohawk-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_pink&quot;, &quot;sub&quot;: &quot;特殊色&quot;, &quot;name&quot;: &quot;粉发少年&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/boy-hair-pink-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_ponytail&quot;, &quot;sub&quot;: &quot;长发&quot;, &quot;name&quot;: &quot;利落马尾&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/boy-hair-ponytail-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_purple&quot;, &quot;sub&quot;: &quot;特殊色&quot;, &quot;name&quot;: &quot;紫发少年&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/boy-hair-purple-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_red&quot;, &quot;sub&quot;: &quot;特殊色&quot;, &quot;name&quot;: &quot;红发少年&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/boy-hair-red-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_short&quot;, &quot;sub&quot;: &quot;短发&quot;, &quot;name&quot;: &quot;利落短发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/boy-hair-short-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_sidepart&quot;, &quot;sub&quot;: &quot;短发&quot;, &quot;name&quot;: &quot;侧分发型&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/boy-hair-sidepart-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_spiky&quot;, &quot;sub&quot;: &quot;短发&quot;, &quot;name&quot;: &quot;刺猬头&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/boy-hair-spiky-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_twintail&quot;, &quot;sub&quot;: &quot;双马尾&quot;, &quot;name&quot;: &quot;双马尾&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 180, &quot;img&quot;: &quot;assets/boy-hair-twintail-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_twotone&quot;, &quot;sub&quot;: &quot;特殊色&quot;, &quot;name&quot;: &quot;双色挑染&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/boy-hair-twotone-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_wavy&quot;, &quot;sub&quot;: &quot;卷发&quot;, &quot;name&quot;: &quot;微卷短发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/boy-hair-wavy-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_white&quot;, &quot;sub&quot;: &quot;特殊色&quot;, &quot;name&quot;: &quot;白发少年&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/boy-hair-white-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_boy_wolf&quot;, &quot;sub&quot;: &quot;卷发&quot;, &quot;name&quot;: &quot;狼尾发型&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;m&quot;, &quot;price&quot;: 180, &quot;img&quot;: &quot;assets/boy-hair-wolf-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_blacklong&quot;, &quot;sub&quot;: &quot;长发&quot;, &quot;name&quot;: &quot;黑长直&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/girl-hair-blacklong-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_blonde&quot;, &quot;sub&quot;: &quot;特殊色&quot;, &quot;name&quot;: &quot;金色长发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/girl-hair-blonde-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_blue&quot;, &quot;sub&quot;: &quot;特殊色&quot;, &quot;name&quot;: &quot;蓝色长发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/girl-hair-blue-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_bob&quot;, &quot;sub&quot;: &quot;短发&quot;, &quot;name&quot;: &quot;波波头&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/girl-hair-bob-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_braid&quot;, &quot;sub&quot;: &quot;长发&quot;, &quot;name&quot;: &quot;麻花辫&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/girl-hair-braid-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_braidcrown&quot;, &quot;sub&quot;: &quot;长发&quot;, &quot;name&quot;: &quot;编发花环&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 180, &quot;img&quot;: &quot;assets/girl-hair-braidcrown-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_bun&quot;, &quot;sub&quot;: &quot;短发&quot;, &quot;name&quot;: &quot;丸子头&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/girl-hair-bun-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_curly&quot;, &quot;sub&quot;: &quot;卷发&quot;, &quot;name&quot;: &quot;大波浪卷发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 180, &quot;img&quot;: &quot;assets/girl-hair-curly-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_green&quot;, &quot;sub&quot;: &quot;特殊色&quot;, &quot;name&quot;: &quot;绿色长发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/girl-hair-green-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_hime&quot;, &quot;sub&quot;: &quot;长发&quot;, &quot;name&quot;: &quot;姬发式&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 180, &quot;img&quot;: &quot;assets/girl-hair-hime-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_longstraight&quot;, &quot;sub&quot;: &quot;长发&quot;, &quot;name&quot;: &quot;柔顺长直发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/girl-hair-longstraight-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_orange&quot;, &quot;sub&quot;: &quot;特殊色&quot;, &quot;name&quot;: &quot;橙色长发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/girl-hair-orange-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_ponytail&quot;, &quot;sub&quot;: &quot;长发&quot;, &quot;name&quot;: &quot;元气高马尾&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/girl-hair-ponytail-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_purple&quot;, &quot;sub&quot;: &quot;特殊色&quot;, &quot;name&quot;: &quot;紫色长发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/girl-hair-purple-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_red&quot;, &quot;sub&quot;: &quot;特殊色&quot;, &quot;name&quot;: &quot;红色长发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/girl-hair-red-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_short&quot;, &quot;sub&quot;: &quot;短发&quot;, &quot;name&quot;: &quot;齐耳短发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/girl-hair-short-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_sidebraid&quot;, &quot;sub&quot;: &quot;长发&quot;, &quot;name&quot;: &quot;侧编辫&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/girl-hair-sidebraid-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_silver&quot;, &quot;sub&quot;: &quot;特殊色&quot;, &quot;name&quot;: &quot;银色长发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/girl-hair-silver-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_twintail_low&quot;, &quot;sub&quot;: &quot;双马尾&quot;, &quot;name&quot;: &quot;低双马尾&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 180, &quot;img&quot;: &quot;assets/girl-hair-twintail-low-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_twotone&quot;, &quot;sub&quot;: &quot;特殊色&quot;, &quot;name&quot;: &quot;双色渐变发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 200, &quot;img&quot;: &quot;assets/girl-hair-twotone-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_wavy&quot;, &quot;sub&quot;: &quot;卷发&quot;, &quot;name&quot;: &quot;微卷长发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 150, &quot;img&quot;: &quot;assets/girl-hair-wavy-v18c.webp&quot;}, {&quot;id&quot;: &quot;hair_girl_wolf&quot;, &quot;sub&quot;: &quot;卷发&quot;, &quot;name&quot;: &quot;狼尾短发&quot;, &quot;tab&quot;: &quot;hair&quot;, &quot;slot&quot;: &quot;char&quot;, &quot;g&quot;: &quot;f&quot;, &quot;price&quot;: 180, &quot;img&quot;: &quot;assets/girl-hair-wolf-v18c.webp&quot;}, {&quot;id&quot;: &quot;scene_airport&quot;, &quot;sub&quot;: &quot;城市&quot;, &quot;name&quot;: &quot;机场候机厅&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 100, &quot;img&quot;: &quot;assets/scene-airport-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_amusement&quot;, &quot;sub&quot;: &quot;城市&quot;, &quot;name&quot;: &quot;欢乐游乐园&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 120, &quot;img&quot;: &quot;assets/scene-amusement-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_aquarium&quot;, &quot;sub&quot;: &quot;文化&quot;, &quot;name&quot;: &quot;海洋馆&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 110, &quot;img&quot;: &quot;assets/scene-aquarium-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_bamboo&quot;, &quot;sub&quot;: &quot;自然&quot;, &quot;name&quot;: &quot;竹林小径&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 90, &quot;img&quot;: &quot;assets/scene-bamboo-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_bookstore&quot;, &quot;sub&quot;: &quot;室内&quot;, &quot;name&quot;: &quot;书店角落&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 90, &quot;img&quot;: &quot;assets/scene-bookstore-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_cafe&quot;, &quot;sub&quot;: &quot;室内&quot;, &quot;name&quot;: &quot;温馨咖啡馆&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 90, &quot;img&quot;: &quot;assets/scene-cafe-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_citynight&quot;, &quot;sub&quot;: &quot;城市&quot;, &quot;name&quot;: &quot;城市夜景&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 110, &quot;img&quot;: &quot;assets/scene-citynight-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_classroom&quot;, &quot;sub&quot;: &quot;室内&quot;, &quot;name&quot;: &quot;明亮教室&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 80, &quot;img&quot;: &quot;assets/scene-classroom-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_clouds&quot;, &quot;sub&quot;: &quot;梦幻&quot;, &quot;name&quot;: &quot;云端之上&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 120, &quot;img&quot;: &quot;assets/scene-clouds-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_concert&quot;, &quot;sub&quot;: &quot;城市&quot;, &quot;name&quot;: &quot;演唱会现场&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 120, &quot;img&quot;: &quot;assets/scene-concert-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_desert&quot;, &quot;sub&quot;: &quot;自然&quot;, &quot;name&quot;: &quot;金色沙漠&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 100, &quot;img&quot;: &quot;assets/scene-desert-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_dessert&quot;, &quot;sub&quot;: &quot;室内&quot;, &quot;name&quot;: &quot;甜品小屋&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 100, &quot;img&quot;: &quot;assets/scene-dessert-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_dock&quot;, &quot;sub&quot;: &quot;文化&quot;, &quot;name&quot;: &quot;海边码头&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 90, &quot;img&quot;: &quot;assets/scene-dock-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_flowershop&quot;, &quot;sub&quot;: &quot;室内&quot;, &quot;name&quot;: &quot;鲜花小店&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 90, &quot;img&quot;: &quot;assets/scene-flowershop-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_forest&quot;, &quot;sub&quot;: &quot;自然&quot;, &quot;name&quot;: &quot;森林深处&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 90, &quot;img&quot;: &quot;assets/scene-forest-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_garden&quot;, &quot;sub&quot;: &quot;自然&quot;, &quot;name&quot;: &quot;春日花园&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 90, &quot;img&quot;: &quot;assets/scene-garden-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_grassland&quot;, &quot;sub&quot;: &quot;自然&quot;, &quot;name&quot;: &quot;青青草原&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 80, &quot;img&quot;: &quot;assets/scene-grassland-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_greenhouse&quot;, &quot;sub&quot;: &quot;室内&quot;, &quot;name&quot;: &quot;玻璃温室&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 100, &quot;img&quot;: &quot;assets/scene-greenhouse-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_hotspring&quot;, &quot;sub&quot;: &quot;室内&quot;, &quot;name&quot;: &quot;温泉小院&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 110, &quot;img&quot;: &quot;assets/scene-hotspring-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_island&quot;, &quot;sub&quot;: &quot;自然&quot;, &quot;name&quot;: &quot;热带小岛&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 110, &quot;img&quot;: &quot;assets/scene-island-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_lake&quot;, &quot;sub&quot;: &quot;自然&quot;, &quot;name&quot;: &quot;湖畔风光&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 90, &quot;img&quot;: &quot;assets/scene-lake-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_lavender&quot;, &quot;sub&quot;: &quot;自然&quot;, &quot;name&quot;: &quot;薰衣草田&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 100, &quot;img&quot;: &quot;assets/scene-lavender-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_library&quot;, &quot;sub&quot;: &quot;室内&quot;, &quot;name&quot;: &quot;大图书馆&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 100, &quot;img&quot;: &quot;assets/scene-library-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_lighthouse&quot;, &quot;sub&quot;: &quot;文化&quot;, &quot;name&quot;: &quot;灯塔海岸&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 100, &quot;img&quot;: &quot;assets/scene-lighthouse-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_maple&quot;, &quot;sub&quot;: &quot;自然&quot;, &quot;name&quot;: &quot;红枫林&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 100, &quot;img&quot;: &quot;assets/scene-maple-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_moon&quot;, &quot;sub&quot;: &quot;梦幻&quot;, &quot;name&quot;: &quot;月夜星空&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 110, &quot;img&quot;: &quot;assets/scene-moon-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_mountaintop&quot;, &quot;sub&quot;: &quot;自然&quot;, &quot;name&quot;: &quot;山顶云海&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 110, &quot;img&quot;: &quot;assets/scene-mountaintop-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_neonstreet&quot;, &quot;sub&quot;: &quot;城市&quot;, &quot;name&quot;: &quot;霓虹街道&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 110, &quot;img&quot;: &quot;assets/scene-neonstreet-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_oldtown&quot;, &quot;sub&quot;: &quot;文化&quot;, &quot;name&quot;: &quot;古镇老街&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 100, &quot;img&quot;: &quot;assets/scene-oldtown-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_orchard&quot;, &quot;sub&quot;: &quot;自然&quot;, &quot;name&quot;: &quot;秋日果园&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 90, &quot;img&quot;: &quot;assets/scene-orchard-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_palace&quot;, &quot;sub&quot;: &quot;梦幻&quot;, &quot;name&quot;: &quot;华丽宫殿&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 120, &quot;img&quot;: &quot;assets/scene-palace-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_rainbow&quot;, &quot;sub&quot;: &quot;梦幻&quot;, &quot;name&quot;: &quot;彩虹草甸&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 110, &quot;img&quot;: &quot;assets/scene-rainbow-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_ranch&quot;, &quot;sub&quot;: &quot;自然&quot;, &quot;name&quot;: &quot;快乐牧场&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 90, &quot;img&quot;: &quot;assets/scene-ranch-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_ski&quot;, &quot;sub&quot;: &quot;季节&quot;, &quot;name&quot;: &quot;滑雪场&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 100, &quot;img&quot;: &quot;assets/scene-ski-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_snowmountain&quot;, &quot;sub&quot;: &quot;季节&quot;, &quot;name&quot;: &quot;雪山之巅&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 110, &quot;img&quot;: &quot;assets/scene-snowmountain-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_spacestation&quot;, &quot;sub&quot;: &quot;梦幻&quot;, &quot;name&quot;: &quot;太空站&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 120, &quot;img&quot;: &quot;assets/scene-spacestation-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_stadium&quot;, &quot;sub&quot;: &quot;城市&quot;, &quot;name&quot;: &quot;体育场&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 100, &quot;img&quot;: &quot;assets/scene-stadium-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_stage&quot;, &quot;sub&quot;: &quot;城市&quot;, &quot;name&quot;: &quot;闪亮舞台&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 110, &quot;img&quot;: &quot;assets/scene-stage-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_station&quot;, &quot;sub&quot;: &quot;文化&quot;, &quot;name&quot;: &quot;复古车站&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 90, &quot;img&quot;: &quot;assets/scene-station-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_sunflower&quot;, &quot;sub&quot;: &quot;自然&quot;, &quot;name&quot;: &quot;向日葵花田&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 100, &quot;img&quot;: &quot;assets/scene-sunflower-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_teafield&quot;, &quot;sub&quot;: &quot;自然&quot;, &quot;name&quot;: &quot;翠绿茶园&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 90, &quot;img&quot;: &quot;assets/scene-teafield-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_temple&quot;, &quot;sub&quot;: &quot;文化&quot;, &quot;name&quot;: &quot;古寺庭院&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 100, &quot;img&quot;: &quot;assets/scene-temple-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_volcano&quot;, &quot;sub&quot;: &quot;自然&quot;, &quot;name&quot;: &quot;火山脚下&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 110, &quot;img&quot;: &quot;assets/scene-volcano-v18c.jpg&quot;}, {&quot;id&quot;: &quot;scene_waterfall&quot;, &quot;sub&quot;: &quot;自然&quot;, &quot;name&quot;: &quot;瀑布山谷&quot;, &quot;tab&quot;: &quot;scene&quot;, &quot;slot&quot;: &quot;scene&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 100, &quot;img&quot;: &quot;assets/scene-waterfall-v18c.jpg&quot;}, {&quot;id&quot;: &quot;head_antlers&quot;, &quot;sub&quot;: &quot;动物耳&quot;, &quot;name&quot;: &quot;鹿角发饰&quot;, &quot;tab&quot;: &quot;head&quot;, &quot;slot&quot;: &quot;head&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 80, &quot;img&quot;: &quot;assets/head-antlers-v23c.webp&quot;, &quot;head&quot;: &quot;ears&quot;, &quot;pos&quot;: {&quot;top&quot;: -3, &quot;width&quot;: 72, &quot;left&quot;: 50}}, {&quot;id&quot;: &quot;head_baseballcap&quot;, &quot;sub&quot;: &quot;帽子&quot;, &quot;name&quot;: &quot;棒球帽&quot;, &quot;tab&quot;: &quot;head&quot;, &quot;slot&quot;: &quot;head&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 80, &quot;img&quot;: &quot;assets/head-baseballcap-v23c.webp&quot;, &quot;head&quot;: &quot;hat&quot;, &quot;pos&quot;: {&quot;top&quot;: -1, &quot;width&quot;: 64, &quot;left&quot;: 50}}, {&quot;id&quot;: &quot;head_bearhat&quot;, &quot;sub&quot;: &quot;动物耳&quot;, &quot;name&quot;: &quot;小熊帽&quot;, &quot;tab&quot;: &quot;head&quot;, &quot;slot&quot;: &quot;head&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 80, &quot;img&quot;: &quot;assets/head-bearhat-v23c.webp&quot;, &quot;head&quot;: &quot;hat&quot;, &quot;pos&quot;: {&quot;top&quot;: -1, &quot;width&quot;: 64, &quot;left&quot;: 50}}, {&quot;id&quot;: &quot;head_bell&quot;, &quot;sub&quot;: &quot;发饰&quot;, &quot;name&quot;: &quot;铃铛发饰&quot;, &quot;tab&quot;: &quot;head&quot;, &quot;slot&quot;: &quot;head&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 50, &quot;img&quot;: &quot;assets/head-bell-v23c.webp&quot;, &quot;head&quot;: &quot;clip&quot;, &quot;pos&quot;: {&quot;top&quot;: 1, &quot;width&quot;: 34, &quot;left&quot;: 58}}, {&quot;id&quot;: &quot;head_beret&quot;, &quot;sub&quot;: &quot;帽子&quot;, &quot;name&quot;: &quot;贝雷帽&quot;, &quot;tab&quot;: &quot;head&quot;, &quot;slot&quot;: &quot;head&quot;, &quot;g&quot;: &quot;all&quot;, &quot;price&quot;: 80, &quot;img&quot;: &quot;assets/head-beret-v23c.webp&quot;, &quot;head&quot;: &quot;hat&quot;, &quot;pos&quot;: {&quot;top&quot;: -1, &quot;width&quot;: 64, &quot;left&quot;: 50}}, {&quot;id&quot;: &quot;head_bonnet&quot;, &quot;sub&quot;: &quot;帽子&quot;, &quot;name&quot;: &quot;蕾丝女帽&quot;, &quot;tab&quot;: &quot;head&quot;, &quot;slot&quot;: &quot;head&quot;, &qu
+        &lt;p class=&quot;foot-note&quot;&gt;&lt;b&gt;积分来源：&lt;/b&gt;答题奖励（答对1题 +10 积分，全对 200 分）· 使用时长 · 使用次数&lt;br /&gt;红钻会员（QQ秀会员）1000 分开通 30 天，装扮随便穿；VIP（功能会员）1000 分续 30 天，会员期间功能无限用。&lt;/p&gt;
