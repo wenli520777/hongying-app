@@ -5827,1141 +5827,1252 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
       function showMedal(m){
         var got = medalGot(m);
         var cur = m.shop ? state.points : medalCur(m);
-t;/span&gt;&lt;/li&gt;
-                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;钱进陌生账户 → 本人毫不知情&lt;/span&gt;&lt;/li&gt;
-              &lt;/ol&gt;
-              &lt;p&gt;现在的技术，&lt;strong&gt;看见脸、听见声音都不算数了&lt;/strong&gt;：几秒音频就能克隆声音，换脸视频能实时合成。唯一的防法是换一条路核实——挂断后打他原来的电话、问一句只有你们知道的事。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block flags&quot;&gt;
-              &lt;h4&gt;识别信号&lt;/h4&gt;
-              &lt;ul&gt;
-                &lt;li&gt;视频里亲友开口借钱，还催得很急&lt;/li&gt;
-                &lt;li&gt;换了新号码、新账号，说手机丢了、坏了&lt;/li&gt;
-                &lt;li&gt;叮嘱「别打我原来的电话」&lt;/li&gt;
-                &lt;li&gt;视频只露几秒脸就说信号不好、画面卡顿&lt;/li&gt;
-                &lt;li&gt;让你把钱打到陌生人的账户上&lt;/li&gt;
-              &lt;/ul&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;怎么躲&lt;/h4&gt;
-              &lt;p&gt;先挂断，打他原来的电话核实，再问一句只有你们知道的事。真亲友借钱不怕你核实，怕核实的都是假的。家里人可以提前约一个「暗号」。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-        &lt;/div&gt;
-      &lt;/section&gt;
+        var pct = Math.min(100, Math.round(cur / m.max * 100));
+        var note = &quot;&quot;;
+        if (m.src === &quot;tool&quot; &amp;&amp; !got) note = &quot;&lt;p&gt;这枚属于投资工具组：正式版会和对应工具的使用记录联动点亮。&lt;/p&gt;&quot;;
+        if (m.shop &amp;&amp; !got) note = &quot;&lt;p&gt;去积分商城用 800 积分兑换后立即点亮，还能选它当展示称号。&lt;/p&gt;&quot;;
+        if (got &amp;&amp; !m.shop) note = &quot;&lt;p&gt;已点亮的勋章可以在资料卡点称号徽章，选它当展示称号。&lt;/p&gt;&quot;;
+        openSheet(
+          &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;返回&quot;&gt;‹&lt;/button&gt;&#x27;
+          + &#x27;&lt;div style=&quot;text-align:center;padding-top:2px&quot;&gt;&#x27; + medalArt(m) + &quot;&lt;/div&gt;&quot;
+          + &#x27;&lt;h3 style=&quot;text-align:center&quot;&gt;&#x27; + m.name + &quot;&lt;/h3&gt;&quot;
+          + &#x27;&lt;p style=&quot;text-align:center&quot;&gt;&#x27; + medalGroupLabel(m.group) + &quot; · &quot; + (got ? &quot;已获得这枚勋章&quot; : &quot;还没有获得，加油&quot;) + &quot;&lt;/p&gt;&quot;
+          + &quot;&lt;p&gt;&lt;b style=&#x27;color:var(--ink)&#x27;&gt;获得条件：&lt;/b&gt;&quot; + m.cond + &quot;&lt;/p&gt;&quot;
+          + &#x27;&lt;div class=&quot;prog&quot;&gt;&lt;i style=&quot;width:&#x27; + (got ? 100 : pct) + &#x27;%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&#x27;
+          + &#x27;&lt;div class=&quot;prog-txt&quot;&gt;当前进度：&#x27; + (got ? m.max : cur) + &quot; / &quot; + m.max + &quot; &quot; + m.unit + (got ? &quot;（已达成）&quot; : &quot;&quot;) + &quot;&lt;/div&gt;&quot;
+          + note
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;知道了&lt;/button&gt;&lt;/div&gt;&#x27;
+        );
+        bindClose();
+      }
 
-      &lt;section class=&quot;guard&quot; aria-label=&quot;新人三不行动清单&quot;&gt;
-        &lt;button type=&quot;button&quot; class=&quot;sec-toggle&quot; id=&quot;guardToggle&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;guardBody&quot;&gt;
-          &lt;span class=&quot;sec-title&quot;&gt;新人三不 · 行动清单&lt;/span&gt;
-          &lt;span class=&quot;sec-count&quot;&gt;共 3 条&lt;/span&gt;
-          &lt;span class=&quot;sec-chev&quot; aria-hidden=&quot;true&quot;&gt;›&lt;/span&gt;
-        &lt;/button&gt;
-        &lt;div class=&quot;sec-body&quot; id=&quot;guardBody&quot; hidden&gt;
-        &lt;p class=&quot;hint&quot;&gt;骗局花样再多，守住这三条，绝大多数都近不了身。点开任意一条，弹窗里看为什么、违反了会出什么事，还有 50 多个案例可翻。最后附一个查平台真假的方法。&lt;/p&gt;
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;g1&quot; data-title=&quot;一不：不给陌生人转账&quot;&gt;
-          &lt;h3&gt;一不：不给陌生人转账&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看为什么 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;这条是什么意思&lt;/h4&gt;
-              &lt;p&gt;没见过面的人、群里认识的人，只要让你转钱，&lt;strong&gt;先默认是骗子&lt;/strong&gt;。转账之前，停下来核实对方到底是谁：用你原来存的联系方式打电话确认，别用对方新给的号码和账号。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;违反了会怎样&lt;/h4&gt;
-              &lt;p&gt;钱一旦转进陌生账户，几分钟内就被分转、取现，追回来的希望很小。更惨的是「帮忙过账」——你以为只是转手帮个忙，实际成了骗子洗钱的一环，还可能惹上官司。下面案例库里，都是违反这一条出的事。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;守住这一条&lt;/h4&gt;
-              &lt;p&gt;凡是催你「马上转、别声张、别打电话核实」的，越急越要停。先停十分钟核实身份，能拦下绝大多数转账诈骗。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
+      /* ================= 资料卡 / 登录 ================= */
+      $(&quot;nickBtn&quot;).addEventListener(&quot;click&quot;, function(){
+        openSheet(
+          &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;返回&quot;&gt;‹&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;修改昵称&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;改完点保存，首页和头像都会用新名字。&lt;/p&gt;&quot;
+          + &#x27;&lt;input class=&quot;edit-input&quot; id=&quot;nickInput&quot; type=&quot;text&quot; maxlength=&quot;12&quot; value=&quot;&quot; autocomplete=&quot;off&quot; /&gt;&#x27;
+          + &#x27;&lt;div class=&quot;edit-count&quot;&gt;&lt;span id=&quot;nickCount&quot;&gt;0&lt;/span&gt; / 12&lt;/div&gt;&#x27;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;取消&lt;/button&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn btn-red&quot; type=&quot;button&quot; id=&quot;saveNickBtn&quot;&gt;保存名字&lt;/button&gt;&lt;/div&gt;&#x27;
+        );
+        bindClose();
+        var input = $(&quot;nickInput&quot;);
+        input.value = state.nickname;
+        var count = $(&quot;nickCount&quot;);
+        count.textContent = input.value.length;
+        input.addEventListener(&quot;input&quot;, function(){ count.textContent = input.value.length; });
+        input.focus();
+        try{ input.setSelectionRange(input.value.length, input.value.length); }catch(e){}
+        function doSaveNick(){
+          var v = input.value.trim();
+          if (!v){ toast(&quot;名字不能为空&quot;); input.focus(); return; }
+          if (v.length &gt; 12){ toast(&quot;名字最多 12 个字&quot;); return; }
+          state.nickname = v;
+          save(); renderProfile(); renderMiniStage();
+          closeSheet();
+          toast(&quot;昵称已改成「&quot; + v + &quot;」&quot;);
+        }
+        $(&quot;saveNickBtn&quot;).addEventListener(&quot;click&quot;, doSaveNick);
+        input.addEventListener(&quot;keydown&quot;, function(e){ if (e.key === &quot;Enter&quot;){ e.preventDefault(); doSaveNick(); } });
+      });
 
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;g2&quot; data-title=&quot;二不：不下陌生 App&quot;&gt;
-          &lt;h3&gt;二不：不下陌生 App&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看为什么 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;这条是什么意思&lt;/h4&gt;
-              &lt;p&gt;别人发链接、二维码、安装包让你装的投资、理财、炒股、客服 App，&lt;strong&gt;一律不装&lt;/strong&gt;。软件只从手机官方应用商店和机构官网下载，别的地方来的，再像真的也是假的。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;违反了会怎样&lt;/h4&gt;
-              &lt;p&gt;假 App 里看到的余额、涨跌全是骗子后台改的数字，你转进去的钱直接进了骗子的账户；有的还会偷读短信验证码、盗刷银行卡。装错一个 App，等于把钱包钥匙交到骗子手里。下面案例库里，都是从一个安装包开始出事的。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;守住这一条&lt;/h4&gt;
-              &lt;p&gt;下载之前先停一下：这个软件在官方应用商店里搜得到吗？官网对得上吗？对不上，立刻删掉链接，别点安装。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
+      /* 个性签名：QQ 秀预览下方点按编辑，存本地 */
+      $(&quot;miniSig&quot;).addEventListener(&quot;click&quot;, function(){
+        openSheet(
+          &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;返回&quot;&gt;‹&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;个性签名&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;写一句挂在 QQ 秀预览下面，清空就是不显示签名。&lt;/p&gt;&quot;
+          + &#x27;&lt;input class=&quot;edit-input&quot; id=&quot;sigInput&quot; type=&quot;text&quot; maxlength=&quot;30&quot; value=&quot;&quot; autocomplete=&quot;off&quot; placeholder=&quot;点我写签名&quot; /&gt;&#x27;
+          + &#x27;&lt;div class=&quot;edit-count&quot;&gt;&lt;span id=&quot;sigCount&quot;&gt;0&lt;/span&gt; / 30&lt;/div&gt;&#x27;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;取消&lt;/button&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn btn-red&quot; type=&quot;button&quot; id=&quot;saveSigBtn&quot;&gt;保存签名&lt;/button&gt;&lt;/div&gt;&#x27;
+        );
+        bindClose();
+        var input = $(&quot;sigInput&quot;);
+        input.value = state.signature || &quot;&quot;;
+        var count = $(&quot;sigCount&quot;);
+        count.textContent = input.value.length;
+        input.addEventListener(&quot;input&quot;, function(){ count.textContent = input.value.length; });
+        input.focus();
+        try{ input.setSelectionRange(input.value.length, input.value.length); }catch(e){}
+        function doSaveSig(){
+          var v = input.value.trim().slice(0, 30);
+          state.signature = v;
+          save(); renderMiniStage();
+          closeSheet();
+          toast(v ? &quot;签名已保存&quot; : &quot;签名已清空&quot;);
+        }
+        $(&quot;saveSigBtn&quot;).addEventListener(&quot;click&quot;, doSaveSig);
+        input.addEventListener(&quot;keydown&quot;, function(e){ if (e.key === &quot;Enter&quot;){ e.preventDefault(); doSaveSig(); } });
+      });
 
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;g3&quot; data-title=&quot;三不：要你先交钱的，一律不交&quot;&gt;
-          &lt;h3&gt;三不：要你先交钱的，一律不交&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看为什么 + 50 个案例 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;这条是什么意思&lt;/h4&gt;
-              &lt;p&gt;提现、领奖、放款之前，要你先交保证金、税费、解冻费、手续费的，&lt;strong&gt;全是骗局&lt;/strong&gt;。真平台有费用也是直接从余额里扣，从不让你另外打钱——交了第一笔，就有第二笔、第三笔等着你。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block logic&quot;&gt;
-              &lt;h4&gt;违反了会怎样&lt;/h4&gt;
-              &lt;p&gt;账户里显示的「余额」本来就是假的，是骗子写给你看的数字。你交的每一笔费用，才是真实转出去的钱。很多人为了「把前面的钱捞回来」，连交四五笔、甚至借网贷来交，最后亏得比本金还多。下面案例库里，都是从第一笔「解冻费」开始陷进去的。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;守住这一条&lt;/h4&gt;
-              &lt;p&gt;看到「先交钱才能提现」这句话，立刻停手，一分钱不交。已经交了的，马上报警——继续交，只会亏得更多。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
+      $(&quot;titleBadge&quot;).addEventListener(&quot;click&quot;, function(){
+        var opts = displayTitleOptions();
+        /* 当前展示的若不在已获得列表里（旧存档），仍置顶展示为当前 */
+        var html = &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;返回&quot;&gt;‹&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;切换展示称号&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;选一个已获得的称号展示在名字旁，QQ 秀头顶横幅也会同步。未获得的要先在答题、勋章墙或 QQ 秀称号里拿到。&lt;/p&gt;&quot;
+          + &#x27;&lt;div class=&quot;title-list&quot;&gt;&#x27;;
+        opts.forEach(function(o){
+          var isCur = o.name === state.displayTitle;
+          html += &#x27;&lt;button class=&quot;title-opt&#x27; + (isCur ? &quot; on&quot; : &quot;&quot;) + &#x27;&quot; type=&quot;button&quot; data-title-name=&quot;&#x27; + o.name + &#x27;&quot;&#x27; + (o.owned ? &quot;&quot; : &quot; disabled&quot;) + &#x27;&gt;&#x27;
+            + &#x27;&lt;img class=&quot;t-medal&quot; src=&quot;&#x27; + titleMedalImg(o.name) + &#x27;&quot; alt=&quot;&quot; loading=&quot;lazy&quot; /&gt;&#x27;
+            + &#x27;&lt;span class=&quot;t-name&quot;&gt;&#x27; + o.name + &quot;&lt;/span&gt;&quot;
+            + &#x27;&lt;span class=&quot;t-state&quot;&gt;&#x27; + (isCur ? &quot;当前展示&quot; : (o.owned ? &quot;已获得 · 点我展示&quot; : &quot;未获得&quot;)) + &quot;&lt;/span&gt;&quot;
+            + &quot;&lt;/button&gt;&quot;;
+        });
+        html += &quot;&lt;/div&gt;&quot;;
+        openSheet(html);
+        bindClose();
+        var btns = $(&quot;sheetBox&quot;).querySelectorAll(&quot;[data-title-name]&quot;);
+        for (var i=0;i&lt;btns.length;i++){
+          btns[i].addEventListener(&quot;click&quot;, function(){
+            var name = this.getAttribute(&quot;data-title-name&quot;);
+            state.displayTitle = name;
+            /* 有同名 QQ 秀称号商品时，把已保存形象和试穿的称号槽一起切过去，横幅立刻同步 */
+            var tid = titleItemIdByName(name);
+            if (tid &amp;&amp; isOwned(tid)){
+              state.equipped.title = tid;
+              tryon.title = tid;
+            }
+            save(); renderAll();
+            closeSheet();
+            toast(&quot;展示称号已换成「&quot; + name + &quot;」&quot;);
+          });
+        }
+      });
 
-        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;check&quot; data-title=&quot;怎么查一个平台是真是假&quot;&gt;
-          &lt;h3&gt;附：怎么查一个平台是真是假&lt;/h3&gt;
-          &lt;span class=&quot;toggle&quot;&gt;点开看查询方法 ›&lt;/span&gt;
-          &lt;span class=&quot;detail-source&quot;&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;查券商牌照&lt;/h4&gt;
-              &lt;p&gt;打开中国证监会官网（csrc.gov.cn），在「合法机构名录」里查这家公司有没有证券、期货经营牌照。查不到的，就是假平台。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block case&quot;&gt;
-              &lt;h4&gt;查 App 来源&lt;/h4&gt;
-              &lt;p&gt;银行、券商的 App，只从手机官方应用商店或银行、券商官网下载；官网上一般都有下载二维码和客服电话，对不上就是假的。&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;block avoid&quot;&gt;
-              &lt;h4&gt;查私募备案&lt;/h4&gt;
-              &lt;p&gt;私募产品在中国证券投资基金业协会官网（amac.org.cn）能查到备案，查不到的不要买。&lt;/p&gt;
-            &lt;/div&gt;
-          &lt;/span&gt;
-        &lt;/button&gt;
-        &lt;/div&gt;
-      &lt;/section&gt;
+      /* 自定义头像：照片裁方形压到 ≤200KB 存 dataURL；也可直接用当前 QQ 秀形象 */
+      function processAvatarFile(file){
+        var reader = new FileReader();
+        reader.onload = function(){
+          var img = new Image();
+          img.onload = function(){ openAvatarCrop(img); };
+          img.onerror = function(){ toast(&quot;这张图读不了，换一张试试&quot;); };
+          img.src = reader.result;
+        };
+        reader.onerror = function(){ toast(&quot;读取失败，再试一次&quot;); };
+        reader.readAsDataURL(file);
+      }
+      /* 头像裁剪：方框里拖动选位置、滑杆缩放，确认后才保存（不再整图直接当头像） */
+      function openAvatarCrop(img){
+        var html = &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;返回&quot;&gt;‹&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;裁剪头像&lt;/h3&gt;&lt;p&gt;拖动图片选位置，拉滑杆缩放，方框里就是头像。&lt;/p&gt;&quot;
+          + &#x27;&lt;div class=&quot;crop-box&quot; id=&quot;cropBox&quot;&gt;&lt;img id=&quot;cropImg&quot; alt=&quot;&quot; /&gt;&lt;/div&gt;&#x27;
+          + &#x27;&lt;div class=&quot;crop-ctl&quot;&gt;&lt;span&gt;缩放&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;cropZoom&quot; min=&quot;100&quot; max=&quot;400&quot; step=&quot;1&quot; value=&quot;100&quot; /&gt;&lt;/div&gt;&#x27;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn btn-red&quot; type=&quot;button&quot; id=&quot;cropOk&quot;&gt;就用这个&lt;/button&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; id=&quot;cropCancel&quot;&gt;取消&lt;/button&gt;&lt;/div&gt;&#x27;;
+        openSheet(html);
+        bindClose();
+        var box = $(&quot;cropBox&quot;), im = $(&quot;cropImg&quot;);
+        im.src = img.src;
+        var BW = 260;
+        var scale0 = Math.max(BW / img.width, BW / img.height);
+        var zoom = 1, ox = (BW - img.width * scale0) / 2, oy = (BW - img.height * scale0) / 2;
+        function clampCrop(){
+          var sc = scale0 * zoom;
+          ox = Math.min(0, Math.max(BW - img.width * sc, ox));
+          oy = Math.min(0, Math.max(BW - img.height * sc, oy));
+        }
+        function applyCrop(){
+          var sc = scale0 * zoom;
+          im.style.width = (img.width * sc) + &quot;px&quot;;
+          im.style.height = (img.height * sc) + &quot;px&quot;;
+          im.style.left = ox + &quot;px&quot;;
+          im.style.top = oy + &quot;px&quot;;
+        }
+        clampCrop(); applyCrop();
+        var drag = null;
+        box.addEventListener(&quot;pointerdown&quot;, function(e){
+          drag = { x: e.clientX, y: e.clientY, ox0: ox, oy0: oy };
+          try{ box.setPointerCapture(e.pointerId); }catch(err){}
+          e.preventDefault();
+        });
+        box.addEventListener(&quot;pointermove&quot;, function(e){
+          if (!drag) return;
+          ox = drag.ox0 + (e.clientX - drag.x);
+          oy = drag.oy0 + (e.clientY - drag.y);
+          clampCrop(); applyCrop();
+        });
+        function endCropDrag(){ drag = null; }
+        box.addEventListener(&quot;pointerup&quot;, endCropDrag);
+        box.addEventListener(&quot;pointercancel&quot;, endCropDrag);
+        $(&quot;cropZoom&quot;).addEventListener(&quot;input&quot;, function(){
+          zoom = (parseInt(this.value, 10) || 100) / 100;
+          clampCrop(); applyCrop();
+        });
+        $(&quot;cropCancel&quot;).addEventListener(&quot;click&quot;, function(){ closeSheet(); });
+        $(&quot;cropOk&quot;).addEventListener(&quot;click&quot;, function(){
+          var sc = scale0 * zoom;
+          var sx = -ox / sc, sy = -oy / sc, side = BW / sc;
+          var size = 256, q = 0.85, url = &quot;&quot;;
+          for (var t=0;t&lt;6;t++){
+            var cv = document.createElement(&quot;canvas&quot;);
+            cv.width = size; cv.height = size;
+            var ctx = cv.getContext(&quot;2d&quot;);
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+            url = cv.toDataURL(&quot;image/jpeg&quot;, q);
+            if (url.length &lt;= 200*1024) break;
+            if (q &gt; 0.5) q -= 0.15; else size = Math.floor(size*0.75);
+          }
+          state.avatarImg = url;
+          state.avatarMode = &quot;photo&quot;;
+          save(); renderProfile(); closeSheet(); toast(&quot;头像已更换&quot;);
+        });
+      }
+      $(&quot;avatarFile&quot;).addEventListener(&quot;change&quot;, function(){
+        if (this.files &amp;&amp; this.files[0]) processAvatarFile(this.files[0]);
+        this.value = &quot;&quot;;
+      });
+      $(&quot;avatarBtn&quot;).addEventListener(&quot;click&quot;, function(){
+        var html = &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;返回&quot;&gt;‹&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;更换头像&lt;/h3&gt;&lt;p&gt;可以上传照片、用当前 QQ 秀形象，或者用默认头像。&lt;/p&gt;&quot;
+          + &#x27;&lt;div class=&quot;row-btns&quot; style=&quot;margin-bottom:12px&quot;&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn btn-red&quot; type=&quot;button&quot; id=&quot;avUpload&quot;&gt;上传照片&lt;/button&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn&quot; type=&quot;button&quot; id=&quot;avUseQQ&quot;&gt;用QQ秀形象&lt;/button&gt;&#x27;
+          + &quot;&lt;/div&gt;&quot;
+          + &#x27;&lt;p style=&quot;margin:0 0 8px&quot;&gt;默认头像：&lt;/p&gt;&#x27;
+          + &#x27;&lt;div class=&quot;avatar-opts&quot;&gt;&#x27;;
+        AVATARS.forEach(function(a, i){
+          html += &#x27;&lt;button class=&quot;avatar-opt&#x27; + (state.avatarMode === &quot;preset&quot; &amp;&amp; state.avatar === i ? &quot; on&quot; : &quot;&quot;) + &#x27;&quot; type=&quot;button&quot; data-av=&quot;&#x27; + i + &#x27;&quot;&gt;&#x27;
+            + &#x27;&lt;span class=&quot;avatar-ring&quot; style=&quot;background:&#x27; + a.bg + &#x27;&quot;&gt;鹰&lt;/span&gt;&#x27; + a.name + &quot;&lt;/button&gt;&quot;;
+        });
+        html += &quot;&lt;/div&gt;&quot;;
+        openSheet(html);
+        bindClose();
+        $(&quot;avUpload&quot;).addEventListener(&quot;click&quot;, function(){ $(&quot;avatarFile&quot;).click(); });
+        $(&quot;avUseQQ&quot;).addEventListener(&quot;click&quot;, function(){
+          state.avatarMode = &quot;qq&quot;;
+          save(); renderProfile(); closeSheet(); toast(&quot;头像已换成 QQ 秀形象&quot;);
+        });
+        var opts = $(&quot;sheetBox&quot;).querySelectorAll(&quot;[data-av]&quot;);
+        for (var i=0;i&lt;opts.length;i++){
+          opts[i].addEventListener(&quot;click&quot;, function(){
+            state.avatar = parseInt(this.getAttribute(&quot;data-av&quot;), 10);
+            state.avatarMode = &quot;preset&quot;;
+            save(); renderProfile(); closeSheet(); toast(&quot;头像已更换&quot;);
+          });
+        }
+      });
 
-      &lt;section class=&quot;exam&quot; id=&quot;examSection&quot; aria-label=&quot;模拟考试&quot;&gt;
-        &lt;div class=&quot;exam-main&quot;&gt;
-          &lt;h2&gt;模拟考试&lt;/h2&gt;
-          &lt;p class=&quot;exam-status&quot; id=&quot;examStatus&quot;&gt;&lt;/p&gt;
-        &lt;/div&gt;
-        &lt;button type=&quot;button&quot; class=&quot;start-btn&quot; id=&quot;examStart&quot;&gt;开始考试&lt;/button&gt;
-      &lt;/section&gt;
+      function setGender(g){
+        if (state.gender === g) return;
+        /* 先把当前性别的造型记下来，再换上另一性别上次的造型 */
+        if (state.gender === &quot;female&quot;) state.charF = { img:tryon.charImg, item:tryon.charItem };
+        else state.charM = { img:tryon.charImg, item:tryon.charItem };
+        state.gender = g;
+        var c = g === &quot;female&quot; ? state.charF : state.charM;
+        tryon.charImg = c.img;
+        tryon.charItem = c.item;
+        state.equipped.charImg = c.img;
+        state.equipped.charItem = c.item;
+        var wantG = g === &quot;female&quot; ? &quot;f&quot; : &quot;m&quot;;
+        if (tryon.shoe &amp;&amp; ITEMS[tryon.shoe] &amp;&amp; ITEMS[tryon.shoe].g !== wantG) tryon.shoe = null;
+        if (state.equipped.shoe &amp;&amp; ITEMS[state.equipped.shoe] &amp;&amp; ITEMS[state.equipped.shoe].g !== wantG) state.equipped.shoe = null;
+        if (curTab === &quot;look&quot; || curTab === &quot;hair&quot;){ /* 造型/发型按性别过滤，留在原页签即可 */ }
+        save(); renderAll();
+        toast(g === &quot;female&quot; ? &quot;已切换为女生形象&quot; : &quot;已切换为男生形象&quot;);
+      }
+      function toggleGender(){ setGender(state.gender === &quot;male&quot; ? &quot;female&quot; : &quot;male&quot;); }
+      $(&quot;genderToggle&quot;).addEventListener(&quot;click&quot;, toggleGender);
+      $(&quot;genderToggle2&quot;).addEventListener(&quot;click&quot;, toggleGender);
 
-      &lt;section class=&quot;askai&quot; aria-label=&quot;不确定就问AI&quot;&gt;
-        &lt;h2&gt;拿不准？先问 AI&lt;/h2&gt;
-        &lt;p class=&quot;intro&quot;&gt;看完还是不确定自己是不是正在被骗？别急着转钱。&lt;strong&gt;把对方说的话、让你做的事，原样打字讲给 AI 听&lt;/strong&gt;，让它帮你分析是不是骗局、该怎么核实。国内国外主流的 AI 都可以问：&lt;/p&gt;
-        &lt;div class=&quot;ai-group&quot;&gt;
-          &lt;p class=&quot;g-label&quot;&gt;国内热门 AI&lt;/p&gt;
-          &lt;div class=&quot;ai-names&quot;&gt;
-            &lt;span&gt;豆包&lt;/span&gt;
-            &lt;span&gt;DeepSeek&lt;/span&gt;
-            &lt;span&gt;Kimi&lt;/span&gt;
-            &lt;span&gt;通义千问&lt;/span&gt;
-            &lt;span&gt;文心一言&lt;/span&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;ai-group&quot;&gt;
-          &lt;p class=&quot;g-label&quot;&gt;国外热门 AI&lt;/p&gt;
-          &lt;div class=&quot;ai-names&quot;&gt;
-            &lt;span&gt;ChatGPT&lt;/span&gt;
-            &lt;span&gt;Claude&lt;/span&gt;
-            &lt;span&gt;Gemini&lt;/span&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;template-box&quot;&gt;
-          &lt;p class=&quot;t-label&quot;&gt;可以直接复制这句话去问&lt;/p&gt;
-          &lt;p class=&quot;t-text&quot; id=&quot;askTemplate&quot;&gt;有人让我把钱转到一个平台 / 买一个产品，承诺……，这是不是骗局？我该怎么核实？&lt;/p&gt;
-          &lt;button type=&quot;button&quot; class=&quot;copy-btn&quot; id=&quot;copyTemplate&quot;&gt;复制这句话&lt;/button&gt;
-        &lt;/div&gt;
-        &lt;p class=&quot;caution&quot;&gt;提醒：AI 的回答&lt;strong&gt;仅供参考&lt;/strong&gt;，它也可能判断错。涉及大额转账，先停一停：按上面「怎么查真假平台」自己核实一遍，或者打银行、券商的官方电话确认，再不行就报警咨询——钱没转出去，就永远来得及。&lt;/p&gt;
-      &lt;/section&gt;
+      $(&quot;logoutBtn&quot;).addEventListener(&quot;click&quot;, function(){
+        openSheet(
+          &quot;&lt;h3&gt;退出登录？&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;退出后要重新输入账号密码登录。你的积分、勋章和装扮都还在，不会丢。&lt;/p&gt;&quot;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;再想想&lt;/button&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn btn-red&quot; type=&quot;button&quot; id=&quot;confirmLogout&quot;&gt;确认退出&lt;/button&gt;&lt;/div&gt;&#x27;
+        );
+        bindClose();
+        $(&quot;confirmLogout&quot;).addEventListener(&quot;click&quot;, function(){
+          closeSheet();
+          closeModals();
+          $(&quot;appView&quot;).hidden = true;
+          $(&quot;loginView&quot;).hidden = false;
+          window.scrollTo(0, 0);
+          toast(&quot;已退出登录&quot;); try{ parent.postMessage({type:&quot;hy-logout&quot;}, &quot;*&quot;); }catch(e){}
+        });
+      });
 
-      &lt;section class=&quot;motto&quot; aria-label=&quot;记住一句话&quot;&gt;
-        &lt;p class=&quot;label&quot;&gt;记住一句话&lt;/p&gt;
-        &lt;p class=&quot;big&quot;&gt;只有正股才是真的&lt;/p&gt;
-        &lt;p class=&quot;detail-text&quot;&gt;在正规交易所上市、能查到财报的公司股票，钱是你的，股是你的。&lt;/p&gt;
-      &lt;/section&gt;
-    &lt;p style=&quot;color:var(--muted);font-size:12px;line-height:1.6;margin-top:16px&quot;&gt;本App：数据在打开时从公开行情源现拉（Yahoo Finance / 东方财富公开接口 / SEC EDGAR 公司备案），拉不到就显示「暂缺」、不编数。设置只保存在这台手机里。&lt;/p&gt;
-    &lt;/main&gt;
+      $(&quot;loginForm&quot;).addEventListener(&quot;submit&quot;, function(e){
+        e.preventDefault();
+        var acc = $(&quot;accInput&quot;).value.trim();
+        var pwd = $(&quot;pwdInput&quot;).value.trim();
+        if (!acc || !pwd){ toast(&quot;请输入账号和密码&quot;); return; }
+        $(&quot;loginView&quot;).hidden = true;
+        $(&quot;appView&quot;).hidden = false;
+        closeModals();
+        window.scrollTo(0, 0);
+        /* 每日登录 +5 成长值：同一天只加一次 */
+        var today = new Date().toDateString();
+        if (state.lastLoginDay !== today){
+          state.lastLoginDay = today;
+          state.growth = (state.growth || 0) + 5;
+          save(); renderProfile();
+          toast(&quot;登录成功，欢迎回来 · 每日登录成长值 +5&quot;);
+        } else {
+          toast(&quot;登录成功，欢迎回来&quot;);
+        }
+      });
 
-    &lt;div class=&quot;modal-backdrop&quot; id=&quot;modalBackdrop&quot;&gt;
-      &lt;div class=&quot;modal&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;modalTitle&quot;&gt;
-        &lt;div class=&quot;modal-head&quot;&gt;
-          &lt;h3 id=&quot;modalTitle&quot;&gt;&lt;/h3&gt;
-          &lt;button type=&quot;button&quot; class=&quot;modal-close&quot; id=&quot;modalClose&quot; aria-label=&quot;关闭&quot;&gt;✕&lt;/button&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;modal-body&quot; id=&quot;modalBody&quot;&gt;&lt;/div&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
+      /* ================= 隐藏兑换：连点「我的积分」数字 5 次 ================= */
+      var ptsClicks = 0, ptsClickTimer = null;
+      $(&quot;statPoints&quot;).addEventListener(&quot;click&quot;, function(){
+        ptsClicks++;
+        clearTimeout(ptsClickTimer);
+        ptsClickTimer = setTimeout(function(){ ptsClicks = 0; }, 2000);
+        if (ptsClicks &gt;= 5){
+          ptsClicks = 0;
+          clearTimeout(ptsClickTimer);
+          showRedeem();
+        }
+      });
+      function showRedeem(){
+        openSheet(
+          &#x27;&lt;button class=&quot;sheet-x&quot; type=&quot;button&quot; data-close aria-label=&quot;返回&quot;&gt;‹&lt;/button&gt;&#x27;
+          + &quot;&lt;h3&gt;兑换码&lt;/h3&gt;&quot;
+          + &quot;&lt;p&gt;输入兑换码，兑换会员时长。&lt;/p&gt;&quot;
+          + &#x27;&lt;input class=&quot;edit-input&quot; id=&quot;redeemInput&quot; type=&quot;text&quot; autocomplete=&quot;off&quot; placeholder=&quot;请输入兑换码&quot; /&gt;&#x27;
+          + &#x27;&lt;p class=&quot;shortfall&quot; id=&quot;redeemErr&quot; hidden&gt;兑换码不对&lt;/p&gt;&#x27;
+          + &#x27;&lt;div class=&quot;row-btns&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-close&gt;取消&lt;/button&gt;&#x27;
+          + &#x27;&lt;button class=&quot;btn btn-gold&quot; type=&quot;button&quot; id=&quot;redeemBtn&quot;&gt;兑换&lt;/button&gt;&lt;/div&gt;&#x27;
+        );
+        bindClose();
+        var input = $(&quot;redeemInput&quot;);
+        input.focus();
+        function doRedeem(){
+          if (input.value.trim() === REDEEM_CODE){
+            /* 从当前到期日往后叠加 365 天；已过期的从今天算起 */
+            state.vipUntil = Math.max(Date.now(), state.vipUntil || 0) + 365 * 86400000;
+            state.redUntil = Math.max(Date.now(), state.redUntil || 0) + 365 * 86400000;
+            save(); renderAll();
+            closeSheet();
+            toast(&quot;兑换成功！VIP 和红钻都延长了 1 年&quot;);
+          } else {
+            $(&quot;redeemErr&quot;).hidden = false;
+            input.focus();
+            try{ input.select(); }catch(e){}
+          }
+        }
+        $(&quot;redeemBtn&quot;).addEventListener(&quot;click&quot;, doRedeem);
+        input.addEventListener(&quot;keydown&quot;, function(e){ if (e.key === &quot;Enter&quot;){ e.preventDefault(); doRedeem(); } });
+        input.addEventListener(&quot;input&quot;, function(){ $(&quot;redeemErr&quot;).hidden = true; });
+      }
 
-    &lt;div class=&quot;modal-backdrop&quot; id=&quot;examBackdrop&quot;&gt;
-      &lt;div class=&quot;modal&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;examModalTitle&quot;&gt;
-        &lt;div class=&quot;modal-head&quot;&gt;
-          &lt;h3 id=&quot;examModalTitle&quot;&gt;模拟考试&lt;/h3&gt;
-          &lt;button type=&quot;button&quot; class=&quot;modal-close&quot; id=&quot;examClose&quot; aria-label=&quot;关闭考试&quot;&gt;✕&lt;/button&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;modal-body&quot; id=&quot;examBody&quot;&gt;
-          &lt;div id=&quot;quizBox&quot; hidden&gt;
-            &lt;p class=&quot;q-prog&quot; id=&quot;qProg&quot;&gt;&lt;/p&gt;
-            &lt;p class=&quot;q-scene&quot; id=&quot;qScene&quot;&gt;&lt;/p&gt;
-            &lt;p class=&quot;q-text&quot; id=&quot;qText&quot;&gt;&lt;/p&gt;
-            &lt;div class=&quot;q-opts&quot; id=&quot;qOpts&quot;&gt;&lt;/div&gt;
-            &lt;div class=&quot;q-feed&quot; id=&quot;qFeed&quot;&gt;&lt;/div&gt;
-            &lt;button type=&quot;button&quot; class=&quot;q-next&quot; id=&quot;qNext&quot;&gt;下一题&lt;/button&gt;
-          &lt;/div&gt;
-          &lt;div id=&quot;resultBox&quot; hidden&gt;
-            &lt;p class=&quot;score-big&quot; id=&quot;scoreText&quot;&gt;&lt;/p&gt;
-            &lt;p class=&quot;score-comment&quot; id=&quot;scoreComment&quot;&gt;&lt;/p&gt;
-            &lt;div id=&quot;wrongWrap&quot;&gt;
-              &lt;h3 class=&quot;sub&quot;&gt;错题回顾&lt;/h3&gt;
-              &lt;div id=&quot;wrongList&quot;&gt;&lt;/div&gt;
-            &lt;/div&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-
-    &lt;script&gt;      var CASE_LIB = {
-        s1: { name: &quot;资金盘 / 庞氏骗局&quot;, avoid: &quot;听到保本高息直接走人，先上官网查牌照再谈投钱&quot;,
-          intro: [&quot;在微信群里看到有人天天晒收益截图&quot;, &quot;小区邻居拉你去听一场「财富讲座」&quot;, &quot;短视频评论区有人私信你，说有个好项目&quot;, &quot;老同事神秘兮兮地跟你说有个内部机会&quot;, &quot;广场舞队友跟你推荐了一个理财项目&quot;, &quot;亲戚在家庭群里发了个投资链接&quot;],
-          say: [&quot;每月返利 10%，本金随时能退&quot;, &quot;投一万一年变两万，名额有限&quot;, &quot;公司有实体产业兜底，稳赚不赔&quot;, &quot;前面的人都拿到钱了，截图都在群里&quot;, &quot;新用户先投一千试试，利息当天到账&quot;, &quot;这是内部盘，外面的人想进都进不来&quot;],
-          lose: [&quot;头两个月利息准时到账，追加到十几万后平台打不开&quot;, &quot;介绍亲友一起投，崩盘后大家的本金全没了&quot;, &quot;提现时被告知系统维护，拖了一个月后公司人去楼空&quot;, &quot;把养老钱投进去，盘子关停，只剩手机里一张截图&quot;, &quot;借了网贷来投，盘子崩了，利息没了还要还贷款&quot;],
-          flaw: [&quot;说不清钱到底投到哪个生意上赚钱&quot;, &quot;利息高得离谱，是银行定期的十几倍&quot;, &quot;拉人头有层层奖励，靠新人的钱给老人发利息&quot;, &quot;没有金融牌照，官方渠道查不到备案&quot;, &quot;提现开始设门槛，要升级会员、要再拉人&quot;],
-          sayFlaw: [&quot;每月返利 10%——一年翻一倍多，正经生意没这么赚钱的&quot;, &quot;投一万一年变两万还催名额——收益高得离谱，是拿新人的钱发利息&quot;, &quot;光说「实体产业兜底」却说不清是什么生意、怎么赚钱&quot;, &quot;群里的收益截图真假难辨，先拿到钱的也是拿的后来人的本金&quot;, &quot;先投一千利息当天到账——小额甜头是钓你加大投入的鱼饵&quot;, &quot;「内部盘」就是不让你查牌照——正规投资产品从不怕人查&quot;],
-          bad: [&quot;先投一千试试，利息到账了就说明是真的，再加大投入&quot;, &quot;群里这么多人都拿到钱了，截图都在，应该靠谱&quot;, &quot;名额有限，先占个位置，合同和牌照慢慢再看&quot;] },
-        s2: { name: &quot;杀猪盘&quot;, avoid: &quot;网恋对象一提投资立刻拉黑，感情和钱分开&quot;,
-          intro: [&quot;在交友软件上划到一个条件很好的人&quot;, &quot;社交平台上有人主动私信跟你聊天&quot;, &quot;在相亲网站认识了「在外地工作」的对象&quot;, &quot;打游戏组队认识了一个特别聊得来的人&quot;, &quot;短视频评论区有人加你好友，天天嘘寒问暖&quot;, &quot;婚恋群里有人介绍了一位「优质对象」&quot;],
-          say: [&quot;我平时就做点投资，带你一起赚点零花钱&quot;, &quot;这个平台有个时间差漏洞，我叔叔在里面上班&quot;, &quot;先投五百试试，赚了算你的，亏了算我的&quot;, &quot;我们以后要一起生活的，钱放一起增值才快&quot;, &quot;你看，我刚提现到账了（发来一张截图）&quot;, &quot;就差一点额度了，你帮我凑一下，一起投&quot;],
-          lose: [&quot;先小赚几百还提现成功，后来把积蓄全投进去，再也提不出来&quot;, &quot;被「对象」说动借了消费贷一起投，平台关闭、人也失联&quot;, &quot;提现要交个人所得税和保证金，连交两笔还是提不出&quot;, &quot;前后转了二十多万，对方把微信拉黑了&quot;, &quot;为了「共同未来」卖掉基金全投进去，账户一夜清零&quot;],
-          flaw: [&quot;没见过面就确定关系，还主动教你赚钱&quot;, &quot;投资平台是对方发的链接，正规应用商店里搜不到&quot;, &quot;提现要先交各种费用&quot;, &quot;对方回避视频和见面，一聊钱却特别热心&quot;, &quot;催你借钱加大投入，说机会不等人&quot;],
-          sayFlaw: [&quot;没见过面就带你投资赚钱——真对象不会急着教陌生人下注&quot;, &quot;「平台漏洞、内部有人」是杀猪盘的标准开场白，漏洞轮不到你&quot;, &quot;「亏了算我的」——真亏了钱在假平台里，他早就不见了&quot;, &quot;拿「以后一起生活」绑你把钱放一起——感情牌就是为了让你掏钱&quot;, &quot;提现截图谁都能 P——小额能提现是钓你投大额的鱼饵&quot;, &quot;催你凑钱一起投——就差你这一笔，投进去就提不出来了&quot;],
-          bad: [&quot;先投五百试试，反正亏了算他的，赚了还能提现，不行再撤&quot;, &quot;他都提现到账了发截图了，平台应该是真的&quot;, &quot;一起投也是为了以后，先凑一笔小钱试试&quot;] },
-        s3: { name: &quot;虚拟币 / 合约盘&quot;, avoid: &quot;凡是承诺固定收益的币圈理财，一律按资金盘处理&quot;,
-          intro: [&quot;币圈群里有人发「搬砖套利」教程&quot;, &quot;短视频博主推荐了一个新交易所&quot;, &quot;朋友说有个新币马上要上大交易所&quot;, &quot;线下聚会有人讲「量化机器人」多赚钱&quot;, &quot;社交软件上有人天天晒合约盈利单&quot;, &quot;论坛帖子说有个新钱包存币就能生息&quot;],
-          say: [&quot;存币进来每月固定收益 8%，随存随取&quot;, &quot;我们的机器人自动搬砖，稳赚不赔&quot;, &quot;这个币有大资本站台，闭眼买就行&quot;, &quot;合约我带你，一单翻倍很简单&quot;, &quot;拉朋友进来，你拿三代返利&quot;, &quot;新用户充一千送两百体验金&quot;],
-          lose: [&quot;币转进钱包后先涨后跌，提币时显示审核中，再无下文&quot;, &quot;跟着喊单做合约连爆三单，本金归零&quot;, &quot;平台突然公告「系统升级」，一周后彻底打不开&quot;, &quot;买的「新币」只能在平台内交易，价格一夜归零&quot;, &quot;返利拿了两个月，第三个月团队跑路，币全锁死&quot;],
-          flaw: [&quot;承诺固定高收益——币价涨跌没人能保证&quot;, &quot;拉人头分层返利，是资金盘的壳&quot;, &quot;平台和币在任何正规渠道都查不到&quot;, &quot;只能充不能提，提币还要交解冻费&quot;, &quot;群里全是托，晒的盈利单是 P 出来的&quot;],
-          sayFlaw: [&quot;币价天天涨跌，没人能保证每月固定收益 8%&quot;, &quot;「机器人稳赚不赔」——真能稳赚的机器人不会拉你入伙&quot;, &quot;「大资本站台、闭眼买」——站台的大资本在正规渠道根本查不到&quot;, &quot;「一单翻倍很简单」——合约是杠杆赌博，翻倍的反面就是爆仓归零&quot;, &quot;拉朋友拿三代返利——靠拉人头发钱，就是资金盘的壳&quot;, &quot;充钱送体验金——钱充进假平台，体验金只是屏幕上的数字&quot;],
-          bad: [&quot;先存一点币进去试试，收益按月到账了再考虑慢慢加仓&quot;, &quot;有机器人自动搬砖不用盯盘，听起来应该比较稳&quot;, &quot;拉朋友进来拿三代返利，反正自己也不亏本金&quot;] },
-        s4: { name: &quot;期货外汇喊单盘&quot;, avoid: &quot;先上证监会官网查期货公司名单，名单之外一律不碰&quot;,
-          intro: [&quot;被人拉进一个「期货交流群」&quot;, &quot;直播平台上有老师免费讲课带单&quot;, &quot;陌生人加你微信，说带你做外盘期货&quot;, &quot;朋友圈有人天天晒外汇盈利截图&quot;, &quot;短视频广告说「跟着老师做黄金」&quot;, &quot;炒股群群主突然转型，带大家做期货&quot;],
-          say: [&quot;今晚有大行情，跟我做一单就能翻仓&quot;, &quot;我的胜率有八成，学员都赚钱了&quot;, &quot;先入金五千美金，小资金试试水&quot;, &quot;亏了不要紧，下一单加倍做回来&quot;, &quot;这个平台点差低，出入金秒到账&quot;, &quot;你自己做肯定亏，专业的事交给老师&quot;],
-          lose: [&quot;跟着喊单频繁交易，一个月手续费加亏损吃光本金&quot;, &quot;重仓做了一单反方向，当晚就爆仓&quot;, &quot;想出金时平台说流水没达标，永远差那么一点&quot;, &quot;入金转到了个人账户，老师失联、平台关停&quot;, &quot;越亏越想加仓翻本，最后欠了一身债&quot;],
-          flaw: [&quot;平台查不到国内期货牌照，是黑平台&quot;, &quot;入金进的是个人账户，而不是银行存管&quot;, &quot;老师拼命喊你频繁交易、重仓——你亏多少他赚多少&quot;, &quot;盈利出金设门槛，钱根本出不来&quot;, &quot;直播间里附和的「学员」全是托&quot;],
-          sayFlaw: [&quot;「一单翻仓」——期货杠杆高，翻仓的反面就是一单爆仓&quot;, &quot;「胜率八成、学员都赚钱」——晒出来的学员多半是托，真学员亏了不吭声&quot;, &quot;让你先入金试试水——入金进的是黑平台，试的这笔水就回不来了&quot;, &quot;「下一单加倍做回来」——他赚的是你的手续费和亏损，你越加倍他赚越多&quot;, &quot;「出入金秒到账」——入金秒到账容易，出金时就各种设门槛了&quot;, &quot;「交给老师」——他喊你重仓频繁交易，你亏多少他赚多少&quot;],
-          bad: [&quot;先入金五千美金试试水，赚了再慢慢加仓跟着老师做大&quot;, &quot;跟着老师喊单做，胜率八成应该比自己做强&quot;, &quot;亏了不要紧，下一单加倍做回来总能回本&quot;] },
-        s5: { name: &quot;股票老师荐股盘&quot;, avoid: &quot;收费荐股先查对方有没有投顾牌照，股票自己研究&quot;,
-          intro: [&quot;被「助理」拉进一个股票交流群&quot;, &quot;看股评视频时有人私信要加你好友&quot;, &quot;收到一条「明日牛股」的推送短信&quot;, &quot;股吧里有人发免费诊股的广告&quot;, &quot;直播间老师说有个核心小群可以进&quot;, &quot;朋友转来一个「内部荐股群」的二维码&quot;],
-          say: [&quot;这只票有重大利好，下周必涨&quot;, &quot;免费带大家一周，验证实力再说&quot;, &quot;交九千八进核心群，每月两只翻倍票&quot;, &quot;主力已经建仓完毕，就等拉升了&quot;, &quot;跟着我买的学员，上个月都赚了三成&quot;, &quot;这是内部消息，错过这村没这店&quot;],
-          lose: [&quot;跟买后股价冲高回落，套在高位割肉离场&quot;, &quot;交了会员费，推荐的票一路阴跌&quot;, &quot;老师让全仓一只小盘股，连续跌停卖不出去&quot;, &quot;买了「荐股软件」，发出的信号全是反的&quot;, &quot;群里质疑的人被禁言，最后群解散、老师消失&quot;],
-          flaw: [&quot;承诺涨幅和收益——合法投顾不许承诺收益&quot;, &quot;收费荐股却拿不出证券投资咨询牌照&quot;, &quot;推荐的多是没听过的冷门小盘股，容易被操纵&quot;, &quot;晒的盈利截图真假难辨&quot;, &quot;先免费后收费，层层设套&quot;],
-          sayFlaw: [&quot;「下周必涨」——合法投顾不许承诺涨幅，敢保证的都是骗子&quot;, &quot;先免费带一周是套路第一步——后面就是收费进群、卖软件&quot;, &quot;交九千八换「翻倍票」——真有翻倍票他自己闷声发财，不会卖给你&quot;, &quot;「主力建仓完毕」——他嘴里的主力，很可能就是等着你接盘的人&quot;, &quot;「学员都赚了三成」——晒的盈利截图真假难辨，亏的学员早被踢出群了&quot;, &quot;「内部消息」——真内幕轮不到群里卖，传到你这就是接盘的信号&quot;],
-          bad: [&quot;先免费跟一周看看实力，准了再交钱进核心群也不迟&quot;, &quot;说是重大利好下周必涨，先买一点试试看&quot;, &quot;交九千八进核心群，每月两只翻倍票划算&quot;] },
-        s6: { name: &quot;高息理财盘&quot;, avoid: &quot;收益超过 10% 还保本的，直接扭头走人&quot;,
-          intro: [&quot;小区门口新开了一家理财门店&quot;, &quot;银行旁边有人发「高收益理财」传单&quot;, &quot;老同事说有个项目年化有 15%&quot;, &quot;旅游团里认识的人向你推荐理财&quot;, &quot;社区讲座送鸡蛋，顺便讲理财&quot;, &quot;亲戚说他在某家公司投了三年，一直很稳&quot;],
-          say: [&quot;年化 12% 还保本保息，白纸黑字签合同&quot;, &quot;我们有实体项目支撑，不是空壳公司&quot;, &quot;先投三个月试试，到期连本带利&quot;, &quot;拉朋友来投，给你 1% 推荐奖励&quot;, &quot;公司开了这么多年，从没出过事&quot;, &quot;银行利息那么低，钱放那就是贬值&quot;],
-          lose: [&quot;头一年利息正常，第二年公司爆雷，本金没了着落&quot;, &quot;到期想取被劝续投，续投后平台跑路&quot;, &quot;门店一夜关门，签的合同成了废纸&quot;, &quot;把买房的钱投进去，爆雷后只追回零头&quot;, &quot;利息拿了几万，本金几十万打了水漂&quot;],
-          flaw: [&quot;年化超 10% 还敢写保本——正规理财不许保本&quot;, &quot;项目投向说不清楚，只讲「优质」「政府合作」&quot;, &quot;靠拉人奖励扩规模，是资金盘的打法&quot;, &quot;发行机构查不到金融牌照&quot;, &quot;门店、广告、送礼品，全是包装出来的成本&quot;],
-          sayFlaw: [&quot;年化 12% 还保本——正规理财不许保本，合同写了也不算数&quot;, &quot;「实体项目支撑」却说不清投向——钱进了他的资金池就没人管了&quot;, &quot;先投三个月试试——头一期利息正常，是为了让你续投大额&quot;, &quot;拉朋友给奖励——靠拉人头扩规模，是资金盘的打法&quot;, &quot;「开这么多年没出事」——爆雷的公司爆雷前一天也这么说&quot;, &quot;拿银行利息低激你——你看上的是利息，人家看上的是你的本金&quot;],
-          bad: [&quot;先投三个月试试，到期连本带利拿到了再决定续不续&quot;, &quot;白纸黑字签了合同保本，应该没什么问题&quot;, &quot;公司开这么多年没出过事，应该比较稳&quot;] },
-        s7: { name: &quot;私募 / 量化保本盘&quot;, avoid: &quot;承诺保本的私募不用查，直接当假的&quot;,
-          intro: [&quot;财富公司销售请你喝茶聊「高端理财」&quot;, &quot;打球认识的朋友介绍了一个私募产品&quot;, &quot;财经沙龙上有人发量化基金的材料&quot;, &quot;朋友说他买的私募年化稳稳有 20%&quot;, &quot;理财顾问转来一份「内部额度」通知&quot;, &quot;同学聚会上有人晒私募对账单&quot;],
-          say: [&quot;我们是 AI 量化策略，年化 25% 保本&quot;, &quot;门槛本来一百万，给你拼单五十万也行&quot;, &quot;净值曲线你看，从来没回撤过&quot;, &quot;大客户都抢着买，就剩最后一个名额&quot;, &quot;钱打到这个对公账户，我帮你操作&quot;, &quot;合同里写保底收益，亏了公司补&quot;],
-          lose: [&quot;净值两年平稳上涨，第三年爆出全是假账&quot;, &quot;钱被挪去炒股亏光，产品一再延期兑付&quot;, &quot;拼单买的人太多，爆雷后连合同主体都找不到&quot;, &quot;想赎回被告知锁定期无限延长&quot;, &quot;公司实控人跑路，办公室只剩桌椅&quot;],
-          flaw: [&quot;承诺保本——正规私募明文禁止承诺保本&quot;, &quot;向普通人公开推销，还给拼单降门槛&quot;, &quot;在中国证券投资基金业协会查不到这只产品备案&quot;, &quot;净值从不回撤，好得不像真的&quot;, &quot;钱没进托管账户，被挪用了也没人管&quot;],
-          sayFlaw: [&quot;年化 25% 还保本——正规私募明文禁止承诺保本&quot;, &quot;拼单降门槛——正规私募起投一百万、不能向普通人公开卖&quot;, &quot;净值从来没回撤——好得不像真的，净值是他自己报的&quot;, &quot;「最后一个名额」催你快签——真抢手的额度不会追着你卖&quot;, &quot;钱打到他指定的账户「帮你操作」——没进托管账户，被挪用了没人管&quot;, &quot;「合同写保底」——私募合同写保底本身就违规，写了也兑不了&quot;],
-          bad: [&quot;门槛降到五十万正好，先拼单买一点试试&quot;, &quot;净值曲线这么稳从不回撤，应该靠谱&quot;, &quot;合同里写了保底收益，亏了公司会补&quot;] },
-        s8: { name: &quot;加盟实业盘&quot;, avoid: &quot;先去它的直营店数客流，再上商务部官网查加盟备案&quot;,
-          intro: [&quot;刷到一个「排队排到街口」的奶茶品牌&quot;, &quot;招商会上品牌方讲得热血沸腾&quot;, &quot;短视频广告说加盟三个月就能回本&quot;, &quot;朋友说某个品牌正在开放区域代理&quot;, &quot;展会上有个展位挤满了咨询的人&quot;, &quot;本地论坛有人转了一个「网红店」加盟帖&quot;],
-          say: [&quot;我们店天天爆满，加盟稳赚不赔&quot;, &quot;三个月回本，失败全额退加盟费&quot;, &quot;总部全程托管，你躺着收钱就行&quot;, &quot;今天签约减免两万，明天恢复原价&quot;, &quot;设备原料都从总部走，保证品质&quot;, &quot;这个区域只剩最后一个名额了&quot;],
-          lose: [&quot;交了三十万加盟费，开业后没客流，半年关门&quot;, &quot;设备比市场价贵一倍，原料还必须高价从总部进&quot;, &quot;店亏到转让都没人接，总部电话打不通&quot;, &quot;品牌一年后消失，换了个名字继续招商&quot;, &quot;承诺的托管成了空话，选址培训全是走过场&quot;],
-          flaw: [&quot;品牌突然爆火，身边却从没见过它的店&quot;, &quot;承诺的回本周期短得不合常理&quot;, &quot;催你当场签约，不给你冷静考虑的时间&quot;, &quot;在商务部查不到特许经营备案&quot;, &quot;公司成立才几个月，直营店都没几家&quot;],
-          sayFlaw: [&quot;「天天爆满」——你身边却从没见过它的店，爆满可能是请人排的队&quot;, &quot;三个月回本——正经开店回本周期没这么短的&quot;, &quot;「全程托管躺着收钱」——开店躺着赚钱的，赚的是你的加盟费&quot;, &quot;今天签约减两万——催你当场签，不给你冷静查备案的时间&quot;, &quot;设备原料全走总部——价格比市场贵一倍，你还只能从他那进&quot;, &quot;「最后一个名额」——区域名额天天有，不抢就没了是话术&quot;],
-          bad: [&quot;今天签约减免两万，先签下来，选址培训再慢慢筹备开店&quot;, &quot;总部全程托管你躺着收钱，应该省心省力&quot;, &quot;先交加盟费占住区域名额，选址培训慢慢来&quot;] },
-        s9: { name: &quot;刷单返利&quot;, avoid: &quot;凡是先垫钱、后返利的兼职，一律当诈骗，立刻停手&quot;,
-          intro: [&quot;短视频私信说招兼职点赞员&quot;, &quot;群里有人发「电商刷单日结」的广告&quot;, &quot;求职软件上看到一个「居家客服」岗位&quot;, &quot;收到陌生短信，说有手机兼职可以做&quot;, &quot;社交平台上有人招「好评员」&quot;, &quot;朋友圈有人发兼职收入截图招人&quot;],
-          say: [&quot;动动手指一天三百，佣金秒到账&quot;, &quot;先做三单小任务，佣金马上返给你&quot;, &quot;这是组合任务，做完一起结大佣金&quot;, &quot;你操作失误导致账户冻结，再充一笔就能解冻&quot;, &quot;最后一单了，做完本金佣金全返&quot;, &quot;充值金额越大，佣金比例越高&quot;],
-          lose: [&quot;小单返了几十块，垫了八千的「组合单」后被拉黑&quot;, &quot;说操作失误要再充五千解冻，充了又说还要一笔&quot;, &quot;本金佣金都显示在一个假 App 里，就是提不出来&quot;, &quot;前后垫进去三万多，对方账号注销了&quot;, &quot;借了花呗垫任务，钱没回来，账单先到了&quot;],
-          flaw: [&quot;刷单本身违法，正规商家不会雇人刷单&quot;, &quot;要先垫钱的兼职，全是诈骗&quot;, &quot;提现总差「最后一步」，步步都要钱&quot;, &quot;只在一个陌生 App 里操作，不走正规电商平台&quot;, &quot;小额返钱是鱼饵，成本早就从后面的大单里算好了&quot;],
-          sayFlaw: [&quot;动动手指一天三百——刷单本身违法，正规商家不会雇人刷单&quot;, &quot;小任务佣金马上返——小额返钱是鱼饵，垫大单时就提不出来了&quot;, &quot;「组合任务一起结」——就是让你连垫几笔大单，垫完就拉黑&quot;, &quot;「操作失误要充钱解冻」——正规平台从不让你充钱解冻&quot;, &quot;「最后一单」永远有下一单——做完这单还有一单等着你&quot;, &quot;充得越多佣金越高——就是哄你把垫的钱越垫越大&quot;],
-          bad: [&quot;先做三单小任务，佣金马上返到账了，再继续做后面的大单&quot;, &quot;最后一单了，做完本金和佣金一起全返&quot;, &quot;再充一笔把账户解冻，垫进去的本金拿回来&quot;] },
-        s10: { name: &quot;假券商 / 假 App&quot;, avoid: &quot;开户只走券商官网和官方应用商店，入金只走银行存管&quot;,
-          intro: [&quot;短信里收到一条「券商开户」的链接&quot;, &quot;股友群有人发某券商 App 的二维码&quot;, &quot;陌生人推荐一个「新开的证券 App」&quot;, &quot;网页广告弹出一个「低佣开户」页面&quot;, &quot;群里「老师」让大家下载指定的交易软件&quot;, &quot;在应用市场搜到一个名字很像的券商 App&quot;],
-          say: [&quot;我们佣金万一免五，老券商比不了&quot;, &quot;通过这个链接开户有专属福利&quot;, &quot;新用户入金送两百体验金&quot;, &quot;这个版本是机构专用通道&quot;, &quot;客服在 App 里一对一指导你&quot;, &quot;先转一笔到公司账户，激活一下账户&quot;],
-          lose: [&quot;转进去五万炒股，盈利后提现被拒&quot;, &quot;App 突然打不开，客服的微信也注销了&quot;, &quot;账户里的数字涨了不少，钱一分取不出来&quot;, &quot;入金转到了个人账户，对方说是「财务代收」&quot;, &quot;假 App 和真券商名字只差一个字，发现时钱已经转走&quot;],
-          flaw: [&quot;下载靠链接和二维码，不是官网和正规应用商店&quot;, &quot;入金转公司或个人账户——真券商走银行第三方存管&quot;, &quot;名字图标高度仿冒，细节对不上&quot;, &quot;客服只在 App 内联系，没有官方电话&quot;, &quot;承诺收益——正规券商不许承诺收益&quot;],
-          sayFlaw: [&quot;拿超低佣金吸引你——假 App 里佣金多少都是假数字&quot;, &quot;靠链接开户——真券商开户走官网和官方应用商店&quot;, &quot;入金送体验金——钱转进假 App，体验金只是屏幕上的数字&quot;, &quot;「机构专用通道」——真券商没有靠私聊链接发的专用版&quot;, &quot;客服只在 App 里一对一——没有官方电话，出了事找不到人&quot;, &quot;入金转公司账户「激活」——真券商入金走银行第三方存管&quot;],
-          bad: [&quot;佣金万一免五比老券商低，先开个户试试&quot;, &quot;通过链接开户有专属福利，先装上试试看&quot;, &quot;先转一笔到公司账户激活一下账户，看看能不能正常交易&quot;] },
-        s11: { name: &quot;借贷杠杆炒股&quot;, avoid: &quot;只用自己的闲钱炒股，借钱、配资炒股直接拒绝&quot;,
-          intro: [&quot;配资平台的业务员打来推销电话&quot;, &quot;股友说配资炒股来钱快&quot;, &quot;短视频广告讲「十倍杠杆搏一搏」&quot;, &quot;网贷 App 弹窗说「借款炒股正当时」&quot;, &quot;群里有人晒配资翻倍的账户截图&quot;, &quot;朋友劝你把消费贷取出来炒股&quot;],
-          say: [&quot;一比十配资，涨停一次本金就翻倍&quot;, &quot;利息一天才几十块，行情好随便赚&quot;, &quot;跌了有预警线，不会让你亏太多&quot;, &quot;先小配五万试试，赚了再加&quot;, &quot;借钱炒股的人多了，胆小赚不到钱&quot;, &quot;这波行情错过再等十年&quot;],
-          lose: [&quot;十倍杠杆遇上一个跌停，本金直接清零&quot;, &quot;跌破平仓线被强制卖出，还倒欠平台利息&quot;, &quot;网贷炒股亏光，每月还款压得喘不过气&quot;, &quot;补仓借了三张信用卡，越补越跌&quot;, &quot;行情回调 15%，配资账户爆仓出局&quot;],
-          flaw: [&quot;场外配资在国内本身就是非法的&quot;, &quot;杠杆放大涨跌，10 倍杠杆股价跌 10% 本金就归零&quot;, &quot;强平不等人，浮亏变实亏，没机会扛回来&quot;, &quot;利息按天算，拖得越久亏得越多&quot;, &quot;用生活费和借来的钱炒股，心态先就崩了&quot;],
-          sayFlaw: [&quot;一比十配资——涨停翻倍的反面是跌 10% 本金归零&quot;, &quot;「一天几十块利息」——按天算的利息，拖得越久亏得越多&quot;, &quot;「有预警线」——跌破平仓线强制卖出，不等你扛回来&quot;, &quot;先小配五万试试——场外配资在国内本身就是非法的&quot;, &quot;「胆小赚不到钱」——用借来的钱炒股，心态先就崩了&quot;, &quot;「错过再等十年」——催你借钱上车，行情等不等十年不知道，债是真的&quot;],
-          bad: [&quot;先小配五万试试手，赚了钱再慢慢加大配资也不迟&quot;, &quot;跌了有预警线和平仓线，应该亏不了太多&quot;, &quot;这波行情错过再等十年，借一点钱搏一搏&quot;] },
-        s12: { name: &quot;追高炒热点&quot;, avoid: &quot;先弄清这家公司靠什么赚钱、价格贵不贵，答不上来就不买&quot;,
-          intro: [&quot;全网都在聊某个新概念板块&quot;, &quot;股吧热帖全是同一只股票&quot;, &quot;短视频博主连着三天推同一只票&quot;, &quot;出租车司机都开始聊股票了&quot;, &quot;一只票连拉五个涨停上了新闻&quot;, &quot;亲戚群里都在问某只热门股还能不能买&quot;],
-          say: [&quot;再不上车就来不及了&quot;, &quot;这票还要再翻一倍&quot;, &quot;龙头就是龙头，回调就是上车机会&quot;, &quot;大家都在买，你怕什么&quot;, &quot;消息面这么强，闭眼进就行&quot;, &quot;跌下来正好抄底，机会难得&quot;],
-          lose: [&quot;追在最高点，热点退潮后阴跌半年，股价腰斩&quot;, &quot;涨的时候舍不得卖，跌的时候又慌着割在地板上&quot;, &quot;听消息全仓一只票，停牌复牌后连续跌停&quot;, &quot;高位接盘后长期套牢，只能装死等回本&quot;, &quot;反复追涨杀跌，一年下来手续费都亏进去不少&quot;],
-          flaw: [&quot;消息传到你耳朵里，行情多半已经走了大半程&quot;, &quot;买的理由是「大家都在买」，不是公司本身值钱&quot;, &quot;说不清这家公司靠什么赚钱、业绩怎么样&quot;, &quot;股价脱离业绩纯靠情绪撑着，退潮时跌得更快&quot;, &quot;连涨多日你才第一次听说它——你就是来接盘的&quot;],
-          sayFlaw: [&quot;「再不上车就来不及」——消息传到你耳朵里，行情多半走了一大半&quot;, &quot;「还要再翻一倍」——说这话的人说不清这家公司靠什么赚钱&quot;, &quot;「回调就是上车机会」——老师口吻喊你接盘，回调可能才刚开始&quot;, &quot;「大家都在买」——买的理由是别人买，不是公司本身值钱&quot;, &quot;「闭眼进就行」——股价脱离业绩纯靠情绪，退潮时跌得更快&quot;, &quot;「跌下来抄底」——连涨多日你才听说它，你很可能就是来接盘的&quot;],
-          bad: [&quot;先小仓位试一下水，涨了再慢慢加仓，跟上这波热点行情也不迟&quot;, &quot;龙头就是龙头，回调正好是上车的机会&quot;, &quot;全网都在聊这个板块，大家都在买应该没事&quot;] },
-        g1: { name: &quot;一不：不给陌生人转账&quot;, avoid: &quot;先停十分钟，用原来的联系方式核实对方到底是谁&quot;,
-          intro: [&quot;一个自称「平台客服」的人打来电话&quot;, &quot;网上认识的人说自己急需用钱周转&quot;, &quot;群管理员私聊你，让交一笔「保证金」&quot;, &quot;陌生人说转错账了，让你把钱退回去&quot;, &quot;有人冒充你的熟人，用新微信号来借钱&quot;, &quot;「领导」发来消息，让你帮忙垫付一笔钱&quot;],
-          say: [&quot;先转一笔验证金过来，马上原路退回&quot;, &quot;我账号被限额了，借你的卡转一下手&quot;, &quot;交了保证金，你的账户就能解冻&quot;, &quot;这是公司账户，放心转，没问题&quot;, &quot;急用，明天一早就还你&quot;, &quot;别打电话核实，这件事要保密&quot;],
-          lose: [&quot;转完对方立刻拉黑，钱进了陌生账户&quot;, &quot;「验证金」连转了三笔，一笔比一笔大&quot;, &quot;冒充熟人的号是盗来的，钱要不回来&quot;, &quot;帮忙「过账」之后才发现，自己成了骗子洗钱的一环&quot;, &quot;垫付后对方失联，聊天记录都被删了&quot;, &quot;刚把「转错的账」退回去，真正的退款通知才到——中了连环套&quot;],
-          flaw: [&quot;没见过面、没核实身份，就让你转钱&quot;, &quot;催得越急越可疑——就是怕你冷静下来核实&quot;, &quot;收款方是个人账户或没听过的陌生公司&quot;, &quot;让你保密、不许打电话确认&quot;, &quot;正规机构从不让个人转账做「验证」&quot;],
-          sayFlaw: [&quot;「验证金原路退回」——正规机构从不让个人转账做验证&quot;, &quot;借你的卡「转一下手」——你可能成了骗子洗钱的一环&quot;, &quot;交保证金解冻——账户解冻从不需要你先打钱&quot;, &quot;「公司账户放心转」——收款方是没听过的陌生公司，先核实再说&quot;, &quot;「急用明天就还」——催得越急越可疑，就是怕你冷静核实&quot;, &quot;「别打电话核实」——让你保密的，怕的就是你一核实就露馅&quot;],
-          bad: [&quot;先转一笔验证金过去验证一下，马上就原路退回来了&quot;, &quot;收款是公司账户，应该没什么大问题吧&quot;, &quot;他说急用明天一早就还，先借他周转一下&quot;] },
-        g2: { name: &quot;二不：不下陌生 App&quot;, avoid: &quot;软件只从官方应用商店和官网下载，链接和安装包不装&quot;,
-          intro: [&quot;对方发来一个下载链接，让你装「专用 App」&quot;, &quot;群文件里有人传了一个软件安装包&quot;, &quot;点开一条短信链接，是个软件下载页&quot;, &quot;「客服」让你扫码装一个「售后 App」&quot;, &quot;网页弹窗提示你下载一个「安全控件」&quot;, &quot;新认识的人发来一个「内部版」软件安装包&quot;],
-          say: [&quot;应用商店里的版本旧，用我这个链接装&quot;, &quot;这是公司内部版，外面下载不到&quot;, &quot;装好这个，才能领你的补贴&quot;, &quot;我们的平台只能用专用 App 操作&quot;, &quot;扫码就能装，很快的&quot;, &quot;装不上就把手机权限都打开，肯定行&quot;],
-          lose: [&quot;装上假 App 转钱进去，余额全是假数字&quot;, &quot;App 偷偷读取短信，验证码被截走，银行卡被刷&quot;, &quot;装完手机中了木马，支付账号被盗刷&quot;, &quot;假 App 里的「客服」继续指挥你一笔笔转账&quot;, &quot;卸载之后才发现，通讯录信息全被上传走了&quot;],
-          flaw: [&quot;不走官方应用商店和官网下载&quot;, &quot;安装时要一堆无关权限，比如短信、通讯录&quot;, &quot;图标名字仿冒正规软件&quot;, &quot;催你赶紧装，不让你去官方渠道核对&quot;, &quot;真正的官方软件，从不靠私聊链接传播&quot;],
-          sayFlaw: [&quot;「商店版本旧用我的链接」——真软件不靠私聊链接传播&quot;, &quot;「内部版外面下不到」——下不到是因为它是假的&quot;, &quot;「装好才能领补贴」——补贴不用装陌生 App，装的是骗你的软件&quot;, &quot;「只能用专用 App」——正规平台在官方商店都搜得到&quot;, &quot;扫码就能装——扫的是他给的码，装的是他的假 App&quot;, &quot;「把权限都打开」——要短信、通讯录权限的，是想偷你的验证码&quot;],
-          bad: [&quot;先扫码装上看看，领补贴的机会别错过了，装完再慢慢研究&quot;, &quot;扫码就能装好很快，装完再慢慢研究功能&quot;, &quot;装不上就把权限都打开，装好应该就能用了&quot;] },
-        g3: { name: &quot;三不：要你先交钱的，一律不交&quot;, avoid: &quot;一分钱不交，立刻停手，必要时报警咨询&quot;,
-          intro: [&quot;投资平台显示你赚了不少，你点提现&quot;, &quot;刷单 App 里佣金攒了几千，提不出来&quot;, &quot;收到「中奖」通知，说领奖要先交手续费&quot;, &quot;贷款平台说放款之前先交保证金&quot;, &quot;一笔理财到期，提现时被卡住了&quot;, &quot;兼职平台结算时，弹出一个交费提示&quot;],
-          say: [&quot;提现要先交 20% 的个人所得税&quot;, &quot;账户冻结了，交一笔解冻费就能提&quot;, &quot;交一笔保证金，马上全额到账&quot;, &quot;这是最后一笔费用，交完就放款&quot;, &quot;手续费没法从余额里扣，必须另外转&quot;, &quot;别人都交了，就差你了&quot;],
-          lose: [&quot;交了「税费」又要「保证金」，连交四笔还是提不出来&quot;, &quot;为了解冻又投进去两万，平台随后关闭&quot;, &quot;手续费交完，对方把「客服」账号注销了&quot;, &quot;借了网贷交解冻费，旧坑没出又添新债&quot;, &quot;前后交出去的费用，比要提的钱还多&quot;],
-          flaw: [&quot;正规平台提现从不预收费——有费用直接从余额扣&quot;, &quot;费用名目一个接一个，永远交不完&quot;, &quot;账户里的「余额」只是后台数字，本来就不存在&quot;, &quot;催你借钱交费，是怕你停下来想明白&quot;, &quot;交费只会让你亏得更多，一笔都别交&quot;],
-          sayFlaw: [&quot;提现先交税——正规平台有费用直接从余额扣，不让你另外转&quot;, &quot;交解冻费就能提——费用名目一个接一个，永远交不完&quot;, &quot;交保证金全额到账——账户里的「余额」只是后台数字&quot;, &quot;「最后一笔费用」——交完这笔还有下一笔等着你&quot;, &quot;「没法从余额扣」——真平台都能扣，不能扣的是因为余额是假的&quot;, &quot;「别人都交了」——催你借钱交费，是怕你停下来想明白&quot;],
-          bad: [&quot;先把提现的税费交了，钱提出来再说&quot;, &quot;最后一笔费用了，交完马上就全额到账，钱就回来了&quot;, &quot;交一笔保证金把账户解冻，别再拖了&quot;] },
-        s13: { name: &quot;冒充公检法&quot;, avoid: &quot;公检法不会电话办案，先挂断打 110 或去派出所当面核实&quot;,
-          intro: [&quot;接到一个自称公安局的电话，说你涉嫌洗钱&quot;, &quot;收到一条「法院传票」的短信链接&quot;, &quot;对方自称检察官，说你的银行卡被冻结调查&quot;, &quot;电话那头报出你的姓名和身份证号后几位&quot;, &quot;自称「反诈中心」的人说你的账户有风险&quot;, &quot;对方发来一张带公章的「通缉令」图片&quot;],
-          say: [&quot;你的账户涉嫌洗钱，不配合调查就冻结全部资产&quot;, &quot;这件事要保密，不能告诉家里人&quot;, &quot;把钱转到安全账户，查清了就退回来&quot;, &quot;你先下载这个软件，我们远程给你做笔录&quot;, &quot;不接这个电话我们就上门抓人&quot;, &quot;点开链接填一下信息，核对是不是你本人&quot;],
-          lose: [&quot;把存款全转进所谓「安全账户」，对方随即失联&quot;, &quot;按「指导」操作了手机银行，钱被一笔笔转走&quot;, &quot;下载了远程控制软件，验证码被对方看走盗刷&quot;, &quot;借了网贷凑「保证金」，案件没了、债留下了&quot;, &quot;转完才想起打 110 核实，派出所说根本没有这个案子&quot;],
-          flaw: [&quot;公检法办案不会电话通知转账，更没有「安全账户」&quot;, &quot;让你保密、不许告诉家人——就是怕你被拦住&quot;, &quot;通缉令、逮捕令不会通过微信和短信发给你&quot;, &quot;真警察查案会让你去派出所当面配合，不搞远程笔录&quot;, &quot;报得出你的个人信息不代表是真警察，信息可能早就泄露了&quot;],
-          sayFlaw: [&quot;开口就是「涉嫌洗钱、冻结资产」吓唬你——真办案不靠电话施压转账&quot;, &quot;让你对家人保密——就是怕家里人拦住你、识破他&quot;, &quot;「安全账户」是假警察的标配话术，公检法从不让你转钱自证清白&quot;, &quot;远程做笔录还要装软件——是想远程操控你的手机转钱&quot;, &quot;威胁上门抓人是吓唬你别挂电话、别去核实&quot;, &quot;让你点链接填信息——是钓鱼页面，填完账号就被盗了&quot;],
-          bad: [&quot;先按他说的把钱转到安全账户配合调查，查清了就会原路退回来的&quot;, &quot;这件事要保密，别告诉家里人自己处理掉&quot;, &quot;点开链接填信息核对一下，看看是不是弄错人了&quot;] },
-        s14: { name: &quot;冒充客服退款 / 理赔&quot;, avoid: &quot;退款只走原购物平台和官方电话，点链接、装软件的全是假的&quot;,
-          intro: [&quot;接到自称电商客服的电话，说你买的商品有质量问题要退款&quot;, &quot;收到一条「快递丢失理赔」的短信&quot;, &quot;对方说你的会员自动续费了，要帮你取消&quot;, &quot;自称航空公司客服，说航班取消要给你退改签&quot;, &quot;网上买的东西迟迟不发货，「客服」主动联系你&quot;, &quot;收到「订单异常、双倍赔付」的通知&quot;],
-          say: [&quot;点这个链接填一下，就能双倍赔付到账&quot;, &quot;下载我们的售后 App，客服一步步指导你退款&quot;, &quot;先交一笔保证金，理赔款马上到账&quot;, &quot;把验证码告诉我，帮你取消自动续费&quot;, &quot;你的账户被冻结了，转一笔钱验证一下就能解&quot;, &quot;扫这个二维码，退款直接进你账户&quot;],
-          lose: [&quot;按「客服」指导操作，银行卡被一笔笔转走&quot;, &quot;为了「双倍赔付」先转了保证金，对方拉黑跑路&quot;, &quot;验证码告诉对方后，账户里的钱被盗刷&quot;, &quot;下载了假售后 App，手机被远程控制转走存款&quot;, &quot;退改签的钱没收到，反而被骗走了几万块&quot;],
-          flaw: [&quot;真客服退款走原路退回，不让你点链接、装软件&quot;, &quot;「双倍赔付、先交保证金」——赔钱还要先掏钱，假的&quot;, &quot;客服索要短信验证码——验证码就是你的钱袋子钥匙&quot;, &quot;陌生号码自称官方客服，官方电话根本对不上&quot;, &quot;让你扫码、转账「验证账户」——真退款从不需要你先转钱&quot;],
-          sayFlaw: [&quot;让你点链接填信息领「双倍赔付」——链接是钓鱼页，填完钱就没了&quot;, &quot;真退款不用装售后 App——装的是能远程操控你手机的假软件&quot;, &quot;理赔先交保证金——真理赔只会给你钱，不会先收你的钱&quot;, &quot;要你报验证码「取消续费」——验证码一给，他就能转走你的钱&quot;, &quot;「转钱验证解冻」是老套路——转过去的钱一分回不来&quot;, &quot;让你扫陌生二维码收款——扫的其实是付款码，钱往外走&quot;],
-          bad: [&quot;点这个链接填一下信息，双倍赔付马上就能到账，不要白不要了&quot;, &quot;把验证码告诉客服，让他帮我把自动续费取消掉就行&quot;, &quot;先交一笔保证金把理赔走完，理赔款马上就到账&quot;] },
-        s15: { name: &quot;AI 换脸冒充亲友&quot;, avoid: &quot;视频里亲友借钱，先挂断打他原电话、问一句只有你们知道的事&quot;,
-          intro: [&quot;「儿子」打来视频电话，说出事了急需用钱&quot;, &quot;老朋友发来一段语音，声音一模一样要借钱&quot;, &quot;视频里「老板」让你马上转一笔款&quot;, &quot;「女儿」在视频里哭，说被扣住了要交钱&quot;, &quot;亲戚用新号码发消息，说手机丢了换号了&quot;, &quot;视频通话里对方只露几秒脸就说信号不好&quot;],
-          say: [&quot;妈，我出车祸了，赶紧打钱过来&quot;, &quot;是我，手机坏了用同事的号，先转两万救急&quot;, &quot;这个项目马上要签约，先垫一笔款，晚点还你&quot;, &quot;别打我原来的电话，我在开会不方便接&quot;, &quot;视频你都看见我了，还能有假吗&quot;, &quot;就差这一笔了，半小时内必须到账&quot;],
-          lose: [&quot;视频里明明是「儿子」，转完钱打原号码一问，人家根本没事&quot;, &quot;声音一模一样借走了钱，事后才知道是 AI 克隆的&quot;, &quot;给「老板」垫了款，真老板说从没打过这个电话&quot;, &quot;对方催得急没来得及核实，钱进了陌生账户&quot;, &quot;新号码借的钱再也联系不上，亲戚本人毫不知情&quot;],
-          flaw: [&quot;现在的 AI 能克隆声音、换脸视频，看见脸听见声都不算数&quot;, &quot;「别打原来的电话」——就是怕你一核实就露馅&quot;, &quot;催得越急越可疑，骗子就是不给你核实的时间&quot;, &quot;换了新号码、新账号借钱，先按老方式联系本人确认&quot;, &quot;真亲友借钱不怕你核实，怕核实的都是假的&quot;],
-          sayFlaw: [&quot;「出车祸急需钱」是最常见的冒充话术——先打他原号码核实再说&quot;, &quot;「手机坏了换号借钱」——新号码加急用钱，先找本人原来的联系方式确认&quot;, &quot;视频里「老板」让你垫款——AI 换脸几秒就能做，先打电话跟真老板对一下&quot;, &quot;「别打原来的电话」——他怕的就是你打回去核实&quot;, &quot;「视频看见我了还能假」——现在换脸视频能实时合成，看见脸不算数&quot;, &quot;「半小时必须到账」——催这么急，就是不给你冷静核实的时间&quot;],
-          bad: [&quot;视频里都看见他的脸了、声音也一模一样，肯定是真的，先转过去&quot;, &quot;他说别打原电话不方便接，那就先转了再联系&quot;, &quot;声音一模一样肯定不会错，救急要紧先打钱&quot;] }
-      };
-      var SCAM_KEYS = [&quot;s1&quot;, &quot;s2&quot;, &quot;s3&quot;, &quot;s4&quot;, &quot;s5&quot;, &quot;s6&quot;, &quot;s7&quot;, &quot;s8&quot;, &quot;s9&quot;, &quot;s10&quot;, &quot;s11&quot;, &quot;s12&quot;, &quot;s13&quot;, &quot;s14&quot;, &quot;s15&quot;];
-      var GUARD_KEYS = [&quot;g1&quot;, &quot;g2&quot;, &quot;g3&quot;];
-      var BAD_ACTIONS = [&quot;先按对方说的交一笔钱，把账户解冻再说&quot;, &quot;下载对方发的 App，跟着客服一步步操作&quot;, &quot;借点钱加大投入，争取早点回本&quot;, &quot;先小额试一试，赚到钱就说明是真的&quot;, &quot;把短信验证码告诉客服，让他帮你处理&quot;, &quot;在群里看看，大家都投了，应该没问题&quot;, &quot;抓紧时间上车，错过这波行情就没了&quot;, &quot;钱先转过去，合同和发票后补就行&quot;];
-      var CONFUSE = { s1: [&quot;s6&quot;, &quot;s3&quot;], s6: [&quot;s1&quot;], s3: [&quot;s4&quot;, &quot;s1&quot;], s4: [&quot;s3&quot;], s5: [&quot;s12&quot;], s12: [&quot;s5&quot;] };
-      var CHEERS = [&quot;答对了！这就是防骗的直觉，继续保持。&quot;, &quot;对了！你已经能一眼看穿这类套路了。&quot;, &quot;答对了，眼很尖——骗子最怕你这种冷静的人。&quot;, &quot;完全正确。记住这个判断，实战里能省下一大笔钱。&quot;, &quot;对！遇事先停、先核实，你已经赢过大多数人了。&quot;];
-
-(function () {
-function hashStr(s) {
-var h = 2166136261;
-for (var i = 0; i &lt; s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619);}
-return h &gt;&gt;&gt; 0;
-}
-function makeRng(seed) {
-var a = (seed &gt;&gt;&gt; 0) || 1;
-return function () { a = (Math.imul(a, 1664525) + 1013904223) &gt;&gt;&gt; 0; return a / 4294967296;};
-}
-function pick(rng, arr) { return arr[Math.floor(rng() * arr.length)];}
-function shuffled(rng, arr) {
-var a = arr.slice();
-for (var i = a.length - 1; i &gt; 0; i--) { var j = Math.floor(rng() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t;}
-return a;
-}
-
-/* ---------- 案例库生成 ---------- */
-var caseCache = {};
-function buildCases(key) {
-if (caseCache[key]) return caseCache[key];
-var c = CASE_LIB[key];
-var rng = makeRng(hashStr(&quot;case-&quot; + key));
-var out = [], used = {}, guard = 0;
-while (out.length &lt; 54 &amp;&amp; guard &lt; 600) {
-guard++;
-var si = Math.floor(rng() * c.say.length);
-var cs = { intro: pick(rng, c.intro), say: c.say[si], lose: pick(rng, c.lose), flaw: (c.sayFlaw &amp;&amp; c.sayFlaw[si]) || pick(rng, c.flaw)};
-var sig = cs.intro + &quot;|&quot; + cs.say + &quot;|&quot; + cs.lose;
-if (used[sig]) continue;
-used[sig] = 1;
-out.push(cs);
-}
-caseCache[key] = out;
-return out;
-}
-function buildCaseLib(key) {
-var cases = buildCases(key);
-var idx = 0;
-var wrap = document.createElement(&quot;div&quot;);
-wrap.className = &quot;case-lib&quot;;
-var head = document.createElement(&quot;h4&quot;);
-head.textContent = &quot;情景案例库&quot;;
-var sub = document.createElement(&quot;p&quot;);
-sub.className = &quot;cl-sub&quot;;
-sub.textContent = &quot;共 &quot; + cases.length + &quot; 个情景案例，以真实骗局手法为蓝本编写。看多了，骗子一开口，你就知道他下一步要干什么。&quot;;
-var box = document.createElement(&quot;div&quot;);
-box.className = &quot;case-box&quot;;
-var pager = document.createElement(&quot;div&quot;);
-pager.className = &quot;pager&quot;;
-var prev = document.createElement(&quot;button&quot;);
-prev.type = &quot;button&quot;; prev.className = &quot;pager-btn&quot;; prev.textContent = &quot;‹ 上一个&quot;;
-var info = document.createElement(&quot;span&quot;);
-info.className = &quot;pager-info&quot;;
-var next = document.createElement(&quot;button&quot;);
-next.type = &quot;button&quot;; next.className = &quot;pager-btn&quot;; next.textContent = &quot;下一个 ›&quot;;
-pager.appendChild(prev); pager.appendChild(info); pager.appendChild(next);
-wrap.appendChild(head); wrap.appendChild(sub); wrap.appendChild(box); wrap.appendChild(pager);
-function render() {
-var cs = cases[idx];
-box.innerHTML = &quot;&quot;;
-var rows = [[&quot;情景&quot;, cs.intro], [&quot;骗子怎么说&quot;, &quot;「&quot; + cs.say + &quot;」&quot;], [&quot;钱怎么没的&quot;, cs.lose], [&quot;哪里露馅&quot;, cs.flaw]];
-for (var i = 0; i &lt; rows.length; i++) {
-var d = document.createElement(&quot;div&quot;);
-d.className = &quot;case-row&quot; + (i === 3? &quot; flaw-row&quot;: &quot;&quot;);
-var l = document.createElement(&quot;span&quot;);
-l.className = &quot;cr-label&quot;; l.textContent = rows[i][0];
-var p = document.createElement(&quot;p&quot;);
-p.textContent = rows[i][1];
-d.appendChild(l); d.appendChild(p); box.appendChild(d);
-}
-info.textContent = &quot;第 &quot; + (idx + 1) + &quot; / &quot; + cases.length + &quot; 个&quot;;
-prev.disabled = idx === 0;
-next.disabled = idx === cases.length - 1;
-}
-prev.addEventListener(&quot;click&quot;, function () { if (idx &gt; 0) { idx--; render();}});
-next.addEventListener(&quot;click&quot;, function () { if (idx &lt; cases.length - 1) { idx++; render();}});
-render();
-return wrap;
-}
-
-/* ---------- 弹窗 ---------- */
-var backdrop = document.getElementById(&quot;modalBackdrop&quot;);
-var modalTitle = document.getElementById(&quot;modalTitle&quot;);
-var modalBody = document.getElementById(&quot;modalBody&quot;);
-var closeBtn = document.getElementById(&quot;modalClose&quot;);
-var lastCard = null;
-var SEEN_KEY = &quot;rxzs-seen-v1&quot;;
-function loadSeen() { try { var a = JSON.parse(localStorage.getItem(SEEN_KEY) || &quot;[]&quot;); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-function refreshSeen() {
-var seen = loadSeen(); var n = 0;
-var all = document.querySelectorAll(&quot;.card[data-cat]&quot;);
-for (var i = 0; i &lt; all.length; i++) {
-var c = all[i]; var k = c.getAttribute(&quot;data-cat&quot;);
-if (k &amp;&amp; k.charAt(0) === &quot;s&quot; &amp;&amp; seen.indexOf(k) &gt;= 0) { n++; if (!c.querySelector(&quot;.seen-tag&quot;)) { var tg = document.createElement(&quot;span&quot;); tg.className = &quot;seen-tag&quot;; tg.textContent = &quot;已看 ✓&quot;; var host = c.querySelector(&quot;.toggle&quot;); if (host) host.appendChild(tg); } }
-}
-var total = 0;
-for (var j2 = 0; j2 &lt; all.length; j2++) { var k2 = all[j2].getAttribute(&quot;data-cat&quot;); if (k2 &amp;&amp; k2.charAt(0) === &quot;s&quot;) total++; }
-var sc = document.querySelector(&quot;#scamToggle .sec-count&quot;);
-if (sc) sc.textContent = &quot;已看 &quot; + n + &quot; / &quot; + total;
-}
-function markSeen(k) { if (!k || k.charAt(0) !== &quot;s&quot;) return; var seen = loadSeen(); if (seen.indexOf(k) &lt; 0) { seen.push(k); try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (e) {} } refreshSeen(); }
-
-function openModal(card) {
-var source = card.querySelector(&quot;.detail-source&quot;);
-if (!source) return;
-lastCard = card;
-modalTitle.textContent = card.getAttribute(&quot;data-title&quot;) || &quot;&quot;;
-modalBody.innerHTML = source.innerHTML;
-var key = card.getAttribute(&quot;data-cat&quot;);
-markSeen(key);
-if (key &amp;&amp; CASE_LIB[key]) modalBody.appendChild(buildCaseLib(key));
-modalBody.scrollTop = 0;
-backdrop.classList.add(&quot;show&quot;);
-document.body.classList.add(&quot;locked&quot;);
-closeBtn.focus();
-}
-function closeModal() {
-backdrop.classList.remove(&quot;show&quot;);
-document.body.classList.remove(&quot;locked&quot;);
-modalBody.innerHTML = &quot;&quot;;
-if (lastCard) lastCard.focus();
-}
-var cards = document.querySelectorAll(&quot;.card&quot;);
-for (var i = 0; i &lt; cards.length; i++) {
-(function (card) { card.addEventListener(&quot;click&quot;, function () { openModal(card);});})(cards[i]);
-}
-refreshSeen();
-closeBtn.addEventListener(&quot;click&quot;, closeModal);
-backdrop.addEventListener(&quot;click&quot;, function (e) { if (e.target === backdrop) closeModal();});
-
-/* ---------- 大区块折叠 ---------- */
-function bindSectionToggle(btnId, bodyId) {
-var btn = document.getElementById(btnId);
-var body = document.getElementById(bodyId);
-if (!btn || !body) return;
-btn.addEventListener(&quot;click&quot;, function () {
-var open = body.hidden;
-body.hidden = !open;
-btn.classList.toggle(&quot;open&quot;, open);
-btn.setAttribute(&quot;aria-expanded&quot;, open? &quot;true&quot;: &quot;false&quot;);
-});
-}
-bindSectionToggle(&quot;scamToggle&quot;, &quot;scamBody&quot;);
-bindSectionToggle(&quot;guardToggle&quot;, &quot;guardBody&quot;);
-
-document.addEventListener(&quot;keydown&quot;, function (e) {
-if (e.key!== &quot;Escape&quot;) return;
-if (backdrop.classList.contains(&quot;show&quot;)) closeModal();
-if (examBackdrop.classList.contains(&quot;show&quot;)) closeExam();
-});
-
-/* ---------- 复制提问模板 ---------- */
-var copyBtn = document.getElementById(&quot;copyTemplate&quot;);
-var templateEl = document.getElementById(&quot;askTemplate&quot;);
-if (copyBtn &amp;&amp; templateEl) {
-copyBtn.addEventListener(&quot;click&quot;, function () {
-var text = templateEl.textContent.replace(/\s+/g, &quot; &quot;).replace(/^\s+|\s+$/g, &quot;&quot;);
-function done() {
-copyBtn.textContent = &quot;已复制，去问 AI 吧&quot;;
-setTimeout(function () { copyBtn.textContent = &quot;复制这句话&quot;;}, 2000);
-}
-function fallback() {
-var ta = document.createElement(&quot;textarea&quot;);
-ta.value = text; ta.style.position = &quot;fixed&quot;; ta.style.opacity = &quot;0&quot;;
-document.body.appendChild(ta); ta.select();
-try { document.execCommand(&quot;copy&quot;); done();} catch (err) {}
-document.body.removeChild(ta);
-}
-if (navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
-navigator.clipboard.writeText(text).then(done, fallback);
-} else { fallback();}
-});
-}
-
-/* ---------- 模拟考试 ---------- */
-var LS_KEY = &quot;rxzs-exam-v1&quot;;
-var statusEl = document.getElementById(&quot;examStatus&quot;);
-var startBtn = document.getElementById(&quot;examStart&quot;);
-var quizBox = document.getElementById(&quot;quizBox&quot;);
-var resultBox = document.getElementById(&quot;resultBox&quot;);
-var qProg = document.getElementById(&quot;qProg&quot;);
-var qScene = document.getElementById(&quot;qScene&quot;);
-var qText = document.getElementById(&quot;qText&quot;);
-var qOpts = document.getElementById(&quot;qOpts&quot;);
-var qFeed = document.getElementById(&quot;qFeed&quot;);
-var qNext = document.getElementById(&quot;qNext&quot;);
-var scoreText = document.getElementById(&quot;scoreText&quot;);
-var scoreComment = document.getElementById(&quot;scoreComment&quot;);
-var wrongWrap = document.getElementById(&quot;wrongWrap&quot;);
-var wrongList = document.getElementById(&quot;wrongList&quot;);
-var examBackdrop = document.getElementById(&quot;examBackdrop&quot;);
-var examCloseBtn = document.getElementById(&quot;examClose&quot;);
-var examBody = document.getElementById(&quot;examBody&quot;);
-var state = null;
-var curBuilt = null;
-
-function openExam() {
-examBackdrop.classList.add(&quot;show&quot;);
-document.body.classList.add(&quot;locked&quot;);
-examBody.scrollTop = 0;
-examCloseBtn.focus();
-}
-function closeExam() {
-examBackdrop.classList.remove(&quot;show&quot;);
-document.body.classList.remove(&quot;locked&quot;);
-refreshHome();
-startBtn.focus();
-}
-examCloseBtn.addEventListener(&quot;click&quot;, closeExam);
-examBackdrop.addEventListener(&quot;click&quot;, function (e) { if (e.target === examBackdrop) closeExam();});
-
-function todayStr() {
-var d = new Date();
-function p(n) { return (n &lt; 10? &quot;0&quot;: &quot;&quot;) + n;}
-return d.getFullYear() + &quot;-&quot; + p(d.getMonth() + 1) + &quot;-&quot; + p(d.getDate());
-}
-function loadState() {
-try {
-var raw = localStorage.getItem(LS_KEY);
-if (!raw) return null;
-var s = JSON.parse(raw);
-if (!s || s.date!== todayStr() ||!s.qs || s.qs.length!== 20) return null;
-return s;
-} catch (e) { return null;}
-}
-function saveState() {
-try { localStorage.setItem(LS_KEY, JSON.stringify(state));} catch (e) {}
-}
-function genQuestions() {
-var rng = makeRng(hashStr(&quot;exam-&quot; + todayStr()));
-var keys = SCAM_KEYS.concat(GUARD_KEYS);
-var perKey = {};
-for (var a = 0; a &lt; keys.length; a++) {
-var cs = buildCases(keys[a]);
-var idxs = [];
-for (var b = 0; b &lt; cs.length; b++) idxs.push(b);
-perKey[keys[a]] = shuffled(rng, idxs);
-}
-var order = shuffled(rng, keys);
-var qs = [], seenScene = {}, cnt = {};
-for (var round = 0; round &lt; 2 &amp;&amp; qs.length &lt; 20; round++) {
-for (var o = 0; o &lt; order.length &amp;&amp; qs.length &lt; 20; o++) {
-var k = order[o];
-if ((cnt[k] || 0) &gt;= 2) continue;
-var list = perKey[k];
-for (var t = 0; t &lt; list.length; t++) {
-var cs2 = buildCases(k)[list[t]];
-var sig = cs2.intro + &quot;|&quot; + cs2.say;
-if (seenScene[sig]) continue;
-seenScene[sig] = 1;
-cnt[k] = (cnt[k] || 0) + 1;
-qs.push({ k: k, ci: list[t], type: qs.length % 2 === 0? &quot;type&quot;: &quot;act&quot;});
-break;
-}
-}
-}
-return qs;
-}
-function buildQuestion(q) {
-var c = CASE_LIB[q.k];
-var cs = buildCases(q.k)[q.ci];
-var scene = cs.intro + &quot;。对方说：「&quot; + cs.say + &quot;」&quot;;
-var opts, correctText, qtext;
-if (q.type === &quot;type&quot;) {
-if (GUARD_KEYS.indexOf(q.k) &gt;= 0) {
-qtext = &quot;这个情景主要违反了「新人三不」的哪一条？&quot;;
-var others = shuffled(makeRng(hashStr(&quot;g&quot; + q.k + q.ci)), GUARD_KEYS.filter(function (x) { return x!== q.k;}));
-opts = [c.name];
-for (var i = 0; i &lt; others.length; i++) opts.push(CASE_LIB[others[i]].name);
-opts.push(&quot;没有违反，正常操作&quot;);
-correctText = c.name;
-} else {
-qtext = &quot;这属于哪一种骗局 / 坑？&quot;;
-var ban = CONFUSE[q.k] || [];
-var others2 = shuffled(makeRng(hashStr(&quot;s&quot; + q.k + q.ci)), SCAM_KEYS.filter(function (x) { return x!== q.k &amp;&amp; ban.indexOf(x) &lt; 0;})).slice(0, 3);
-opts = [c.name];
-for (var j = 0; j &lt; others2.length; j++) opts.push(CASE_LIB[others2[j]].name);
-correctText = c.name;
-}
-} else {
-qtext = &quot;遇到这种情况，正确的做法是？&quot;;
-var badPool = (c.bad &amp;&amp; c.bad.length &gt;= 3)? c.bad: BAD_ACTIONS;
-var bads = shuffled(makeRng(hashStr(&quot;a&quot; + q.k + q.ci)), badPool).slice(0, 3);
-opts = [c.avoid].concat(bads);
-correctText = c.avoid;
-}
-opts = shuffled(makeRng(hashStr(&quot;sh&quot; + q.k + q.ci + q.type)), opts);
-return { scene: scene, qtext: qtext, opts: opts, correct: opts.indexOf(correctText), correctText: correctText, name: c.name, avoid: c.avoid, flaw: cs.flaw};
-}
-function scoreSoFar(upto) {
-var n = 0;
-for (var i = 0; i &lt; upto; i++) if (state.ans[i] &amp;&amp; state.ans[i].ok) n++;
-return n;
-}
-function answeredCount() {
-var n = 0;
-for (var i = 0; i &lt; state.ans.length; i++) if (state.ans[i]) n++;
-return n;
-}
-function showQuestion(i) {
-state.cur = i;
-var q = state.qs[i];
-curBuilt = buildQuestion(q);
-examBody.scrollTop = 0;
-quizBox.hidden = false;
-resultBox.hidden = true;
-startBtn.style.display = &quot;none&quot;;
-qProg.textContent = &quot;第 &quot; + (i + 1) + &quot; 题 / 共 20 题 · 目前答对 &quot; + scoreSoFar(i) + &quot; 题&quot;;
-qScene.textContent = curBuilt.scene;
-qText.textContent = curBuilt.qtext;
-qFeed.className = &quot;q-feed&quot;; qFeed.innerHTML = &quot;&quot;;
-qNext.className = &quot;q-next&quot;;
-qOpts.innerHTML = &quot;&quot;;
-var letters = [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;];
-curBuilt.opts.forEach(function (opt, idx) {
-var b = document.createElement(&quot;button&quot;);
-b.type = &quot;button&quot;; b.className = &quot;q-opt&quot;;
-b.textContent = letters[idx] + &quot;. &quot; + opt;
-b.addEventListener(&quot;click&quot;, function () { answer(idx, b);});
-qOpts.appendChild(b);
-});
-}
-function answer(idx, btn) {
-var i = state.cur;
-var ok = idx === curBuilt.correct;
-var letters2 = [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;];
-var correctLabel = letters2[curBuilt.correct] + &quot;. &quot; + curBuilt.correctText;
-var expl;
-if (ok) {
-expl = CHEERS[(i + state.qs[i].ci) % CHEERS.length] + &quot;正确答案正是 &quot; + correctLabel + &quot;。这道题对应的是，露馅点正是：&quot; + curBuilt.flaw + &quot;。记住这一条，实战遇到同样的开场白，先停手核实。&quot;;
-} else if (state.qs[i].type === &quot;type&quot;) {
-expl = &quot;正确答案是 &quot; + correctLabel + &quot;。判断依据是它的露馅点：&quot; + curBuilt.flaw + &quot;。这类情况的正确做法：&quot; + curBuilt.avoid + &quot;。骗子的开场白花样很多，但露馅点就那么几个，抓住露馅点比记话术管用。&quot;;
-} else {
-expl = &quot;正确答案是 &quot; + correctLabel + &quot;。你选的做法正中骗子下怀——这类骗局就等着你继续转钱、下载 App、借钱加仓，越急着翻本亏得越多。正确做法：&quot; + curBuilt.avoid + &quot;。这道题对应的是，露馅点：&quot; + curBuilt.flaw + &quot;。&quot;;
-}
-state.ans[i] = { pick: idx, ok: ok, correctText: curBuilt.correctText, correctLabel: correctLabel, expl: expl, scene: curBuilt.scene, name: curBuilt.name};
-saveState();
-var btns = qOpts.querySelectorAll(&quot;.q-opt&quot;);
-for (var j = 0; j &lt; btns.length; j++) {
-btns[j].disabled = true;
-if (j === curBuilt.correct) btns[j].classList.add(&quot;correct&quot;);
-}
-if (!ok) btn.classList.add(&quot;wrong&quot;);
-qFeed.className = &quot;q-feed show &quot; + (ok? &quot;good&quot;: &quot;bad&quot;);
-qFeed.innerHTML = &quot;&quot;;
-var t = document.createElement(&quot;span&quot;);
-t.className = &quot;qf-title&quot;;
-t.textContent = ok? &quot;✓ 答对了&quot;: &quot;✕ 答错了，听讲解&quot;;
-var body = document.createElement(&quot;span&quot;);
-body.textContent = expl;
-qFeed.appendChild(t); qFeed.appendChild(body);
-qNext.textContent = i === 19? &quot;查看成绩&quot;: &quot;下一题&quot;;
-qNext.className = &quot;q-next show&quot;;
-qProg.textContent = &quot;第 &quot; + (i + 1) + &quot; 题 / 共 20 题 · 目前答对 &quot; + scoreSoFar(20) + &quot; 题&quot;;
-}
-qNext.addEventListener(&quot;click&quot;, function () {
-if (state.cur &gt;= 19) {
-state.done = true;
-saveState();
-showResult();
-} else {
-showQuestion(state.cur + 1);
-}
-});
-function commentFor(score) {
-if (score === 20) return &quot;满分！骗子见了你都要绕道走。把这套判断教给家里人，他们也能少踩坑。&quot;;
-if (score &gt;= 16) return &quot;很强了。绝大多数骗局你都能一眼看穿，错的那几道看完回顾就补上了。&quot;;
-if (score &gt;= 12) return &quot;过关。常见的套路你基本能认出来，错题里那几类要多留个心眼。&quot;;
-if (score &gt;= 8) return &quot;有点悬。骗子最爱找的就是「好像懂一点」的新人，把错题回顾认真看完，明天再战。&quot;;
-return &quot;先别急着投任何钱。把上面的案例库翻一翻，尤其是错题对应的那几类，明天再来考一次。&quot;;
-}
-function showResult() {
-quizBox.hidden = true;
-startBtn.style.display = &quot;none&quot;;
-resultBox.hidden = false;
-var score = scoreSoFar(20);
-statusEl.innerHTML = &quot;今日考试已完成，明天再来——题目会换一套新的。&quot;;
-scoreText.textContent = &quot;得分：&quot; + score + &quot; / 20&quot;;
-scoreComment.textContent = commentFor(score);
-wrongList.innerHTML = &quot;&quot;;
-var wrongIdx = [];
-for (var i = 0; i &lt; 20; i++) if (state.ans[i] &amp;&amp;!state.ans[i].ok) wrongIdx.push(i);
-if (wrongIdx.length === 0) {
-wrongWrap.style.display = &quot;none&quot;;
-} else {
-wrongWrap.style.display = &quot;&quot;;
-wrongIdx.forEach(function (i) {
-var a = state.ans[i];
-var d = document.createElement(&quot;div&quot;);
-d.className = &quot;wrong-item&quot;;
-var title = document.createElement(&quot;span&quot;);
-title.className = &quot;w-title&quot;;
-title.textContent = &quot;第 &quot; + (i + 1) + &quot; 题 · &quot;;
-var sceneP = document.createElement(&quot;div&quot;);
-sceneP.textContent = &quot;情景：&quot; + a.scene;
-var ansP = document.createElement(&quot;div&quot;);
-var strong = document.createElement(&quot;strong&quot;);
-strong.textContent = &quot;正确答案：&quot; + (a.correctLabel || a.correctText);
-ansP.appendChild(strong);
-var explP = document.createElement(&quot;div&quot;);
-var explTxt = a.expl || &quot;&quot;;
-if (explTxt.indexOf(&quot;正确答案是 &quot;) === 0) { var dot = explTxt.indexOf(&quot;。&quot;); if (dot &gt;= 0) explTxt = explTxt.slice(dot + 1);}
-explP.textContent = explTxt;
-d.appendChild(title); d.appendChild(sceneP); d.appendChild(ansP); d.appendChild(explP);
-wrongList.appendChild(d);
-});
-}
-}
-function refreshHome() {
-state = loadState();
-quizBox.hidden = true;
-resultBox.hidden = true;
-startBtn.style.display = &quot;&quot;;
-if (!state) {
-statusEl.textContent = &quot;今天的 20 道题还没做，抽几分钟考一考，看看你能得多少分。&quot;;
-startBtn.textContent = &quot;开始考试&quot;;
-return;
-}
-if (state.done) {
-statusEl.innerHTML = &quot;今日考试已完成，得分 &lt;strong&gt;&quot; + scoreSoFar(20) + &quot; / 20&lt;/strong&gt;。明天再来，题目会换一套新的。&quot;;
-startBtn.textContent = &quot;查看今日成绩&quot;;
-return;
-}
-statusEl.innerHTML = &quot;今日考试进行中：已答 &lt;strong&gt;&quot; + answeredCount() + &quot; / 20&lt;/strong&gt; 题，接着做完它。&quot;;
-startBtn.textContent = &quot;继续答题&quot;;
-}
-startBtn.addEventListener(&quot;click&quot;, function () {
-if (!state) {
-state = { date: todayStr(), qs: genQuestions(), ans: [], cur: 0, done: false};
-saveState();
-}
-openExam();
-if (state.done) showResult();
-else showQuestion(state.cur || 0);
-});
-refreshHome();
-})();
-
+      renderAll();
+    })();
     &lt;/script&gt;
   
 &lt;script&gt;
-/* v17 glue: report exam completion to parent app. */
+/* v17 glue: sync member state with parent app (postMessage). */
 (function(){
-  function todayStr(){ var d = new Date(); function p(n){ return (n &lt; 10 ? &quot;0&quot; : &quot;&quot;) + n; } return d.getFullYear() + &quot;-&quot; + p(d.getMonth() + 1) + &quot;-&quot; + p(d.getDate()); }
-  function check(){
-    try{
-      var s = JSON.parse(localStorage.getItem(&quot;rxzs-exam-v1&quot;) || &quot;null&quot;);
-      var done = !!(s &amp;&amp; s.date === todayStr() &amp;&amp; s.done);
-      parent.postMessage({type:&quot;hy-exam-status&quot;, done:done}, &quot;*&quot;);
-      if (done){
-        var flag = &quot;hy-exam-reported-&quot; + todayStr();
-        if (!localStorage.getItem(flag)){
-          localStorage.setItem(flag, &quot;1&quot;);
-          var correct = 0; (s.ans || []).forEach(function(a){ if (a &amp;&amp; a.ok) correct++; });
-          parent.postMessage({type:&quot;hy-exam-complete&quot;, correct:correct}, &quot;*&quot;);
-        }
-      }
-    }catch(e){}
-  }
-  check(); setInterval(check, 2000);
+  var LS = &quot;wo-de-yang-ban-v4&quot;;
+  function readState(){ try{ return JSON.parse(localStorage.getItem(LS) || &quot;null&quot;); }catch(e){ return null; } }
+  var origSet = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(k, v){
+    origSet(k, v);
+    if (k === LS){
+      try{ var s = JSON.parse(v); parent.postMessage({type:&quot;hy-member&quot;, vipUntil:s.vipUntil||0, redUntil:s.redUntil||0, points:s.points||0, growth:s.growth||0, nickname:s.nickname||&quot;&quot;, avatarMode:s.avatarMode||&quot;preset&quot;, avatarImg:s.avatarImg||&quot;&quot;, avatarChar:(s.equipped&amp;&amp;s.equipped.charImg)||&quot;&quot;, displayTitle:s.displayTitle||&quot;&quot;}, &quot;*&quot;); }catch(e){}
+    }
+  };
+  function showApp(){ var lv = document.getElementById(&quot;loginView&quot;), av = document.getElementById(&quot;appView&quot;); if (lv) lv.hidden = true; if (av) av.hidden = false; }
   window.addEventListener(&quot;message&quot;, function(e){
     var d = e.data || {};
     if (d.type === &quot;hy-theme&quot;){ document.documentElement.setAttribute(&quot;data-theme&quot;, d.dark ? &quot;dark&quot; : &quot;light&quot;); document.documentElement.style.colorScheme = d.dark ? &quot;dark&quot; : &quot;light&quot;; }
-    if (d.type === &quot;hy-start-exam&quot;){
-      var sec = document.getElementById(&quot;examSection&quot;);
-      if (sec) sec.scrollIntoView({ block: &quot;center&quot; });
-      var btn = document.getElementById(&quot;examStart&quot;);
-      if (btn) setTimeout(function(){ btn.click(); }, 250);
+    if (d.type === &quot;hy-show-app&quot;){ showApp(); }
+    if (d.type === &quot;hy-open-medals&quot;){ showApp(); var mb = document.querySelector(&quot;[data-go=\&quot;viewMedals\&quot;]&quot;); if (mb) mb.click(); }
+    if (d.type === &quot;hy-sync&quot;){
+      var s = readState() || {};
+      var changed = false;
+      [&quot;vipUntil&quot;,&quot;redUntil&quot;,&quot;points&quot;,&quot;growth&quot;].forEach(function(f){ if (typeof d[f] === &quot;number&quot; &amp;&amp; s[f] !== d[f]){ s[f] = d[f]; changed = true; } });
+      if (d.nickname &amp;&amp; (!s.nickname || s.nickname === &quot;鹰友小明&quot;) &amp;&amp; s.nickname !== d.nickname){ s.nickname = d.nickname; changed = true; }
+      try{ origSet(LS, JSON.stringify(s)); }catch(e){}
+      try{ origSet(&quot;hongying-stats-v1&quot;, JSON.stringify(d.stats || {})); }catch(e){}
+      try{ var qd=document.getElementById(&quot;statQuizDays&quot;), op=document.getElementById(&quot;statOpens&quot;); if(qd&amp;&amp;d.stats) qd.textContent=(Number(d.stats.quizDays)||0)+&quot; 天&quot;; if(op&amp;&amp;d.stats) op.textContent=(Number(d.stats.opens)||0)+&quot; 次&quot;; }catch(e){}
+      try{ origSet(&quot;hongying-founder&quot;, d.founder ? &quot;1&quot; : &quot;0&quot;); }catch(e){}
+      showApp();
+      if (changed) location.reload();
     }
   });
+  try{ parent.postMessage({type:&quot;hy-mine-ready&quot;}, &quot;*&quot;); }catch(e){}
+})();
+&lt;/script&gt;
+&lt;script&gt;
+(function(){
+  var CUR_CODE=52;
+  var VER_URL=&quot;https://wenzi520777.dpdns.org/hongying/version.json&quot;;
+  var APK_URL=&quot;https://wenzi520777.dpdns.org/hongying/hongying.apk&quot;;
+  var LS_LAST=&quot;hongying-ver-lastcheck&quot;;
+  var LS_LATEST=&quot;hongying-ver-latest&quot;;
+  var WEEK=7*86400000;
+  var badge=document.getElementById(&quot;verBadge&quot;), latest=document.getElementById(&quot;verLatest&quot;),
+      notes=document.getElementById(&quot;verNotes&quot;), btn=document.getElementById(&quot;verBtn&quot;);
+  if(!latest) return;
+  function showLatest(){ latest.textContent=&quot;已是最新版&quot;; badge.hidden=true; btn.hidden=true; }
+  function showOffline(){ latest.textContent=&quot;暂时连不上更新服务器&quot;; }
+  function apply(d){
+    if(!d || typeof d.versionCode!==&quot;number&quot;){ showLatest(); return; }
+    try{ localStorage.setItem(LS_LATEST, JSON.stringify(d)); }catch(e){}
+    if(d.versionCode&gt;CUR_CODE){
+      badge.hidden=false;
+      latest.textContent=&quot;最新版本 v&quot;+(d.versionName||&quot;&quot;)+&quot;（&quot;+d.versionCode+&quot;）&quot;;
+      if(d.notes){ notes.textContent=d.notes; notes.hidden=false; }
+      btn.textContent=&quot;下载更新&quot;+(d.sizeMB?&quot;（&quot;+d.sizeMB+&quot;MB）&quot;:&quot;&quot;);
+      btn.hidden=false;
+      btn.onclick=function(){ location.href=d.url||APK_URL; };
+    } else { showLatest(); }
+  }
+  function timeout(p,ms){ return Promise.race([p,new Promise(function(_,rej){ setTimeout(function(){ rej(new Error(&quot;timeout&quot;)); },ms); })]); }
+  var __verBusy = false;
+  function checkVer(manual){
+    if(__verBusy) return;
+    __verBusy = true;
+    if(manual) latest.textContent=&quot;检查中…&quot;;
+    try{
+      var p;
+      if(window.parent &amp;&amp; window.parent!==window &amp;&amp; typeof window.parent.fetchJSON===&quot;function&quot;){
+        p=window.parent.fetchJSON(VER_URL, 8000);
+      } else {
+        p=fetch(VER_URL).then(function(r){ if(!r.ok) throw new Error(&quot;http&quot;); return r.json(); });
+      }
+      timeout(p,9000).then(function(d){ __verBusy = false; try{ localStorage.setItem(LS_LAST, String(Date.now())); }catch(e){} apply(d); }).catch(function(){ __verBusy = false; if(manual) showOffline(); else showLatest(); });
+    }catch(e){ __verBusy = false; if(manual) showOffline(); else showLatest(); }
+  }
+  /* 启动时：先按上次结果显示徽章；距上次检查满 7 天才自动查（打开页面不查，点卡手动随时查） */
+  (function(){
+    try{
+      var d=JSON.parse(localStorage.getItem(LS_LATEST)||&quot;null&quot;);
+      if(d &amp;&amp; typeof d.versionCode===&quot;number&quot; &amp;&amp; d.versionCode&gt;CUR_CODE) apply(d);
+    }catch(e){}
+    var last=0;
+    try{ last=parseInt(localStorage.getItem(LS_LAST)||&quot;0&quot;,10)||0; }catch(e){}
+    if(Date.now()-last&gt;=WEEK) checkVer(false);
+  })();
+  var card=document.getElementById(&quot;verCard&quot;);
+  if(card) card.addEventListener(&quot;click&quot;, function(e){ if(e.target!==btn) checkVer(true); });
+})();
+&lt;/script&gt;
+&lt;style&gt;
+/* v1.0.0.48 弹窗改全屏页 */
+.modal-overlay{align-items:stretch;justify-content:stretch}
+.modal-panel{max-width:none;max-height:none;background:var(--bg)}
+.overlay{align-items:stretch;justify-content:stretch;padding:0}
+.sheet{max-width:none;max-height:none;border-radius:0;border:0}
+@media (min-width:560px){ .modal-overlay{align-items:stretch;padding:0} .modal-panel{max-height:none} }
+&lt;/style&gt;
+&lt;script&gt;
+(function(){
+  function hyOpen(){
+    var ov = document.getElementById(&quot;overlay&quot;);
+    if (ov &amp;&amp; ov.classList.contains(&quot;open&quot;)) return true;
+    var ids = [&quot;modalQQ&quot;, &quot;modalMedals&quot;, &quot;modalShop&quot;];
+    for (var i = 0; i &lt; ids.length; i++){ var m = document.getElementById(ids[i]); if (m &amp;&amp; !m.hidden) return true; }
+    return false;
+  }
+  function hyNotify(){ try{ parent.postMessage({type:&quot;hy-popup&quot;, open: hyOpen()}, &quot;*&quot;); }catch(e){} }
+  window.__hongyingBack = function(){
+    var ov = document.getElementById(&quot;overlay&quot;);
+    if (ov &amp;&amp; ov.classList.contains(&quot;open&quot;)){ var dc = ov.querySelector(&quot;[data-close]&quot;); if (dc) dc.click(); else ov.dispatchEvent(new MouseEvent(&quot;click&quot;, {bubbles:true})); hyNotify(); return true; }
+    var ids = [&quot;modalQQ&quot;, &quot;modalMedals&quot;, &quot;modalShop&quot;];
+    for (var i = 0; i &lt; ids.length; i++){ var m = document.getElementById(ids[i]); if (m &amp;&amp; !m.hidden){ var x = m.querySelector(&quot;[data-close-modal]&quot;); if (x) x.click(); else { m.hidden = true; document.body.classList.remove(&quot;modal-open&quot;); } hyNotify(); return true; } }
+    return false;
+  };
+  if (window.MutationObserver){
+    var mo = new MutationObserver(hyNotify);
+    [&quot;overlay&quot;, &quot;modalQQ&quot;, &quot;modalMedals&quot;, &quot;modalShop&quot;].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) mo.observe(el, {attributes:true, attributeFilter:[&quot;class&quot;, &quot;hidden&quot;]});
+    });
+  }
 })();
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
 "></iframe></section>
 
-  <section id="page-lock" class="hidden"><div class="card lockcard"><div class="lock-ico">🔒</div><h3>VIP 已到期</h3><p class="muted">完成今日答题（入市第一课），即可恢复 7 天 VIP 使用时间。</p><button class="btn primary" id="lock-go-quiz" type="button">去答题恢复 VIP</button></div></section>
+  <section id="page-lesson" class="hidden"><iframe class="modframe" id="frame-lesson" title="入市第一课" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot; /&gt;
+    &lt;meta name=&quot;color-scheme&quot; content=&quot;light dark&quot; /&gt;
+    &lt;link rel=&quot;icon&quot; href=&quot;data:,&quot; /&gt;
+    &lt;title&gt;入市第一课&lt;/title&gt;
+    &lt;style&gt;
+      :root {
+        --bg: #0a1120;
+        --card: #101828;
+        --card-border: #2a3a5c;
+        --inner: #0c1322;
+        --text: #f2f5fa;
+        --muted: #a8b6cf;
+        --red: #f4434f;
+        --red-soft: #ffb3b8;
+        --green: #2ee06f;
+        --green-bg: #0e2b1a;
+        --green-border: #27c25e;
+      }
+      html[data-theme=&quot;light&quot;] {
+        --bg: #f4f6fb;
+        --card: #ffffff;
+        --card-border: #d7deeb;
+        --inner: #eef1f7;
+        --text: #131a29;
+        --muted: #5b6a84;
+        --red: #d43a31;
+        --red-soft: #a02318;
+        --green: #0a8f5b;
+        --green-bg: #e6f6ee;
+        --green-border: #0a8f5b;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, system-ui, -apple-system, sans-serif;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      body.locked { overflow: hidden; }
+      .wrap {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+      }
+      header { margin-bottom: 8px; }
+      h1 {
+        font-size: 20px;
+        font-weight: 800;
+        margin: 0 0 6px;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+      }
+      .subtitle {
+        font-size: 19px;
+        color: var(--muted);
+        margin: 0 0 16px;
+      }
+      .rule {
+        height: 3px;
+        background: var(--red);
+        border-radius: 2px;
+        margin-bottom: 24px;
+      }
+      h2 {
+        font-size: 23px;
+        font-weight: 800;
+        color: var(--red);
+        margin: 0 0 6px;
+      }
+      .hint {
+        font-size: 15.5px;
+        color: var(--muted);
+        margin: 0 0 18px;
+      }
+      /* 大区块标题行：统一的卡片框 */
+      .sec-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 16px 18px;
+        min-height: 74px;
+        margin: 0;
+        cursor: pointer;
+        color: var(--text);
+        font: inherit;
+        text-align: left;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .sec-toggle:focus-visible {
+        outline: 2px solid var(--red);
+        outline-offset: 2px;
+      }
+      .sec-toggle .sec-title {
+        font-size: 23px;
+        font-weight: 800;
+        color: var(--red);
+      }
+      .sec-toggle .sec-count {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--muted);
+        background: var(--inner);
+        border: 1px solid var(--card-border);
+        border-radius: 999px;
+        padding: 3px 11px;
+        white-space: nowrap;
+      }
+      .sec-toggle .sec-chev {
+        margin-left: auto;
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--red-soft);
+        line-height: 1;
+        transition: transform 0.2s ease;
+      }
+      .sec-toggle.open .sec-chev { transform: rotate(90deg); }
+      .sec-body { margin-top: 12px; }
+      .modal-body h3.sub { font-size: 17px; font-weight: 800; margin: 16px 0 10px; }
+      .card {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-left: 8px solid var(--red);
+        border-radius: 10px;
+        margin-bottom: 16px;
+        padding: 16px 18px 14px;
+        cursor: pointer;
+        color: var(--text);
+        font: inherit;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .card:focus-visible {
+        outline: 2px solid var(--red);
+        outline-offset: 2px;
+      }
+      .card h3 {
+        font-size: 20px;
+        font-weight: 800;
+        margin: 0;
+      }
+      .card .brief {
+        font-size: 16.5px;
+        color: var(--muted);
+        margin: 5px 0 0;
+      }
+      .toggle {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 10px;
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--red-soft);
+      }
+      .seen-tag { margin-left: 8px; font-size: 12px; font-weight: 700; color: #43d17c; border: 1px solid #43d17c; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+      .detail-source { display: none; }
+      .block { margin-bottom: 18px; }
+      .block:last-child { margin-bottom: 0; }
+      .block h4 {
+        font-size: 16px;
+        font-weight: 800;
+        margin: 0 0 7px;
+        letter-spacing: 0.5px;
+      }
+      .block.case h4 { color: var(--red-soft); }
+      .block.logic h4 { color: var(--text); }
+      .block.flags h4 { color: var(--red-soft); }
+      .block.avoid h4 { color: var(--green); }
+      .block p {
+        font-size: 16px;
+        color: var(--muted);
+        margin: 0;
+      }
+      .block p strong { color: var(--text); font-weight: 700; }
+      .steps {
+        list-style: none;
+        margin: 0 0 10px;
+        padding: 0;
+      }
+      .steps li {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 0 0 12px;
+      }
+      .steps li:last-child { padding-bottom: 0; }
+      .steps li::before {
+        content: &quot;&quot;;
+        position: absolute;
+        left: 15px;
+        top: 36px;
+        bottom: 2px;
+        width: 2px;
+        background: var(--card-border);
+      }
+      .steps li:last-child::before { display: none; }
+      .steps .num {
+        flex: 0 0 auto;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--inner);
+        border: 1px solid var(--card-border);
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+      }
+      .steps .step-text {
+        flex: 1 1 auto;
+        background: var(--inner);
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-size: 15.5px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.5;
+      }
+      .steps li.bad .num {
+        background: var(--red);
+        border-color: var(--red);
+        color: #fff;
+      }
+      .steps li.bad .step-text {
+        border-color: var(--red);
+        color: var(--red-soft);
+      }
+      .flags ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .flags li {
+        position: relative;
+        font-size: 16px;
+        color: var(--muted);
+        padding-left: 22px;
+        margin-bottom: 5px;
+      }
+      .flags li:last-child { margin-bottom: 0; }
+      .flags li::before {
+        content: &quot;✕&quot;;
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: var(--red);
+        font-weight: 800;
+        font-size: 15px;
+      }
+      .avoid {
+        background: var(--green-bg);
+        border: 1px solid var(--green-border);
+        border-radius: 8px;
+        padding: 12px 14px 11px;
+      }
+      .avoid p { color: #c9d8c9; }
+      html[data-theme=&quot;light&quot;] .avoid p { color: var(--text); }
+      .motto {
+        background: var(--green-bg);
+        border: 2px solid var(--green-border);
+        border-radius: 12px;
+        padding: 22px 20px 20px;
+        margin-top: 28px;
+      }
+      .motto .label {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--green);
+        margin: 0 0 10px;
+      }
+      .motto .big {
+        font-size: 32px;
+        font-weight: 900;
+        line-height: 1.3;
+        margin: 0 0 10px;
+      }
+      .motto .detail-text {
+        font-size: 17px;
+        color: #c9d8c9;
+        margin: 0;
+      }
+      html[data-theme=&quot;light&quot;] .motto .detail-text { color: var(--text); }
+      /* 新人三不 */
+      .guard { margin-top: 30px; }
+      .guard-list {
+        list-style: none;
+        margin: 0 0 14px;
+        padding: 0;
+      }
+      .guard-list li {
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-left: 8px solid var(--red);
+        border-radius: 10px;
+        padding: 13px 16px 11px;
+        margin-bottom: 10px;
+      }
+      .guard-list li:last-child { margin-bottom: 0; }
+      .guard-list .g-title {
+        display: block;
+        font-size: 18px;
+        font-weight: 800;
+      }
+      .guard-list .g-desc {
+        display: block;
+        font-size: 15px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .check-note {
+        background: var(--inner);
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        padding: 14px 16px 12px;
+      }
+      .check-note h3 {
+        font-size: 17px;
+        font-weight: 800;
+        margin: 0 0 6px;
+      }
+      .check-note p {
+        font-size: 15.5px;
+        color: var(--muted);
+        margin: 0 0 6px;
+      }
+      .check-note p:last-child { margin-bottom: 0; }
+      .check-note p strong { color: var(--text); font-weight: 700; }
+      /* 问AI */
+      .askai {
+        margin-top: 30px;
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 20px 18px 18px;
+      }
+      .askai h2 { color: var(--text); margin-bottom: 8px; }
+      .askai .intro {
+        font-size: 16px;
+        color: var(--muted);
+        margin: 0 0 16px;
+      }
+      .askai .intro strong { color: var(--text); font-weight: 700; }
+      .ai-group { margin-bottom: 14px; }
+      .ai-group:last-of-type { margin-bottom: 0; }
+      .ai-group .g-label {
+        font-size: 14.5px;
+        font-weight: 800;
+        color: var(--red-soft);
+        letter-spacing: 0.5px;
+        margin: 0 0 8px;
+      }
+      .ai-names {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .ai-names span {
+        background: var(--inner);
+        border: 1px solid var(--card-border);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 15.5px;
+        font-weight: 700;
+      }
+      .template-box {
+        background: var(--inner);
+        border: 1px dashed var(--card-border);
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-top: 18px;
+      }
+      .template-box .t-label {
+        font-size: 14.5px;
+        font-weight: 800;
+        color: var(--muted);
+        margin: 0 0 6px;
+      }
+      .template-box .t-text {
+        font-size: 16.5px;
+        line-height: 1.65;
+        margin: 0 0 12px;
+      }
+      .copy-btn {
+        background: var(--red);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 9px 20px;
+        font-size: 15px;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .copy-btn:focus-visible {
+        outline: 2px solid var(--red);
+        outline-offset: 2px;
+      }
+      .askai .caution {
+        font-size: 14.5px;
+        color: var(--muted);
+        margin: 14px 0 0;
+      }
+      .askai .caution strong { color: var(--red-soft); font-weight: 700; }
+      /* 案例库 */
+      .case-lib { margin-top: 20px; border-top: 1px solid var(--card-border); padding-top: 16px; }
+      .case-lib h4 { font-size: 16px; font-weight: 800; margin: 0 0 4px; color: var(--text); letter-spacing: 0.5px; }
+      .case-lib .cl-sub { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
+      .case-box { background: var(--inner); border: 1px solid var(--card-border); border-radius: 10px; padding: 14px 16px 12px; }
+      .case-row { margin-bottom: 10px; }
+      .case-row:last-child { margin-bottom: 2px; }
+      .case-row .cr-label { display: block; font-size: 13.5px; font-weight: 800; color: var(--red-soft); margin-bottom: 2px; }
+      .case-row.flaw-row .cr-label { color: var(--green); }
+      .case-row p { font-size: 15.5px; color: var(--text); margin: 0; line-height: 1.6; }
+      .pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+      .pager-btn { background: var(--inner); border: 1px solid var(--card-border); color: var(--text); border-radius: 8px; padding: 8px 16px; font-size: 14.5px; font-weight: 700; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      .pager-btn:disabled { opacity: 0.35; cursor: default; }
+      .pager-info { font-size: 14px; color: var(--muted); font-weight: 700; }
+      /* 模拟考试：与上面两个区块同款卡片框行 */
+      .exam { margin-top: 30px; background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px 18px; min-height: 74px; display: flex; align-items: flex-start; gap: 14px; }
+      .exam-main { flex: 1 1 auto; min-width: 0; }
+      .exam h2 { color: var(--red); font-size: 23px; margin: 0; }
+      .exam-status { font-size: 14px; color: var(--muted); margin: 4px 0 0; line-height: 1.5; padding-bottom: 2px; }
+      .exam-status strong { color: var(--text); }
+      .exam-status:empty { display: none; }
+      .start-btn { flex: 0 0 auto; background: var(--red); color: #fff; border: none; border-radius: 8px; padding: 11px 22px; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+      .start-btn:focus-visible, .q-next:focus-visible, .pager-btn:focus-visible, .q-opt:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+      .q-prog { font-size: 14px; font-weight: 800; color: var(--red-soft); margin: 0 0 8px; }
+      .q-scene { background: var(--inner); border: 1px solid var(--card-border); border-radius: 10px; padding: 13px 15px; font-size: 16px; line-height: 1.65; margin: 0 0 12px; }
+      .q-text { font-size: 17px; font-weight: 800; margin: 0 0 12px; }
+      .q-opts { display: flex; flex-direction: column; gap: 9px; }
+      .q-opt { text-align: left; background: var(--inner); border: 1px solid var(--card-border); border-radius: 9px; padding: 11px 14px; font-size: 15.5px; color: var(--text); font-family: inherit; cursor: pointer; line-height: 1.5; -webkit-tap-highlight-color: transparent; }
+      .q-opt:disabled { cursor: default; opacity: 0.8; }
+      .q-opt.correct { border-color: var(--green-border); background: var(--green-bg); opacity: 1; }
+      .q-opt.wrong { border-color: var(--red); opacity: 1; }
+      .q-feed { display: none; border-radius: 9px; padding: 12px 14px; font-size: 15.5px; line-height: 1.65; margin-top: 12px; }
+      .q-feed.show { display: block; }
+      .q-feed.good { background: var(--green-bg); border: 1px solid var(--green-border); }
+      .q-feed.bad { background: var(--inner); border: 1px solid var(--red); }
+      .q-feed .qf-title { font-weight: 800; display: block; margin-bottom: 4px; }
+      .q-feed.good .qf-title { color: var(--green); }
+      .q-feed.bad .qf-title { color: var(--red-soft); }
+      .q-next { display: none; margin-top: 12px; background: var(--red); color: #fff; border: none; border-radius: 8px; padding: 10px 24px; font-size: 15.5px; font-weight: 700; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      .q-next.show { display: inline-block; }
+      .score-big { font-size: 30px; font-weight: 900; margin: 0 0 6px; }
+      .score-comment { font-size: 16px; color: var(--muted); margin: 0 0 6px; }
+      .exam h3.sub { font-size: 17px; font-weight: 800; margin: 16px 0 10px; }
+      .wrong-item { background: var(--inner); border: 1px solid var(--card-border); border-radius: 9px; padding: 11px 14px; margin-bottom: 9px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+      .wrong-item .w-title { font-weight: 800; color: var(--red-soft); display: block; margin-bottom: 3px; }
+      .wrong-item strong { color: var(--text); }
+      /* 弹窗 */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(4, 8, 16, 0.78);
+        display: none;
+        align-items: flex-end;
+        justify-content: center;
+        z-index: 50;
+      }
+      .modal-backdrop.show { display: flex; }
+      .modal {
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-bottom: none;
+        border-radius: 16px 16px 0 0;
+        width: 100%;
+        max-width: 680px;
+        max-height: 88vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .modal-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 18px 18px 12px;
+        border-bottom: 1px solid var(--card-border);
+        border-top: 4px solid var(--red);
+      }
+      .modal-head h3 {
+        flex: 1 1 auto;
+        font-size: 21px;
+        font-weight: 800;
+        margin: 0;
+        line-height: 1.4;
+      }
+      .modal-close {
+        flex: 0 0 auto;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid var(--card-border);
+        background: var(--inner);
+        color: var(--text);
+        font-size: 24px;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .modal-close:focus-visible {
+        outline: 2px solid var(--red);
+        outline-offset: 2px;
+      }
+      .modal-body {
+        padding: 16px 18px 22px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      @media (min-width: 720px) {
+        .wrap { padding-top: 40px; }
+        h1 { font-size: 26px; }
+        .motto .big { font-size: 38px; }
+        .modal-backdrop { align-items: center; padding: 24px; }
+        .modal { border-radius: 16px; border-bottom: 1px solid var(--card-border); max-height: 86vh; }
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;main class=&quot;wrap&quot;&gt;
+      &lt;header&gt;
+        &lt;h1&gt;入市第一课 · 警示法则&lt;/h1&gt;
+        &lt;p class=&quot;subtitle&quot;&gt;先认清骗局，再谈赚钱&lt;/p&gt;
+        &lt;div class=&quot;rule&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+      &lt;/header&gt;
 
-</div>
+      &lt;section aria-label=&quot;十五种常见金融骗局&quot;&gt;
+        &lt;button type=&quot;button&quot; class=&quot;sec-toggle&quot; id=&quot;scamToggle&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;scamBody&quot;&gt;
+          &lt;span class=&quot;sec-title&quot;&gt;十五种常见金融骗局&lt;/span&gt;
+          &lt;span class=&quot;sec-count&quot;&gt;共 15 种&lt;/span&gt;
+          &lt;span class=&quot;sec-chev&quot; aria-hidden=&quot;true&quot;&gt;›&lt;/span&gt;
+        &lt;/button&gt;
+        &lt;div class=&quot;sec-body&quot; id=&quot;scamBody&quot; hidden&gt;
+        &lt;p class=&quot;hint&quot;&gt;点开任意一张，弹窗里看真实案例、钱是怎么被骗走的、识别信号，还有 50 多个情景案例可以翻。前十一种是骗局，后四种是新人最容易踩的坑。&lt;/p&gt;
 
-<!-- settings sheet -->
-<div class="sheet" id="sheet" aria-hidden="true">
-  <div class="scrim" id="sheet-scrim"></div>
-  <div class="panelbox" role="dialog" aria-label="定投回放设置">
-    <header><b>设置</b><button class="btn" id="sheet-x" aria-label="关闭">✕</button></header>
-    <div class="content">
-      <div class="fgroup">
-        <span class="flabel">外观（白天 / 黑夜）</span>
-        <div class="seg" id="theme-seg">
-          <button class="pill on" data-theme-mode="auto">跟随系统</button>
-          <button class="pill" data-theme-mode="light">☀ 白天</button>
-          <button class="pill" data-theme-mode="dark">🌙 黑夜</button>
-        </div>
-        <div class="small muted" style="margin-top:6px">选好立刻生效、自动记住，红鹰登山和定投回放两页一起切。</div>
-      </div>
-      <div class="fgroup">
-        <label for="sym-input">比哪几只（最多 3 个）</label>
-        <div class="addrow">
-          <input id="sym-input" type="text" placeholder="输代码 / 英文名 / 中文名，如 英伟达、NVDA、贵州茅台、600519" autocomplete="off" />
-          <button class="btn primary" id="btn-add">添加</button>
-          <div class="suggest" id="suggest"></div>
-        </div>
-        <div class="chips" id="sym-chips" style="margin-top:10px"></div>
-        <div class="small muted" id="sym-msg" style="margin-top:6px"></div>
-        <div style="margin-top:10px" class="seg" id="presets">
-          <button class="pill" data-preset="SPY,QQQ">SPY vs QQQ</button>
-          <button class="pill" data-preset="TQQQ,QQQ">TQQQ vs QQQ</button>
-          <button class="pill" data-preset="TQQQ,SPY">TQQQ vs SPY</button>
-          <button class="pill" data-preset="NVDA,QQQ">NVDA vs QQQ</button>
-          <button class="pill" data-preset="SPY,QQQ,DIA">三大指数 SPY/QQQ/DIA</button>
-        </div>
-        <div class="small muted" style="margin-top:8px">最多同时比 3 个；第一个是首选，其他跟着它的上市时间一起跑。设置里改动先暂存，点「完成」关闭后统一拉取一次。</div>
-      </div>
-      <div class="fgroup">
-        <span class="flabel">公司名单（搜公司名字时用）</span>
-        <button class="btn" id="btn-updatelist" style="width:100%">⬇ 手动更新公司名单（美股 + A股最新上市）</button>
-        <div class="small muted" style="margin-top:6px">搜不到某家公司时点这个，把最新上市公司名单拉到手机里。</div>
-        <div class="small muted" id="list-status" style="margin-top:6px"></div>
-      </div>
-      <div class="fgroup">
-        <span class="flabel">策略开关（至少开一个）</span>
-        <div class="switchrow">
-          <button class="switchbtn on" id="sw-dca"><span class="dot"></span>定投</button>
-          <button class="switchbtn" id="sw-lump"><span class="dot"></span>一次性</button>
-        </div>
-        <div class="small muted" style="margin-top:6px">定投 = 每月固定买一笔；一次性 = 一开始全买入。可以只开一个，也可以两个一起比。</div>
-        <div class="small muted" id="sw-msg" style="margin-top:6px"></div>
-      </div>
-      <div class="fgroup">
-        <span class="flabel">看多细（按天/按周/按月看图；定投都是每月买一次）</span>
-        <div class="seg" id="period-seg">
-          <button class="pill" data-period="1d">日</button>
-          <button class="pill" data-period="1wk">周</button>
-          <button class="pill on" data-period="1mo">月</button>
-        </div>
-        <div class="small muted" style="margin-top:6px">选日/周看得更细，选月跑得更快；定投都是每月买一次。</div>
-      </div>
-      <div class="fgroup">
-        <span class="flabel">金额模式</span>
-        <div class="seg" id="mode-seg">
-          <button class="pill on" data-mode="align">两边花一样多的钱</button>
-          <button class="pill" data-mode="separate">各自定额</button>
-        </div>
-        <div class="small muted" style="margin-top:6px">两边花一样多的钱：定投和一次性总共花的钱一样多，比谁赚得多。各自定额：一次性投多少、每月投多少，各填各的，互不影响。</div>
-      </div>
-      <div class="fgroup">
-        <span class="flabel">投入币种（金额按什么币种填）</span>
-        <div class="seg" id="amtcur-seg">
-          <button class="pill on" data-amtcur="native">按品种币种</button>
-          <button class="pill" data-amtcur="USD">美元 $</button>
-          <button class="pill" data-amtcur="CNY">人民币 ¥</button>
-        </div>
-        <div class="small muted" id="fx-note" style="margin-top:6px"></div>
-      </div>
-      <div class="fgroup">
-        <label id="dca-amt-label">每月定投金额（美股美元 / A股人民币）</label>
-        <div class="presetrow" id="dca-presets">
-          <button class="pill" data-amt="100">$100</button>
-          <button class="pill on" data-amt="500">$500</button>
-          <button class="pill" data-amt="1000">$1,000</button>
-          <button class="pill" data-amt="5000">$5,000</button>
-        </div>
-        <input type="number" id="dca-custom" min="1" placeholder="自定义每月金额" style="width:100%" />
-        <div class="small muted" style="margin-top:6px">每个月固定买这么多，涨跌都买。</div>
-        <div class="small muted" id="dca-amt-now" style="margin-top:4px"></div>
-      </div>
-      <div class="fgroup" id="lump-group">
-        <label id="lump-amt-label">一次性金额（美股美元 / A股人民币）· 选「各自定额」时才算数</label>
-        <div class="presetrow" id="lump-presets">
-          <button class="pill" data-amt="10000">$1万</button>
-          <button class="pill" data-amt="100000">$10万</button>
-          <button class="pill on" data-amt="342000">$34.2万</button>
-        </div>
-        <input type="number" id="lump-custom" min="1" placeholder="自定义一次性金额" style="width:100%" />
-        <div class="small muted" id="lump-amt-now" style="margin-top:4px"></div>
-        <div class="small muted" style="margin-top:6px">一开始就把这笔钱全买进去，之后不再加钱。选「两边花一样多的钱」时这笔自动按定投总额算，这里填的不算数。</div>
-      </div>
-      <div class="fgroup">
-        <span class="flabel">起止日期</span>
-        <div class="range-chips" id="range-chips">
-          <button class="rchip" data-range="all">上市以来</button>
-          <button class="rchip" data-range="10">近10年</button>
-          <button class="rchip" data-range="5">近5年</button>
-          <button class="rchip" data-range="3">近3年</button>
-          <button class="rchip" data-range="1">近1年</button>
-        </div>
-        <div class="rrow">
-          <div class="rlab"><span>开始</span><b id="range-start-lab">—</b></div>
-          <input type="range" class="rslider" id="range-start" aria-label="开始年月" />
-          <div class="rends"><span id="range-min-lab">上市 —</span><span>今天</span></div>
-        </div>
-        <div class="rrow">
-          <div class="rlab"><span>结束</span><b id="range-end-lab">今天</b></div>
-          <input type="range" class="rslider" id="range-end" aria-label="结束年月" />
-          <div class="rends"><span id="range-min-lab2">上市 —</span><span>今天</span></div>
-        </div>
-        <div class="rsummary" id="range-summary">回放区间：<b>—</b></div>
-        <div class="small muted" style="margin-top:6px">拖滑杆选起止年月；点「上市以来」就是从上市跑到今天。</div>
-        <div class="small muted" id="range-note" style="margin-top:6px"></div>
-      </div>
-      <div class="fgroup">
-        <span class="flabel">播放速度</span>
-        <div class="seg" id="speed-seg">
-          <button class="pill" data-speed="0.5">0.5×</button>
-          <button class="pill on" data-speed="1">1×</button>
-          <button class="pill" data-speed="2">2×</button>
-          <button class="pill" data-speed="4">4×</button>
-        </div>
-        <div class="small muted" style="margin-top:6px">动画播放的快慢。</div>
-      </div>
-      <div class="fgroup">
-        <span class="flabel">导出视频分辨率</span>
-        <div class="seg" id="videores-seg">
-          <button class="pill on" data-vres="device">本机</button>
-          <button class="pill" data-vres="1080x1920">1080×1920 竖屏</button>
-          <button class="pill" data-vres="720x1280">720×1280 竖屏</button>
-          <button class="pill" data-vres="540x960">540×960 竖屏</button>
-          <button class="pill" data-vres="1080x1080">1080×1080 方形</button>
-          <button class="pill" data-vres="1920x1080">1920×1080 横屏</button>
-        </div>
-        <div class="small muted" style="margin-top:6px">导出的视频有多大，默认按你手机屏幕大小。</div>
-        <div class="small muted" id="videores-note" style="margin-top:6px"></div>
-      </div>
-      <div class="fgroup">
-        <span class="flabel">导出画质</span>
-        <div class="seg" id="videoq-seg">
-          <button class="pill on" data-vq="orig">原画</button>
-          <button class="pill" data-vq="super">超清</button>
-          <button class="pill" data-vq="high">高清</button>
-          <button class="pill" data-vq="std">标清</button>
-        </div>
-        <div class="small muted" style="margin-top:6px">原画最清晰、文件最大；高清/标清文件小、方便发微信。导出都是 MP4（H.264）。</div>
-        <div class="small muted" id="videoq-note" style="margin-top:6px"></div>
-      </div>
-    </div>
-    <footer><button class="btn primary" id="sheet-done">完成</button></footer>
-  </div>
-  <!-- ============ 我的（个人页） ============ -->
-  
-  <!-- ============ 入市第一课 ============ -->
-  
-  <!-- ============ VIP 到期锁定 ============ -->
-  
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s1&quot; data-title=&quot;1. 资金盘 / 庞氏骗局&quot;&gt;
+          &lt;h3&gt;1. 资金盘 / 庞氏骗局&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;真实案例&lt;/h4&gt;
+              &lt;p&gt;&lt;strong&gt;e租宝&lt;/strong&gt;：打着「网络借贷」的旗号，承诺高利息，2015 年底被查，涉案七百多亿元，九十多万投资人的钱拿不回来。&lt;strong&gt;钱宝网&lt;/strong&gt;：号称「交押金、看广告、做任务」就能赚钱，2017 年底老板投案自首，大量投资人本金未兑付。两个盘子看着业务完全不同，死法一模一样。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你投的钱&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;发给先进来的人当「收益」&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;剩下被老板挥霍、转移&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;新人不够 → 崩盘&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;它根本没有真生意在赚钱。你拿到的「利息」，就是下一个人交的本金。盘子必须越滚越大才能撑住，一旦新钱进得慢了，立刻断链——&lt;strong&gt;不是会不会崩，是哪天崩&lt;/strong&gt;。先进去的人赚的钱，全是后来人的本金。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;承诺稳赚不赔、利息明显高于银行理财&lt;/li&gt;
+                &lt;li&gt;拉人进来有奖励，拉得越多「收益」越高&lt;/li&gt;
+                &lt;li&gt;钱投到哪、靠什么赚钱，永远说不清楚&lt;/li&gt;
+                &lt;li&gt;提现要先交费、要升级会员、要再拉人&lt;/li&gt;
+                &lt;li&gt;公司、产品在官方渠道查不到牌照和备案&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;听到「保本高息」四个字，直接走人。收益高得不讲道理的，图的不是你的利息，是你的本金。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
 
-</div>
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s2&quot; data-title=&quot;2. 杀猪盘&quot;&gt;
+          &lt;h3&gt;2. 杀猪盘&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;典型案例&lt;/h4&gt;
+              &lt;p&gt;公安机关通报过多起同类案件，套路高度一致：骗子在交友软件上包装成事业有成的「高富帅」「白富美」，每天嘘寒问暖谈恋爱，等感情稳了，不经意透露自己在某个平台投资赚了钱，带着受害人一起「发财」。受害人先小赚并成功提现，放松警惕后把积蓄、甚至借来的钱全投进去，平台随即关闭，人也失联。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;谈感情取得信任&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;小额试投让你尝甜头&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;诱导大额充值&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;提现要交费 → 拉黑跑路&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;那个投资平台是骗子自己搭的，&lt;strong&gt;涨跌、余额都是后台改的数字&lt;/strong&gt;。你转进去的钱第一时间就被转走分赃，根本没做过任何投资。小额能提现，是为了钓你投大额——那点甜头，就是鱼饵。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;网上认识、没见过面，却很快确定恋爱关系&lt;/li&gt;
+                &lt;li&gt;对方主动教你投资、炒币、买彩票，说有「内幕」「漏洞」&lt;/li&gt;
+                &lt;li&gt;让你下载陌生 App 或点链接进不知名平台&lt;/li&gt;
+                &lt;li&gt;提现时要交保证金、税费、解冻费&lt;/li&gt;
+                &lt;li&gt;催你借钱、贷款、抵押房子加大投入&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;网恋对象只要一提投资，立刻拉黑。真感情不会带你下注，带你下注的一定不是感情。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
 
-<script>
-"use strict";
-/* ================= 主题：白天 / 黑夜 / 跟随系统 ================= */
-var THEME_LS_KEY = "hongying-theme";
-var themeMode = "dark";
-try{ themeMode = localStorage.getItem(THEME_LS_KEY) || "dark"; }catch(e){}
-if (["light","dark"].indexOf(themeMode) < 0) themeMode = "dark";
-var sysDarkMQ = window.matchMedia("(prefers-color-scheme: dark)");
-function effectiveDark(){
-  if (themeMode === "dark") return true;
-  if (themeMode === "light") return false;
-  return sysDarkMQ.matches;
-}
-function applyTheme(mode, save){
-  themeMode = mode;
-  if (save){ try{ localStorage.setItem(THEME_LS_KEY, mode); }catch(e){} }
-  var root = document.documentElement;
-  if (mode === "light" || mode === "dark"){
-    root.setAttribute("data-theme", mode);
-    root.style.colorScheme = mode;
-  } else {
-    root.removeAttribute("data-theme");
-    root.style.colorScheme = "";
-  }
-  var dark = effectiveDark();
-  // Keep the Android status/navigation bars in step with the page.
-  if (window.AndroidHttp && typeof window.AndroidHttp.setTheme === "function"){
-    try{ window.AndroidHttp.setTheme(dark); }catch(e){}
-  }
-  var labels = { auto:"🌓 跟随系统", light:"☀ 白天", dark:"🌙 黑夜" };
-  var tb = document.getElementById("btn-theme");
-  if (tb) tb.textContent = labels[mode];
-  var seg = document.getElementById("theme-seg");
-  if (seg) seg.querySelectorAll(".pill").forEach(function(p){
-    p.classList.toggle("on", p.getAttribute("data-theme-mode") === mode);
-  });
-  if (typeof window.__hyBroadcastTheme === "function") window.__hyBroadcastTheme(dark);
-  // Canvas/SVG colors are read from CSS vars / effectiveDark at draw time,
-  // so repaint both pages immediately (no reopen needed).
-  if (typeof drawCrcl === "function") drawCrcl();
-  if (typeof dcaReady !== "undefined" && dcaReady && typeof drawFrame === "function") drawFrame();
-  if (typeof window.__hyWlRedrawKline === "function") window.__hyWlRedrawKline();
-}
-var __bt = document.getElementById("btn-theme"); if (__bt) __bt.addEventListener("click", function(){
-  var order = ["auto","light","dark"];
-  applyTheme(order[(order.indexOf(themeMode) + 1) % order.length], true);
-});
-var __ts = document.getElementById("theme-seg"); if (__ts) __ts.addEventListener("click", function(e){
-  var b = e.target.closest("[data-theme-mode]"); if (!b) return;
-  applyTheme(b.getAttribute("data-theme-mode"), true);
-});
-if (sysDarkMQ.addEventListener) sysDarkMQ.addEventListener("change", function(){
-  if (themeMode === "auto") applyTheme("auto", false);
-});
-window.__hyBroadcastTheme = function(dark){
-  document.querySelectorAll(".modframe").forEach(function(f){
-    if (f && f.contentWindow){ try{ f.contentWindow.postMessage({type:"hy-theme", dark:!!dark}, "*"); }catch(e){} }
-  });
-};
-document.querySelectorAll(".modframe").forEach(function(f){
-  f.addEventListener("load", function(){ window.__hyBroadcastTheme(effectiveDark()); });
-});
-applyTheme(themeMode, false);
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s3&quot; data-title=&quot;3. 虚拟币 / 合约盘&quot;&gt;
+          &lt;h3&gt;3. 虚拟币 / 合约盘&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;真实案例&lt;/h4&gt;
+              &lt;p&gt;&lt;strong&gt;PlusToken&lt;/strong&gt;：打着「智能搬砖钱包」的旗号，存币进去每月给高额「收益」，还按拉人头分层返利，短短一年多席卷全球大量持币人。2019 年突然无法提币、团队跑路，后被公安机关打掉，主犯被判刑。它发的「收益」同样是后来者的币，本质就是穿了区块链外衣的资金盘。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你把真币转进去&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;换成平台里的假数字&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;币被转进骗子钱包&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;关平台 → 数字归零&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;假交易所里根本没有真实交易，K 线是画出来的。玩合约更狠：&lt;strong&gt;平台就是你的对手盘&lt;/strong&gt;，它能看到你的仓位，还能改价格，你「爆仓」亏掉的钱直接进它口袋。你以为在和市场斗，其实在和庄家斗，规则还是庄家定的。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;承诺月化百分之几十的固定「搬砖」「量化」收益&lt;/li&gt;
+                &lt;li&gt;拉人头分层返利，层级越多拿得越多&lt;/li&gt;
+                &lt;li&gt;平台、币种在任何正规渠道都查不到&lt;/li&gt;
+                &lt;li&gt;只能充值不能提币，或提币要交「手续费」解冻&lt;/li&gt;
+                &lt;li&gt;群里天天晒盈利截图，导师喊着「梭哈」&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;凡是承诺固定高收益的「币圈理财」，一律按资金盘处理。币价涨跌没人能保证，保证收益的一定是骗子。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
 
-/* ================= 公共：跨域拉取（多通道兜底） ================= */
-function withTimeout(promise, ms){
-  return Promise.race([promise, new Promise(function(_,rej){ setTimeout(function(){ rej(new Error("timeout")); }, ms); })]);
-}
-/* Async native bridge: AndroidHttp.getAsync runs the HTTP request on a Java
-   background thread and calls back into JS, so the page never freezes while
-   waiting. (The old synchronous get() blocked JS execution for the whole
-   request — up to 15s+25s — which made refresh feel stuck and repeated
-   taps pile up.) The body travels base64-encoded to avoid JS string
-   escaping issues. */
-window.__nativeCb = {};
-var __nativeSeq = 0;
-function nativeGetAsync(url){
-  return new Promise(function(resolve){
-    var id = "cb" + (++__nativeSeq);
-    var done = false;
-    var timer = setTimeout(function(){
-      if (done) return; done = true; delete window.__nativeCb[id]; resolve(null);
-    }, 40000);
-    window.__nativeCb[id] = function(b64){
-      if (done) return; done = true; clearTimeout(timer); delete window.__nativeCb[id];
-      if (b64 == null){ resolve(null); return; }
-      try{
-        var bin = atob(b64);
-        var bytes = new Uint8Array(bin.length);
-        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        resolve(new TextDecoder("utf-8").decode(bytes));
-      }catch(e){ resolve(null); }
-    };
-    try{ window.AndroidHttp.getAsync(url, id); }
-    catch(e){
-      if (!done){ done = true; clearTimeout(timer); delete window.__nativeCb[id]; resolve(null); }
-    }
-  });
-}
-async function fetchText(url, timeoutMs){
-  timeoutMs = timeoutMs || 20000;
-  // 安卓 App 内优先走原生桥（HttpURLConnection，不受 CORS 限制）
-  if (window.AndroidHttp && typeof window.AndroidHttp.getAsync === "function"){
-    var nat = await nativeGetAsync(url);
-    if (nat && nat.length >= 2) return nat;
-  } else if (window.AndroidHttp && typeof window.AndroidHttp.get === "function"){
-    // Legacy synchronous bridge (desktop test stubs only; the app ships
-    // getAsync). Kept as a fallback so injected stubs still work.
-    try{
-      var nt = window.AndroidHttp.get(url);
-      if (nt && nt.length >= 2) return nt;
-    }catch(eNative){ /* fall through to fetch channels */ }
-  }
-  var attempts = [
-    url,
-    "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
-    "https://corsproxy.io/?url=" + encodeURIComponent(url),
-    "https://api.codetabs.com/v1/proxy/?quest=" + encodeURIComponent(url)
-  ];
-  var lastErr = null;
-  for (var i=0;i<attempts.length;i++){
-    try{
-      var r = await withTimeout(fetch(attempts[i], {headers:{}}), timeoutMs);
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      var t = await r.text();
-      if (!t || t.length < 2) throw new Error("empty");
-      return t;
-    }catch(e){ lastErr = e; }
-  }
-  throw lastErr || new Error("fetch failed");
-}
-async function fetchJSON(url, timeoutMs){
-  var t = await fetchText(url, timeoutMs);
-  return JSON.parse(t);
-}
-/* EM-BEGIN 东方财富备选数据源（国内直连，不用梯子）
-   Yahoo 在国内直连基本拉不到，所以每个行情请求先试 Yahoo（短超时），
-   失败自动切东方财富美股接口，两个都失败才走本地缓存/暂缺。
-   字段语义（已用真实响应核对）：
-   - K线 push2his /api/qt/stock/kline/get：data.klines 是 CSV 字符串数组，
-     fields2 顺序 f51日期,f52开,f53收,f54高,f55低,...，价格是明文小数；
-     klt 101日/102周/103月；fqt 0不复权 1前复权 2后复权；
-     单次最多返回 460 根（smplmt），完整历史按 end 日期分段往前拉。
-   - 快照 push2 /api/qt/stock/get：f43 最新价是缩放整数，实际价 = f43 / 10^f59
-     （f59 小数位，美股实测为 3，如 48270/1000=48.27）；f84 总股本（股）；
-     f116 总市值（美元，实测 = 最新价 × 总股本）。
-   - secid 市场号：105 纳斯达克、106 纽交所、107 美交所；代码→secid 先查
-     searchapi 搜索接口的 QuoteID，查不到依次试 105/106/107 并用 f57 校验，
-     命中的 secid 存 localStorage。 */
-var EM_UT = "fa5fd1943c7b386f172d6893dbfba10b";
-var EM_SUGGEST_TOKEN = "D43BF722C8E33BDC906FB84D85E326E8";
-var EM_SECID_LS_KEY = "hongying-em-secid-v1";
-function emStripJSONP(t){
-  if (typeof t !== "string") return t;
-  var s = t.trim();
-  if (s.charAt(0) === "{" || s.charAt(0) === "[") return s;
-  var a = s.indexOf("("), b = s.lastIndexOf(")");
-  if (a >= 0 && b > a) return s.slice(a + 1, b);
-  return s;
-}
-async function emFetchJSON(url, timeoutMs){
-  var t = await withTimeout(fetchText(url, timeoutMs || 20000), (timeoutMs || 20000) + 5000);
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s4&quot; data-title=&quot;4. 期货外汇喊单盘&quot;&gt;
+          &lt;h3&gt;4. 期货外汇喊单盘&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;典型案例&lt;/h4&gt;
+              &lt;p&gt;证监会和公安机关多次曝光非法期货、外汇平台案件：受害人被拉进直播群，「老师」天天讲课喊单，分析得头头是道。学员跟着在推荐的境外平台开户入金，起初小赚，后来「老师」带着重仓反向操作，几次就亏光。查获后发现，平台是嫌疑人自己搭建的，压根没接入真实市场，学员的亏损就是团伙的利润。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你入金到假平台&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;钱没进市场，在平台账上&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;「老师」喊你频繁交易、重仓&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你亏多少，他们赚多少&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;这是最阴的一点：&lt;strong&gt;你和平台是对手&lt;/strong&gt;。正规市场里你跟其他交易者成交；这种盘里，你亏的钱直接归平台，「老师」按你的亏损和手续费拿提成。所以他拼命喊你加仓、频繁进出——你交易越猛，他赚得越多。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;陌生人拉你进群听课，「老师」免费带单&lt;/li&gt;
+                &lt;li&gt;平台是境外的，查不到国内期货经营牌照&lt;/li&gt;
+                &lt;li&gt;入金转到个人账户或奇怪的第三方公司&lt;/li&gt;
+                &lt;li&gt;鼓励杠杆重仓、频繁交易，亏损后劝你「补仓翻本」&lt;/li&gt;
+                &lt;li&gt;盈利了想出金，各种理由拖延、扣费&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;国内合法期货公司名单在证监会官网可查，名单之外的平台一律不碰。外汇保证金在境内没有合法牌照，谁推谁是骗子。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s5&quot; data-title=&quot;5. 股票老师荐股盘&quot;&gt;
+          &lt;h3&gt;5. 股票老师荐股盘&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;真实案例&lt;/h4&gt;
+              &lt;p&gt;2018 年，证监会公布对电视股评人&lt;strong&gt;廖英强&lt;/strong&gt;的处罚：他利用节目主持人的影响力，先用自己的账户买入股票，再在节目里公开推荐，等股民跟风买入拉高股价后卖出获利——这种手法叫「抢帽子」交易，他被罚没约 1.29 亿元。电视上的名嘴尚且如此，微信群里自称「老师」「股神」的，套路只会更脏。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;庄家和「老师」先低价买好&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;免费荐股、晒收益聚人气&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你们跟风买入抬高股价&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;他们高位卖给你们&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;免费荐股只是第一步。后面两条收割路线：&lt;strong&gt;一是让你接盘&lt;/strong&gt;，他们提前埋伏的票靠你们的买单出货；&lt;strong&gt;二是收钱&lt;/strong&gt;，交几万「学费」进核心群、买「内幕票」，进去之后推荐的票一路跌，老师永远有下一只。真正的赚钱方法没人会免费教陌生人。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;主动加你好友、拉你进荐股群的「助理」&lt;/li&gt;
+                &lt;li&gt;天天晒盈利截图、学员转账感谢截图&lt;/li&gt;
+                &lt;li&gt;承诺「翻倍票」「内幕消息」「保证收益」&lt;/li&gt;
+                &lt;li&gt;免费一段时间后，开始收费、卖课、卖软件&lt;/li&gt;
+                &lt;li&gt;推荐的多是没听过的小盘股、冷门股&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;收费荐股必须持有证券投资咨询牌照，没牌照收费就是违法。股票自己研究，别把账户交给群里的「老师」。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s6&quot; data-title=&quot;6. 高息理财盘&quot;&gt;
+          &lt;h3&gt;6. 高息理财盘&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;真实案例&lt;/h4&gt;
+              &lt;p&gt;2018 年前后 P2P 网贷集中爆雷，大批平台一夜跑路。&lt;strong&gt;善林金融&lt;/strong&gt;是其中典型：在线下大量开门店、做广告，卖年化百分之十几的「理财产品」，2018 年老板投案自首，公安机关认定其非法集资达数百亿元。受害者很多是冲着「大公司、有门店、收益稳」去的中老年人。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你买「高息理财」&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;钱进公司自己的资金池&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;拆东墙补西墙付利息&lt;/span&gt;&lt;/li&gt;
+                &lt;li class=&quot;bad&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;新钱断档 → 跑路爆雷&lt;/span&gt;&lt;/li&gt;
+              &lt;/ol&gt;
+              &lt;p&gt;算一笔账：银行定期才 1% 上下，正规理财也就百分之三四。它凭什么给你 15% 还保本？要么项目是编的，要么钱被挪去填别的窟窿。&lt;strong&gt;高出的那截利息，本身就是拿你的本金发的&lt;/strong&gt;——发到哪天本金被掏空，就爆雷。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block flags&quot;&gt;
+              &lt;h4&gt;识别信号&lt;/h4&gt;
+              &lt;ul&gt;
+                &lt;li&gt;年化收益远高于银行理财，还白纸黑字写「保本」&lt;/li&gt;
+                &lt;li&gt;线下门店拉人送礼品、请吃饭、组织旅游&lt;/li&gt;
+                &lt;li&gt;产品投向含糊，只说「优质项目」「政府合作」&lt;/li&gt;
+                &lt;li&gt;在银保监、证监会渠道查不到发行机构牌照&lt;/li&gt;
+                &lt;li&gt;到期续投有额外奖励，劝你别取出来&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block avoid&quot;&gt;
+              &lt;h4&gt;怎么躲&lt;/h4&gt;
+              &lt;p&gt;牢记一句话：你看上的是利息，人家看上的是你的本金。超过 6% 就要打问号，超过 10% 基本可以扭头走。&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/span&gt;
+        &lt;/button&gt;
+
+        &lt;button type=&quot;button&quot; class=&quot;card&quot; data-cat=&quot;s7&quot; data-title=&quot;7. 私募 / 量化保本盘&quot;&gt;
+          &lt;h3&gt;7. 私募 / 量化保本盘&lt;/h3&gt;
+          &lt;span class=&quot;toggle&quot;&gt;点开看讲解 + 50 个案例 ›&lt;/span&gt;
+          &lt;span class=&quot;detail-source&quot;&gt;
+            &lt;div class=&quot;block case&quot;&gt;
+              &lt;h4&gt;真实案例&lt;/h4&gt;
+              &lt;p&gt;上海&lt;strong&gt;阜兴集团&lt;/strong&gt;旗下多家私募机构曾风光一时，发行了大量私募产品。2018 年资金链断裂爆雷，调查发现募集来的钱被老板朱一栋大量挪用，拿去炒股、操纵股价，投资人的钱被挥霍亏空。朱一栋最终被判无期徒刑，但普通投资人追回的钱只是零头。牌子再大、办公室再气派，钱被挪走了一样归零。&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;block logic&quot;&gt;
+              &lt;h4&gt;骗局逻辑：钱去了哪&lt;/h4&gt;
+              &lt;ol class=&quot;steps&quot;&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;你认购「私募产品」&lt;/span&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;step-text&quot;&gt;钱没按合同投项目&lt;/span&gt;&lt;/li&gt;
+tchText(url, timeoutMs || 20000), (timeoutMs || 20000) + 5000);
   return JSON.parse(emStripJSONP(t));
 }
 function emSecidCacheGet(sym){
