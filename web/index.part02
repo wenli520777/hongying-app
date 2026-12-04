@@ -1,4 +1,211 @@
-ext-align:right;min-width:70px;margin-right:8px}
+头+边缘滑动逐层返回） ===== */
+.news-popup{position:fixed;inset:0;z-index:70;display:none;background:var(--bg);flex-direction:column}
+.news-popup.open{display:flex}
+.news-popup-head{display:flex;align-items:center;gap:6px;padding:10px 12px 8px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.news-popup-head b{font-size:16px;font-weight:800}
+.news-detail-back{width:40px;height:40px;min-height:40px;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;color:var(--ink);border-radius:10px;background:none;border:none;cursor:pointer;flex:none}
+.news-popup-body{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 16px calc(16px + env(safe-area-inset-bottom));flex:1 1 auto;min-height:0;touch-action:pan-y;width:100%;max-width:680px;margin:0 auto;box-sizing:border-box}
+.news-popup-title{font-size:17px;font-weight:900;line-height:1.5;margin:2px 0 8px}
+.news-popup-plain{font-size:13px;line-height:1.7;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.news-popup-plain b{color:var(--ink)}
+.news-popup-text{font-size:13px;line-height:1.8;color:var(--ink)}
+.news-popup-text p{margin:0 0 10px}
+.news-popup-src{font-size:11px;color:var(--muted);margin-top:2px}
+
+.reddot{position:absolute;top:1px;right:0;width:8px;height:8px;border-radius:50%;background:#ff3b30;border:1px solid #fff}
+#login-gate{position:fixed;inset:0;z-index:9998;background:linear-gradient(160deg,#7a0a12,#17171c 55%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#login-gate[hidden]{display:none}
+.lg-card{width:100%;max-width:380px;text-align:center;color:#eee}
+.lg-eagle{width:150px;max-width:60vw;height:auto}
+.lg-title{font-size:26px;font-weight:900;color:#fff;margin-top:8px;letter-spacing:.1em}
+.lg-quote{font-size:14px;color:#ffc9cd;margin:10px 0 18px;min-height:20px}
+.lg-tabs{display:flex;gap:8px;margin-bottom:14px}
+.lg-tabs button{flex:1;padding:10px;border-radius:9px;border:1px solid #555;background:transparent;color:#ccc;font-size:15px}
+.lg-tabs button.on{background:#e61e28;border-color:#e61e28;color:#fff;font-weight:700}
+.lg-card input{width:100%;box-sizing:border-box;padding:12px;border-radius:9px;border:1px solid #555;background:#22222a;color:#eee;font-size:15px;margin-bottom:12px}
+.lg-err{color:#ff8a80;font-size:13px;margin-bottom:10px;text-align:left}
+#lg-go{width:100%;padding:13px;border:none;border-radius:10px;background:#e61e28;color:#fff;font-size:16px;font-weight:700}
+.lg-go{width:100%;padding:13px;border:none;border-radius:10px;background:#e61e28;color:#fff;font-size:16px;font-weight:700}
+.lg-go:disabled{opacity:.45;cursor:default}
+.lg-save{display:flex;align-items:center;gap:8px;margin:2px 0 14px;font-size:14px;color:#ccc;cursor:pointer;user-select:none;-webkit-user-select:none}
+.lg-save input{width:18px;height:18px;flex:none;accent-color:#e61e28;margin:0}
+.lg-link{margin-top:14px;font-size:14px;color:#ffc9cd;background:none;border:none;cursor:pointer;padding:4px}
+.lg-seg{display:flex;gap:8px;margin-bottom:12px}
+.lg-seg button{flex:1;padding:9px;border-radius:9px;border:1px solid #555;background:transparent;color:#ccc;font-size:14px}
+.lg-seg button.on{background:#e61e28;border-color:#e61e28;color:#fff;font-weight:700}
+.lg-rand{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}
+.lg-rand .num{flex:1;display:flex;align-items:center;justify-content:center;padding:12px;border-radius:9px;border:1px solid #555;background:#22222a;color:#fff;font-size:20px;font-weight:800;letter-spacing:.15em}
+.lg-rand button{flex:none;padding:0 14px;border-radius:9px;border:1px solid #555;background:transparent;color:#ffc9cd;font-size:14px}
+.lg-hint{color:#999;font-size:12px;text-align:left;margin:-6px 0 12px}
+.lg-hint.bad{color:#ff8a80}
+.lg-success-num{font-size:52px;font-weight:900;color:#fff;letter-spacing:.2em;margin:14px 0 6px}
+.lg-success-sub{font-size:15px;color:#ffc9cd;margin-bottom:20px}
+html[data-theme="light"] #login-gate{background:linear-gradient(160deg,#ffe9eb,#f4f6fb 55%)}
+html[data-theme="light"] .lg-card{color:var(--ink)}
+html[data-theme="light"] .lg-title{color:#b91c1c}
+html[data-theme="light"] .lg-quote{color:#a02318}
+html[data-theme="light"] .lg-tabs button{border-color:var(--line);background:var(--panel);color:var(--muted)}
+html[data-theme="light"] .lg-card input{border-color:var(--line);background:var(--panel);color:var(--ink)}
+html[data-theme="light"] .lg-save{color:var(--muted)}
+html[data-theme="light"] .lg-link{color:#b91c1c}
+html[data-theme="light"] .lg-seg button{border-color:var(--line);background:var(--panel);color:var(--muted)}
+html[data-theme="light"] .lg-rand .num{border-color:var(--line);background:var(--panel);color:var(--ink)}
+html[data-theme="light"] .lg-rand button{border-color:var(--line);color:#b91c1c}
+html[data-theme="light"] .lg-hint{color:var(--muted)}
+html[data-theme="light"] .lg-hint.bad{color:#c22e20}
+html[data-theme="light"] .lg-err{color:#c22e20}
+html[data-theme="light"] .lg-success-num{color:#b91c1c}
+html[data-theme="light"] .lg-success-sub{color:#a02318}
+html[data-theme="light"] .lg-tip{color:var(--muted)}
+html[data-theme="light"] .lg-tabs button.on,html[data-theme="light"] .lg-seg button.on{background:#e61e28;border-color:#e61e28;color:#fff}
+@media (prefers-color-scheme:light){
+html:not([data-theme="dark"]) #login-gate{background:linear-gradient(160deg,#ffe9eb,#f4f6fb 55%)}
+html:not([data-theme="dark"]) .lg-card{color:var(--ink)}
+html:not([data-theme="dark"]) .lg-title{color:#b91c1c}
+html:not([data-theme="dark"]) .lg-quote{color:#a02318}
+html:not([data-theme="dark"]) .lg-tabs button{border-color:var(--line);background:var(--panel);color:var(--muted)}
+html:not([data-theme="dark"]) .lg-card input{border-color:var(--line);background:var(--panel);color:var(--ink)}
+html:not([data-theme="dark"]) .lg-save{color:var(--muted)}
+html:not([data-theme="dark"]) .lg-link{color:#b91c1c}
+html:not([data-theme="dark"]) .lg-seg button{border-color:var(--line);background:var(--panel);color:var(--muted)}
+html:not([data-theme="dark"]) .lg-rand .num{border-color:var(--line);background:var(--panel);color:var(--ink)}
+html:not([data-theme="dark"]) .lg-rand button{border-color:var(--line);color:#b91c1c}
+html:not([data-theme="dark"]) .lg-hint{color:var(--muted)}
+html:not([data-theme="dark"]) .lg-hint.bad{color:#c22e20}
+html:not([data-theme="dark"]) .lg-err{color:#c22e20}
+html:not([data-theme="dark"]) .lg-success-num{color:#b91c1c}
+html:not([data-theme="dark"]) .lg-success-sub{color:#a02318}
+html:not([data-theme="dark"]) .lg-tip{color:var(--muted)}
+html:not([data-theme="dark"]) .lg-tabs button.on,html:not([data-theme="dark"]) .lg-seg button.on{background:#e61e28;border-color:#e61e28;color:#fff}
+}
+#pwdView{position:fixed;inset:0;background:var(--bg);z-index:9997;overflow:auto}
+.pwd-topbar{display:flex;align-items:center;gap:6px;padding:14px 10px 6px}
+.back-arrow{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;color:var(--ink);border-radius:10px;background:none;border:none;cursor:pointer}
+.pwd-title{font-size:18px;font-weight:800;color:var(--ink)}
+.pwd-wrap{max-width:460px;margin:0 auto;padding:10px 14px 40px}
+.pwd-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column}
+.pwd-card label{font-size:13px;color:var(--muted);margin:0 0 6px}
+.pwd-card input{width:100%;box-sizing:border-box;padding:12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;margin-bottom:14px;outline:none}
+.pwd-card input:focus{border-color:var(--red)}
+.pwd-err{color:#ff9a8f;font-size:13px;margin-bottom:10px}
+.pwd-go{width:100%;min-height:46px;font-size:15px;background:var(--red);border:none;border-radius:10px;color:#fff;font-weight:700;cursor:pointer}
+.pwd-tip{color:var(--muted);font-size:12px;margin-top:12px;text-align:center}
+.hy-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(16px);background:#1c2942;border:1px solid var(--line);color:#eef2f9;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;z-index:9999}
+.hy-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hy-choice-mask{position:fixed;inset:0;background:rgba(4,8,18,.62);z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px}
+.hy-choice-mask[hidden]{display:none}
+.hy-choice-card{position:relative;width:100%;max-width:340px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 18px 18px;box-sizing:border-box}
+.hy-choice-x{position:absolute;top:8px;right:10px;width:32px;height:32px;border:none;background:none;color:var(--muted);font-size:17px;cursor:pointer}
+.hy-choice-title{font-size:19px;font-weight:900;color:var(--ink);text-align:center}
+.hy-choice-sub{font-size:13px;color:var(--muted);text-align:center;margin:6px 0 16px}
+.hy-choice-btn{display:block;width:100%;padding:13px 12px;margin-bottom:10px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;font-weight:800;cursor:pointer}
+.hy-choice-btn[hidden]{display:none}
+.hy-choice-btn span{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:3px}
+.hy-choice-btn:active{border-color:var(--red)}
+#adminView{position:fixed;inset:0;background:var(--bg);z-index:9997;overflow:auto}
+.adm-wrap{max-width:560px;margin:0 auto;padding:8px 12px 44px}
+.adm-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.adm-sec{font-size:15px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.adm-scroll{overflow-x:auto}
+.adm-table{width:100%;border-collapse:collapse;font-size:12px;color:var(--ink)}
+.adm-table td,.adm-table th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;white-space:nowrap}
+.adm-table th{color:var(--muted);font-weight:600}
+.adm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.adm-in{padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;outline:none;box-sizing:border-box}
+.adm-in:focus{border-color:var(--red)}
+.adm-btn{padding:9px 14px;border-radius:9px;border:none;background:var(--red);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.adm-btn-ghost{padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;cursor:pointer}
+.adm-btn-sm{padding:4px 9px;font-size:12px}
+.adm-msg{font-size:13px;font-weight:700;color:var(--muted);margin-top:6px;min-height:16px}
+.adm-stat{font-size:15px;color:var(--ink);font-weight:700}
+/* v1.0.0.57：后台用户列表卡片式（竖滑看不用横滑），邀请码行/操作行对齐 */
+.adm-user-list{display:flex;flex-direction:column;gap:10px}
+.adm-user-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.adm-user-card.sel{border-color:var(--red)}
+.adm-user-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.adm-user-acct{font-size:18px;font-weight:800;color:var(--ink)}
+.adm-user-name{font-size:14px;color:var(--ink);word-break:break-all}
+.adm-user-founder{color:var(--gold-soft);font-size:12px}
+.adm-user-state{margin-left:auto;font-size:12px;color:var(--muted)}
+.adm-user-state.banned{color:#ff9a8f}
+.adm-user-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.adm-user-grid b{color:var(--ink);font-weight:700}
+.adm-user-ops{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.adm-user-ops button{flex:1 1 72px}
+.adm-inv-list{display:flex;flex-direction:column;gap:8px}
+.adm-inv-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg);font-size:12.5px;color:var(--muted)}
+.adm-inv-row b{color:var(--ink)}
+.adm-inv-row button{margin-left:auto}
+.adm-row .adm-in{flex:1 1 120px;min-width:0}
+#admRedeemStat{flex:1}
+.lg-tip{color:#999;font-size:12px;margin-top:14px}
+.lockcard{padding:36px 20px;text-align:center;margin-top:20px}
+.lock-ico{font-size:40px}
+.lockcard h3{margin:10px 0 6px}
+
+/* ===== v1.0.0.49 新增样式 ===== */
+/* 市场角标（第26项，照定版 watchlist-twolines-v3） */
+.wl-mkt{font-size:9px;padding:1px 3px;border-radius:3px;margin-right:5px;color:#fff;vertical-align:2px;font-weight:600}
+.wl-mkt-us{background:#3ec6ff;color:#06324a}.wl-mkt-sh{background:#9a7b1a}.wl-mkt-sz{background:#4a7fd6}
+.wl-mkt-qi{background:#e05555}.wl-mkt-zhi{background:#8a6d3b}.wl-mkt-ji{background:#d64f92}
+.wl-mkt-hk{background:#c96a27}.wl-mkt-bi{background:#2ea6d6}
+/* 底部「添加股票」大按钮（第26项） */
+.wl-add-big{width:100%;margin-top:10px;background:var(--panel2);color:var(--accent);text-align:center;padding:12px;border-radius:8px;font-size:14px;font-weight:600;border:1px solid var(--line);min-height:46px}
+/* 排序钮（第26项） */
+.wl-sort-btn.on{border-color:var(--accent);color:var(--accent)}
+/* v1.0.0.51 第41/42项 观察名单顶栏+左滑（照定版 watchlist-toolbar-sample.html v6 版式/字号/间距；颜色用 App 主题变量） */
+.wl-status-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.wl-status-row .wl-status{flex:1;min-width:0;color:var(--muted);font-size:11.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-auto-chip{flex:none;background:none;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px;padding:3px 9px;min-height:26px;white-space:nowrap}
+.wl-auto-chip.on{border-color:var(--accent);color:var(--accent)}
+.wl-tabs{display:flex;align-items:stretch;border-bottom:1px solid var(--line);margin-bottom:10px}
+.wl-tabscroll{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none}
+.wl-tabscroll::-webkit-scrollbar{display:none}
+.wl-tab{flex:none;background:none;border:none;color:var(--muted);font-size:15px;padding:6px 13px 9px;cursor:pointer;position:relative;white-space:nowrap;min-height:0}
+.wl-tab.on{color:var(--ink);font-weight:700}
+.wl-tab.on::after{content:'';position:absolute;left:13px;right:13px;bottom:0;height:3px;border-radius:2px;background:var(--accent)}
+.wl-tabmenu{flex:none;background:none;border:none;color:var(--muted);font-size:19px;padding:2px 2px 6px 10px;cursor:pointer;min-height:0}
+.wl-tools{display:flex;border-bottom:1px solid var(--line);padding-bottom:10px}
+.wl-tool{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:var(--ink);cursor:pointer;padding:2px 0;min-height:0}
+.wl-tool .ic{width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
+.wl-tool .ic svg{width:21px;height:21px;stroke:var(--ink);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wl-tool .tx{font-size:10.5px;white-space:nowrap}
+.wl-tool.add{color:var(--accent)}
+.wl-tool.add .ic svg{stroke:var(--accent)}
+.wl-tool.add .tx{font-weight:700}
+.wl-tool.on{color:var(--accent)}
+.wl-tool.on .ic svg{stroke:var(--accent)}
+.wl-tool:disabled{opacity:.5}
+.wl-thead{display:grid;grid-template-columns:1fr 92px 84px;padding:9px 2px 7px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.wl-thead .th{cursor:pointer;user-select:none}
+.wl-thead .th.r{text-align:right}
+.wl-thead .th .sa{font-size:10px;margin-left:2px;color:var(--muted);opacity:.7}
+.wl-thead .th.on{color:#fbbf24;font-weight:700}
+.wl-thead .th.on .sa{color:#fbbf24;opacity:1}
+.wl-swipe{position:relative;overflow:hidden;border-radius:12px}
+.wl-acts{position:absolute;top:0;right:0;bottom:0;width:192px;display:flex}
+.wl-act{flex:1;border:none;color:#fff;font-size:13px;font-weight:700;cursor:pointer;min-height:0}
+.wl-act.move{background:#334155}
+.wl-act.pin{background:#0369a1}
+.wl-act.del{background:#e11d48}
+.wl-swipe .wl-card{position:relative;transition:transform .18s ease;touch-action:pan-y}
+.wl-swipe .wl-card.drag{transition:none}
+.wl-zonemenu{position:absolute;right:8px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:var(--shadow)}
+.wl-zonemenu button{display:block;width:100%;background:none;border:none;color:var(--ink);font-size:13px;text-align:left;padding:8px 14px;cursor:pointer;border-radius:7px;min-height:0}
+.wl-zonemenu button:hover{background:var(--panel2)}
+/* v1.0.0.53 第47项 优质股金盾「优」徽缩小（照定版 value-icon-sample2.html .you 逐值：18x20 与角标同高、名字同行居中） */
+.wl-ybadge{flex:0 0 auto;width:18px;height:20px;background:linear-gradient(160deg,#ffd964,#f0a81c 60%,#c47f08);clip-path:polygon(50% 0,100% 12%,100% 55%,50% 100%,0 55%,0 12%);color:#4a2f00;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding-bottom:2px;line-height:1;margin-left:5px;vertical-align:-1px}
+.wl-empty{text-align:center;color:var(--muted);font-size:13px;padding:26px 0}
+#wl-sections{position:relative}
+/* 搜索弹窗（第27项） */
+.wl-search-input{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);padding:9px 12px;font-size:16px;min-height:46px;box-sizing:border-box}
+.wl-search-list{margin-top:10px;display:flex;flex-direction:column}
+.wl-search-row{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.wl-search-row:last-child{border-bottom:none}
+.wl-search-nm{flex:1;min-width:0}
+.wl-search-n1{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-search-n2{font-size:11px;color:var(--muted);margin-top:2px}
+.wl-search-pr{text-align:right;min-width:70px;margin-right:8px}
 .wl-search-p1{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 .wl-search-pct{font-size:11.5px;font-variant-numeric:tabular-nums;margin-top:1px}
 .wl-search-add{flex:none;min-width:64px;min-height:36px;border-radius:8px;border:1.5px solid var(--accent);color:var(--accent);background:transparent;font-size:13px;font-weight:700;padding:0 10px}
@@ -11,7 +218,7 @@ ext-align:right;min-width:70px;margin-right:8px}
 .wl-pro-time{display:flex;align-items:center;gap:8px}
 .wl-pro-price{padding:0 4px;border-radius:8px;margin-left:-4px}
 .wl-pro-chg{padding:0 4px;border-radius:7px}
-/* 详情页六分页（第31/34项，照样板 artifact 定版） */
+/* 详情页六分页（第31/34项，照定版 artifact 定版） */
 .wl-dtabs{display:flex;gap:2px;margin-top:12px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .wl-dtabs::-webkit-scrollbar{display:none}
 .wl-dtab{flex:0 0 auto;min-height:40px;padding:6px 12px;font-size:13.5px;color:var(--muted);border-bottom:2.5px solid transparent;white-space:nowrap;font-weight:600;background:none;border-top:0;border-left:0;border-right:0}
@@ -26,7 +233,7 @@ ext-align:right;min-width:70px;margin-right:8px}
 @keyframes wlSlideR{from{transform:translateX(-44px);opacity:.25}to{transform:none;opacity:1}}
 .wl-dpanel h3.sec{font-size:15.5px;margin:2px 0 12px;font-weight:700}
 .wl-dpanel h3.sec:not(:first-child){margin-top:22px}
-/* MACD 三行等高单行（第34项，照样板） */
+/* MACD 三行等高单行（第34项，照定版） */
 .wl-mrow{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;height:48px;padding:0 2px;border-bottom:1px solid var(--line);font-size:13px}
 .wl-mrow.last{border-bottom:none}
 .wl-mrow .m-per{font-weight:700;font-size:1.04em;flex:0 0 2.55em;white-space:nowrap}
@@ -64,20 +271,125 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
     <img class="lg-eagle" src="eagle-logo-v50.webp" alt="" />
     <div class="lg-title">红鹰联盟</div>
     <div class="lg-quote" id="lg-quote"></div>
-    <div class="lg-tabs"><button id="lg-tab-login" class="on" type="button">登录</button><button id="lg-tab-reg" type="button">注册</button></div>
-    <input id="lg-user" placeholder="用户名" autocomplete="username" maxlength="12" />
-    <input id="lg-code" placeholder="邀请码" hidden />
-    <div class="lg-err" id="lg-err" hidden></div>
-    <button id="lg-go" type="button">登录</button>
-    <div class="lg-tip">账号存在手机本地 · 登录状态保持，下次打开不用再登录</div>
+    <div id="view-login">
+      <div class="lg-tabs"><button id="tab-login" class="on" type="button">登录</button><button id="tab-reg" type="button">注册</button></div>
+      <input id="login-acct" type="tel" inputmode="numeric" placeholder="账号号（纯数字）" autocomplete="username" />
+      <div class="lg-hint">注册时选的数字账号</div>
+      <input id="login-pwd" type="password" inputmode="numeric" placeholder="密码（纯数字）" autocomplete="current-password" />
+      <label class="lg-save" id="save-row"><input type="checkbox" id="save-pwd" checked />保存密码</label>
+      <div class="lg-err" id="login-err" hidden></div>
+      <button class="lg-go" id="login-go" type="button">登录</button>
+      <button class="lg-link" id="go-reg" type="button">注册新账号 ›</button>
+    </div>
+    <div id="view-reg" hidden>
+      <div class="lg-tabs"><button id="tab-login2" type="button">登录</button><button id="tab-reg2" class="on" type="button">注册</button></div>
+      <input id="reg-invite" type="text" placeholder="邀请码" autocomplete="off" />
+      <div class="lg-seg">
+        <button id="seg-rand" class="on" type="button">随机分配</button>
+        <button id="seg-manual" type="button">手动选号</button>
+      </div>
+      <div class="lg-rand" id="rand-box">
+        <div class="num" id="rand-num">获取中…</div>
+        <button id="rand-again" type="button">换一个</button>
+      </div>
+      <div id="manual-box" hidden>
+        <input id="manual-num" type="tel" inputmode="numeric" placeholder="输入账号号（10–99）" maxlength="4" />
+        <div class="lg-hint" id="manual-hint">账号10–99纯数字，用完自动进位</div>
+      </div>
+      <input id="reg-name" type="text" placeholder="显示名（名字）" maxlength="12" autocomplete="off" />
+      <input id="reg-pwd" type="password" inputmode="numeric" placeholder="密码（纯数字，至少4位）" autocomplete="new-password" />
+      <input id="reg-pwd2" type="password" inputmode="numeric" placeholder="确认密码" autocomplete="new-password" />
+      <div class="lg-err" id="reg-err" hidden></div>
+      <button class="lg-go" id="reg-go" type="button" disabled>注册</button>
+      <div class="lg-tip">注册需邀请码 · 密码请记好，丢了找不回</div>
+    </div>
+    <div id="view-success" hidden>
+      <div class="lg-success-num" id="success-num">--</div>
+      <div class="lg-success-sub">注册成功 · 记住你的账号号</div>
+      <button class="lg-go" id="success-login" type="button">去登录</button>
+      <div class="lg-tip">下次打开输入账号号和密码即可登录</div>
+      <div class="lg-tip">忘密码找管理员重置</div>
+    </div>
+  </div>
+</div>
+
+<div id="pwdView" hidden>
+  <div class="pwd-topbar">
+    <button class="back-arrow" id="pwdBack" type="button" aria-label="返回">‹</button>
+    <span class="pwd-title">修改密码</span>
+  </div>
+  <div class="pwd-wrap">
+    <div class="pwd-card">
+      <label for="pwdOld">旧密码</label>
+      <input id="pwdOld" type="password" inputmode="numeric" placeholder="输入旧密码（纯数字）" autocomplete="current-password" />
+      <label for="pwdNew">新密码</label>
+      <input id="pwdNew" type="password" inputmode="numeric" placeholder="纯数字，至少4位" autocomplete="new-password" />
+      <label for="pwdNew2">确认新密码</label>
+      <input id="pwdNew2" type="password" inputmode="numeric" placeholder="再输一次新密码" autocomplete="new-password" />
+      <div class="pwd-err" id="pwdErr" hidden></div>
+      <button class="pwd-go" id="pwdGo" type="button">确认修改</button>
+      <div class="pwd-tip">忘密码找管理员重置</div>
+    </div>
+  </div>
+</div>
+<div class="hy-toast" id="hyToast"></div>
+
+<div id="redeemChoice" class="hy-choice-mask" hidden>
+  <div class="hy-choice-card">
+    <button class="hy-choice-x" id="rcClose" type="button" aria-label="关闭">✕</button>
+    <div class="hy-choice-title">红鹰联盟</div>
+    <div class="hy-choice-sub">口令正确，选一个：</div>
+    <button class="hy-choice-btn" id="rcGrant" type="button">加会员时间<span>VIP 和红钻各 +1 年 · 成长值 +5000</span></button>
+    <button class="hy-choice-btn" id="rcAdmin" type="button">进后台<span>后台管理（创世勋章专享）</span></button>
+  </div>
+</div>
+
+<div id="redeemConfirm" class="hy-choice-mask" hidden>
+  <div class="hy-choice-card">
+    <button class="hy-choice-x" id="rcConfirmClose" type="button" aria-label="关闭">✕</button>
+    <div class="hy-choice-title">确认兑换</div>
+    <div class="hy-choice-sub">加会员时间：VIP 和红钻各 +1 年 · 成长值 +5000<br />每个账号只能用一次，确认后扣 1 次全局次数</div>
+    <button class="hy-choice-btn" id="rcConfirmGo" type="button">确认兑换</button>
+    <button class="hy-choice-btn" id="rcConfirmCancel" type="button">取消</button>
+  </div>
+</div>
+
+<div id="adminView" hidden>
+  <div class="pwd-topbar">
+    <button class="back-arrow" id="admBack" type="button" aria-label="返回">‹</button>
+    <span class="pwd-title">后台管理</span>
+  </div>
+  <div class="adm-wrap">
+    <div class="adm-card">
+      <div class="adm-sec">用户列表 <button class="adm-btn-ghost adm-btn-sm" id="admRefreshUsers" type="button">刷新</button></div>
+      <div id="admUsers" class="adm-user-list"></div>
+    </div>
+    <div class="adm-card">
+      <div class="adm-sec">用户操作</div>
+      <div class="adm-row"><input class="adm-in" id="admAcct" type="tel" inputmode="numeric" placeholder="账号号" style="width:96px" /><input class="adm-in" id="admNewPwd" type="tel" inputmode="numeric" placeholder="新密码(纯数字≥4位)" style="width:170px" /><button class="adm-btn" id="admResetBtn" type="button">重置密码</button></div>
+      <div class="adm-row"><input class="adm-in" id="admPoints" type="tel" placeholder="发积分(±)" style="width:104px" /><input class="adm-in" id="admGrowth" type="tel" placeholder="发成长(±)" style="width:104px" /><input class="adm-in" id="admVipDays" type="tel" inputmode="numeric" placeholder="续VIP天数" style="width:104px" /><input class="adm-in" id="admRedDays" type="tel" inputmode="numeric" placeholder="续红钻天数" style="width:104px" /><button class="adm-btn" id="admGrantBtn" type="button">发放</button><button class="adm-btn-ghost" id="admBanBtn" type="button">封号</button><button class="adm-btn-ghost" id="admUnbanBtn" type="button">解封</button></div>
+      <div class="adm-msg" id="admOpMsg"></div>
+    </div>
+    <div class="adm-card">
+      <div class="adm-sec">邀请码 <button class="adm-btn-ghost adm-btn-sm" id="admRefreshInv" type="button">刷新</button></div>
+      <div id="admInvites" class="adm-inv-list"></div>
+      <div class="adm-row"><input class="adm-in" id="admNewCode" type="text" placeholder="新邀请码(空=随机6位)" style="width:170px" /><input class="adm-in" id="admNewUses" type="tel" inputmode="numeric" placeholder="可用次数" value="1" style="width:90px" /><button class="adm-btn" id="admCreateInv" type="button">生成邀请码</button></div>
+      <div class="adm-msg" id="admInvMsg"></div>
+    </div>
+    <div class="adm-card">
+      <div class="adm-sec">兑换口令「红鹰联盟」</div>
+      <div class="adm-row"><span class="adm-stat" id="admRedeemStat">已用 - / 上限 -</span><button class="adm-btn" id="admRedeemRe" type="button">重新激活+10次</button></div>
+      <div class="adm-msg" id="admRedeemMsg"></div>
+    </div>
   </div>
 </div>
 
 <script>
-/* 开屏语录：随机一句（避免连续两次同一句），3 秒自动淡出，点任意处立即关闭。
+/* 开屏语录：随机一句（避免连续两次同一句），5 秒自动淡出（2026-12-04用户定：全部开屏统一5秒，含普通日与特别日），点任意处立即关闭。
    只做视觉覆盖，不阻塞后面的数据加载脚本。 */
 (function(){
   var QUOTES = ["只有正股才是真的。", "不懂的东西，不要碰。", "好公司+好价格+无杠杆+耐心等待。", "买入之前，先想好为什么卖。", "慢就是快，稳就是赢。", "保住本金，比赚快钱重要。", "市场永远不缺机会，只缺本金。", "别人贪婪时我恐惧，别人恐惧时我贪婪。", "时间是好公司的朋友，是坏公司的敌人。", "复利的威力，藏在耐心里。", "看不懂的涨幅，别追。", "借钱炒股，等于把命交出去。", "提现要先交钱的，都是骗局。", "陌生人带你赚钱，先想想他图什么。", "天上不会掉馅饼，只会掉陷阱。", "收益越高，坑越深。", "先求不败，再求胜。", "现金也是仓位。", "别把鸡蛋放一个篮子里。", "定投的精髓是纪律，不是预测。", "跌的时候敢买，涨的时候敢卖。", "不预测市场，只应对市场。", "赚自己认知之内的钱。", "听消息炒股，不如听自己的。", "一次大亏，能吃掉十次小赚。", "止损不可耻，扛单才可怕。", "牛市赚的钱，熊市别还回去。", "长期持有优质资产，胜过频繁交易。", "每天进步一点点，复利自然来。", "不跟风，不攀比，不焦虑。", "账面浮盈不是钱，落袋才是。", "看好公司，更要看好价格。", "贵了不买，便宜了敢买。", "投资先投自己：多读书，多思考。", "情绪是交易最大的敌人。", "计划你的交易，交易你的计划。", "没有只涨不跌的市场。", "熊市攒筹码，牛市收果子。", "别在最热闹的时候冲进去。", "冷门时布局，热门时收割。", "每一笔买入都要有理由。", "每一笔卖出都要有纪律。", "少看盘，多生活。", "短期的波动，长期的趋势。", "好价格是等出来的。", "耐心是最稀缺的本金。", "不借钱，不杠杆，不赌博。", "稳定比暴利更长久。", "回撤控制好，才能活得久。", "活得久，比赚得快重要。", "市场上最贵的四个字：这次不同。", "最危险的四个字：再涨一点。", "贪心是亏损的开始。", "恐惧是机会的信号。", "分批买入，心里不慌。", "分批卖出，不留遗憾。", "仓位决定心态。", "心态决定成败。", "记录每一次交易，复盘每一次错误。", "错误不可怕，重复错误才可怕。", "只做自己看得懂的生意。", "护城河越宽，睡得越香。", "现金流是公司的命。", "没有业绩支撑的涨，都是烟花。", "烟花再美，也会熄灭。", "选股如选人，品行第一。", "远离造假，远离故事。", "数据会说话，故事会骗人。", "估值高了，再好也贵。", "估值低了，再差也有价值。", "周期轮回，没有永远的王者。", "底部是磨出来的，顶部是吹出来的。", "在别人放弃时坚持，在别人疯狂时冷静。", "投资是一场马拉松，不是百米冲刺。", "配速比冲刺重要。", "终点比起点重要。", "不怕慢，就怕站。", "站稳了，再迈步。", "小步快跑，积少成多。", "每天攒一点，十年一大笔。", "定投不择时，时间会择时。", "微笑曲线，笑到最后。", "下跌是定投的朋友。", "上涨是定投的果实。", "别让短期噪音干扰长期计划。", "把投资当种树：浇水，等待，收获。", "急着收获的人，种不好树。", "十年树木，百年树人。", "好资产值得等十年。", "耐心等待，终有回响。", "心静，自然凉；心稳，自然赢。", "不慌，不忙，不乱。", "有计划，有纪律，有耐心。", "先活下来，再谈赚钱。", "守住钱包，守住幸福。", "骗子的套路千千万，捂紧钱包是关键。", "不转账，不下载，不贪心。", "问一句：这钱从哪来？", "想一下：这钱到哪去？", "查一下：这平台有没有牌照？", "多问多查少上当。", "守住本金，就是守住未来。", "红鹰联盟，与你同行。"];
+  window.__HY_QUOTES = QUOTES;
   var el = document.getElementById("splash");
   var qEl = document.getElementById("splash-quote");
   if (!el || !qEl) return;
@@ -98,7 +410,7 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
     el.classList.add("hide");
     setTimeout(function(){ el.style.display = "none"; }, 500);
   }
-  var timer = setTimeout(close, 3000);
+  var timer = setTimeout(close, 5000); /* 2026-12-04: 全部开屏统一停留5秒 */
   el.addEventListener("click", function(){ clearTimeout(timer); close(); });
   el.addEventListener("touchend", function(){ clearTimeout(timer); close(); }, {passive:true});
 })();
@@ -120,6 +432,37 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
        module). Add a module = add one entry there + its <section>. -->
   <nav class="tabs" id="tabs" role="tablist" aria-label="板块切换"></nav>
   <div id="tabs-placeholder" class="tabs-placeholder hidden" aria-hidden="true"><img src="assets/ad-genius-v40c.webp" alt="广告位" /><div class="ph-cap">请选择上方栏目</div></div>
+  <!-- ============ 行业快讯（news-sample2 逐项，只稳定币/CRCL） ============ -->
+  <section id="page-news" class="hidden">
+    <div class="section-title">行业快讯</div>
+    <div class="news-tabs" id="news-tabs">
+      <button class="news-tab active" type="button" data-cat="all">全部</button>
+      <button class="news-tab" type="button" data-cat="stable">稳定币</button>
+      <button class="news-tab" type="button" data-cat="crcl">CRCL</button>
+    </div>
+    <div class="news-alert-box" id="news-alert-box">
+      <button type="button" class="news-alert-head" id="news-alert-head" aria-expanded="false" aria-controls="news-alert-body"><span class="news-alert-title">新闻提醒</span><span class="news-alert-chev" id="news-alert-chev">▸</span></button>
+      <div class="news-alert-body" id="news-alert-body">
+      <div class="news-alert-note">后台新新闻进通知栏 · 前台只亮红点</div>
+      <div class="news-alert-row"><span>稳定币提醒</span><span class="vix-sw-wrap"><span class="vix-sw-state" id="news-alert-stable-state">已关闭</span><button type="button" class="wl-vix-sw" id="news-alert-stable-sw" role="switch" aria-checked="false" aria-label="稳定币新闻提醒开关"><span class="vix-sw-txt">关</span><span class="vix-sw-knob">✕</span></button></span></div>
+      <div class="news-alert-row"><span>CRCL 提醒</span><span class="vix-sw-wrap"><span class="vix-sw-state" id="news-alert-crcl-state">已关闭</span><button type="button" class="wl-vix-sw" id="news-alert-crcl-sw" role="switch" aria-checked="false" aria-label="CRCL新闻提醒开关"><span class="vix-sw-txt">关</span><span class="vix-sw-knob">✕</span></button></span></div>
+      </div>
+    </div>
+    <div class="news-list" id="news-list">
+      <div class="news-empty">暂无新闻，有新消息会及时更新。</div>
+    </div>
+  </section>
+  <div class="news-popup" id="news-popup" role="dialog" aria-modal="true" aria-label="新闻详情">
+    <div class="news-popup-head"><button class="news-detail-back" id="news-detail-back" type="button" aria-label="返回">‹</button><b>新闻详情</b></div>
+    <div class="news-popup-body">
+      <div class="news-meta" id="np-meta"></div>
+      <div class="news-popup-title" id="np-title"></div>
+      <div class="news-popup-plain" id="np-plain"></div>
+      <div class="news-popup-text" id="np-text"></div>
+      <div class="news-popup-src" id="np-src"></div>
+    </div>
+  </div>
+
 
   <!-- ============ 红鹰登山（拍板版「CRCL登山图」1:1 复刻） ============ -->
   <section id="page-crcl">
@@ -158,7 +501,6 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
         <section class="ds-card" id="ds-area"></section>
         <section class="ds-card" id="ds-share"></section>
         <section class="ds-card" id="ds-coins"></section>
-        <p class="ds-footnote">口径说明：稳定币市值为 DefiLlama 统计的流通量（美元锚定），与 CoinMarketCap 等口径可能略有差异；「其他」= 总量 − 上列六币。登山图 1 点 = 100 亿美元市值，历史最高按当前股本 × 历史日收盘价估算，之后以实际行情单调更新。山图与仪表盘共用同一份数据，每日自动更新一次，也可手动刷新。</p>
       </div>
     </div>
   </section>
@@ -188,8 +530,6 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
       <span id="video-link"></span>
     </div>
     <div class="cards" id="cards"></div>
-    <div class="small muted" style="margin-top:8px;line-height:1.7">「收益率」是这段时间一共赚了多少，「平均每年赚」是摊到每一年——就像总路程和平均速度。最大回撤按账户余额算：定投边跌边买，数字比价格本身的跌幅小。</div>
-    <footer class="page">数据打开时现拉，拉不到显示「暂缺」；设置只存本机。</footer>
   </section>
 
 
@@ -392,7 +732,7 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
   <body>
     <main>
       <h1>每月投一点，多少年后变多少？</h1>
-      <p class=&quot;sub&quot;>定投回放看的是<b>过去</b>，这个推的是<b>未来</b>：选一个「平均每年涨多少」，看钱滚成什么样。</p>
+      <p class=&quot;sub&quot;>选平均每年涨多少，看钱滚成什么样</p>
 
       <!-- 设置入口：点开弹窗改，页面只显示结果 -->
       <button type=&quot;button&quot; class=&quot;settings-open&quot; id=&quot;settingsOpen&quot;>⚙ 定投设置<span class=&quot;settings-sum&quot; id=&quot;settingsSum&quot;></span></button>
@@ -473,7 +813,6 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
       <section class=&quot;card&quot; aria-label=&quot;年化对比&quot;>
         <h2>钱放哪，跑得快？ <span class=&quot;tag&quot;>平均每年涨多少 · 只显示已选档 · 选档在⚙定投设置（最多3档）</span></h2>
         <div id=&quot;bars&quot;></div>
-        <p class=&quot;src-note&quot;><b>存款利率是最新数：</b>2026年10月国有六大行整存整取挂牌利率（2025年5月调整后）——活期 0.05%、3个月 0.65%、6个月 0.85%、1年 0.95%、2年 1.05%、3年 1.25%、5年 1.30%，以银行网点为准。其余年化为文档历史数据。巴菲特是股神的历史成绩，普通人别按这个规划；纳指100、标普500是过去平均，未来不一定。</p>
       </section>
 
       <!-- 大数字卡 -->
@@ -484,7 +823,7 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
 
       <!-- 曲线图 -->
       <section class=&quot;card&quot; aria-label=&quot;增长曲线&quot;>
-        <h2>钱是怎么滚大的 <span class=&quot;tag&quot;>实线＝每月定投，彩色虚线＝一次性投，灰虚线＝累计本金，线和本金之间夹的就是赚的</span></h2>
+        <h2>钱是怎么滚大的 <span class=&quot;tag&quot;>实线=定投 · 彩虚线=一次性 · 灰虚线=本金</span></h2>
         <div class=&quot;chart-wrap&quot; id=&quot;chartWrap&quot;></div>
         <div class=&quot;legend&quot; id=&quot;legend&quot;></div>
       </section>
@@ -499,7 +838,6 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
         <b>算法：</b>假定每年稳稳涨这个数，按月滚雪球——赚的钱下个月接着一起赚（这就是复利）；定投每个月先把钱投进去再涨，一次性投是钱一开始全进去、逐月滚到最后。<br />
         <b>提醒：</b>上面是假设测算——假定每年都稳稳涨这个数。真实市场有涨有跌，不会每年一样；过去的年化收益不代表未来。本页只帮你算账，不构成投资建议。
       </p>
-      <p style=&quot;margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6&quot;>数据打开时现拉，拉不到显示「暂缺」；设置只存本机。</p>
     </main>
 
     <script>
@@ -507,12 +845,12 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
 
       var TIERS = [
         { id: &quot;dep1&quot;,    name: &quot;银行存款&quot;,  rate: 0.95, color: &quot;#7488a5&quot;, per: &quot;1年期&quot; },
-        { id: &quot;dep5&quot;,    name: &quot;银行存款&quot;,  rate: 1.30, color: &quot;#9fb0c9&quot;, per: &quot;5年期&quot; },
-        { id: &quot;sp500&quot;,   name: &quot;标普500&quot;,  rate: 10.2, color: &quot;#43d17c&quot;, per: &quot;1928起&quot; },
-        { id: &quot;nasdaq&quot;,  name: &quot;纳指100&quot;,  rate: 13.4, color: &quot;#2cc3ee&quot;, per: &quot;1985起&quot; },
-        { id: &quot;gree&quot;,    name: &quot;格力分红&quot;,  rate: 8.0,  color: &quot;#f2a93b&quot;, per: &quot;只算分红·没算股价涨跌&quot; },
-        { id: &quot;buffett&quot;, name: &quot;巴菲特&quot;,   rate: 19.8, color: &quot;#8a94a6&quot;, per: &quot;1965–2023·仅供参考&quot; },
-        { id: &quot;custom&quot;,  name: &quot;自定义&quot;,   rate: 6.0,  color: &quot;#ef7fa8&quot;, per: &quot;&quot; }
+        { id: &quot;dep5&quot;,    name: &quot;银行存款&quot;,  rate: 1.30, color: &quot;#7d92b5&quot;, per: &quot;5年期&quot; },
+        { id: &quot;sp500&quot;,   name: &quot;标普500&quot;,  rate: 10.2, color: &quot;#1f9d55&quot;, per: &quot;1928起&quot; },
+        { id: &quot;nasdaq&quot;,  name: &quot;纳指100&quot;,  rate: 13.4, color: &quot;#0e8fb5&quot;, per: &quot;1985起&quot; },
+        { id: &quot;gree&quot;,    name: &quot;格力分红&quot;,  rate: 7.0,  color: &quot;#c77f0a&quot;, per: &quot;近三年每股2.38元·只算分红&quot; },
+        { id: &quot;buffett&quot;, name: &quot;巴菲特&quot;,   rate: 19.8, color: &quot;#6b7686&quot;, per: &quot;1965–2023·仅供参考&quot; },
+        { id: &quot;custom&quot;,  name: &quot;自定义&quot;,   rate: 6.0,  color: &quot;#d14d7e&quot;, per: &quot;&quot; }
       ];
       var MAX_SEL = 3;
       var selected = [&quot;sp500&quot;, &quot;dep5&quot;];
@@ -593,421 +931,4 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
             + '<span class=&quot;dot&quot; style=&quot;background:' + t.color + '&quot;></span>' + label + &quot;</button>&quot;;
         });
         els.chips.innerHTML = html;
-        Array.prototype.forEach.call(els.chips.querySelectorAll(&quot;button&quot;), function (b) {
-          b.addEventListener(&quot;click&quot;, function () { toggleTier(b.getAttribute(&quot;data-tier&quot;)); });
-        });
-      }
-
-      var hintTimers = {};
-      function flashHint(el, msg, key) {
-        el.textContent = msg;
-        if (hintTimers[key]) clearTimeout(hintTimers[key]);
-        hintTimers[key] = setTimeout(function () { el.textContent = &quot;&quot;; }, 2600);
-      }
-      function toggleTier(id) {
-        var i = selected.indexOf(id);
-        if (i >= 0) {
-          if (selected.length <= 1) { flashHint(els.hint, &quot;至少留一档。&quot;, &quot;t&quot;); return; }
-          selected.splice(i, 1);
-        } else {
-          if (selected.length >= MAX_SEL) { flashHint(els.hint, &quot;最多同时对比 3 档，先取消一档再选。&quot;, &quot;t&quot;); return; }
-          selected.push(id);
-        }
-        els.hint.textContent = &quot;&quot;;
-        render();
-      }
-      function syncTierUI() {
-        Array.prototype.forEach.call(document.querySelectorAll(&quot;[data-tier]&quot;), function (el) {
-          var on = selected.indexOf(el.getAttribute(&quot;data-tier&quot;)) >= 0;
-          el.setAttribute(&quot;aria-pressed&quot;, on ? &quot;true&quot; : &quot;false&quot;);
-          if (el.classList.contains(&quot;bar-row&quot;)) el.classList.toggle(&quot;on&quot;, on);
-          if (el.tagName === &quot;BUTTON&quot; &amp;&amp; el.parentNode === els.chips) {
-            var t = tierById(el.getAttribute(&quot;data-tier&quot;));
-            el.style.color = on ? t.color : &quot;&quot;;
-          }
-        });
-        Array.prototype.forEach.call(els.chips.querySelectorAll(&quot;button&quot;), function (b) {
-          if (b.getAttribute(&quot;data-tier&quot;) === &quot;custom&quot;) {
-            b.lastChild.textContent = &quot;自定义 &quot; + rateText(rateOf(tierById(&quot;custom&quot;))) + &quot;%&quot;;
-          }
-        });
-      }
-
-      /* ---------- 投法开关 ---------- */
-      function setMethodUI() {
-        els.mDca.setAttribute(&quot;aria-pressed&quot;, methods.dca ? &quot;true&quot; : &quot;false&quot;);
-        els.mDca.querySelector(&quot;.st&quot;).textContent = methods.dca ? &quot;开&quot; : &quot;关&quot;;
-        els.mLump.setAttribute(&quot;aria-pressed&quot;, methods.lump ? &quot;true&quot; : &quot;false&quot;);
-        els.mLump.querySelector(&quot;.st&quot;).textContent = methods.lump ? &quot;开&quot; : &quot;关&quot;;
-        els.initField.classList.toggle(&quot;hidden&quot;, !methods.dca);
-        els.monField.classList.toggle(&quot;hidden&quot;, !methods.dca &amp;&amp; lumpMode === &quot;own&quot;);
-        els.lumpField.classList.toggle(&quot;hidden&quot;, !methods.lump);
-        els.lmAlign.setAttribute(&quot;aria-pressed&quot;, lumpMode === &quot;align&quot; ? &quot;true&quot; : &quot;false&quot;);
-        els.lmOwn.setAttribute(&quot;aria-pressed&quot;, lumpMode === &quot;own&quot; ? &quot;true&quot; : &quot;false&quot;);
-        els.alignVal.classList.toggle(&quot;hidden&quot;, lumpMode !== &quot;align&quot;);
-        els.lumpOwn.classList.toggle(&quot;hidden&quot;, lumpMode !== &quot;own&quot;);
-      }
-      function toggleMethod(which) {
-        var other = which === &quot;dca&quot; ? &quot;lump&quot; : &quot;dca&quot;;
-        if (methods[which] &amp;&amp; !methods[other]) {
-          flashHint(els.methodHint, &quot;两种投法至少开一种。&quot;, &quot;m&quot;);
-          return;
-        }
-        methods[which] = !methods[which];
-        els.methodHint.textContent = &quot;&quot;;
-        render();
-      }
-      els.mDca.addEventListener(&quot;click&quot;, function () { toggleMethod(&quot;dca&quot;); });
-      els.mLump.addEventListener(&quot;click&quot;, function () { toggleMethod(&quot;lump&quot;); });
-      els.lmAlign.addEventListener(&quot;click&quot;, function () { lumpMode = &quot;align&quot;; render(); });
-      els.lmOwn.addEventListener(&quot;click&quot;, function () {
-        if (lumpMode !== &quot;own&quot;) {
-          /* 切到各自定额时，先把金额预填成当前对齐值，改起来顺手 */
-          var inp = readInputs();
-          var aligned = inp.init + inp.mon * 12 * inp.yrs;
-          els.lumpNum.value = aligned;
-          els.lumpRange.value = clamp(aligned, 0, 1000000);
-        }
-        lumpMode = &quot;own&quot;; render();
-      });
-
-      /* ---------- 计算：按月复利 ---------- */
-      function simDCA(init, monthly, years, annualRate) {
-        var mr = Math.pow(1 + annualRate / 100, 1 / 12) - 1;
-        var bal = init;
-        var yearly = [init];
-        var months = years * 12;
-        for (var m = 1; m <= months; m++) {
-          bal = (bal + monthly) * (1 + mr); /* 先投后涨 */
-          if (m % 12 === 0) yearly.push(bal);
-        }
-        return yearly;
-      }
-      function simLump(amount, years, annualRate) {
-        var mr = Math.pow(1 + annualRate / 100, 1 / 12) - 1;
-        var bal = amount;
-        var yearly = [amount];
-        var months = years * 12;
-        for (var m = 1; m <= months; m++) {
-          bal = bal * (1 + mr);
-          if (m % 12 === 0) yearly.push(bal);
-        }
-        return yearly;
-      }
-
-      function readInputs() {
-        return {
-          init: clamp(parseFloat(els.initNum.value) || 0, 0, 1000000),
-          mon: clamp(parseFloat(els.monNum.value) || 0, 0, 50000),
-          yrs: clamp(Math.round(parseFloat(els.yrNum.value) || 20), 1, 40),
-          lumpOwn: clamp(parseFloat(els.lumpNum.value) || 0, 0, 5000000)
-        };
-      }
-      function lumpAmount(inp) {
-        /* 对齐口径含初始本金：一次性 = 初始本金 + 每月×月数，和定投一共掏的钱一样多 */
-        return lumpMode === &quot;align&quot; ? inp.init + inp.mon * 12 * inp.yrs : inp.lumpOwn;
-      }
-
-      /* ---------- 渲染 ---------- */
-      function render() {
-        buildBars();
-        syncTierUI();
-        setMethodUI();
-        var inp = readInputs();
-        if (els.settingsSum) {
-          var sumParts = [];
-          if (methods.dca) sumParts.push(&quot;每月定投 &quot; + inp.mon.toLocaleString(&quot;zh-CN&quot;) + &quot;元&quot;);
-          if (methods.lump) sumParts.push(&quot;一次性 &quot; + fmtWan(lumpAmount(inp)));
-          sumParts.push(inp.yrs + &quot;年&quot;);
-          sumParts.push(&quot;已选 &quot; + selected.length + &quot; 档&quot;);
-          els.settingsSum.textContent = sumParts.join(&quot; · &quot;);
-        }
-        var dcaPrincipal = inp.init + inp.mon * 12 * inp.yrs;
-        var lump = lumpAmount(inp);
-        els.alignVal.innerHTML = &quot;一次性金额 ＝ &quot; + (inp.init > 0 ? &quot;初始本金 &quot; + fmtWan(inp.init) + &quot; ＋ &quot; : &quot;&quot;) + &quot;每月 &quot; + inp.mon.toLocaleString(&quot;zh-CN&quot;) + &quot; 元 × &quot;
-          + (inp.yrs * 12) + &quot; 个月 ＝ <b>&quot; + fmtWan(lump) + &quot;</b>（和定投一共掏的钱一样多）&quot;;
-
-        var results = []; /* {tier, rate, method:'dca'|'lump', yearly, total, principal, earn} */
-        selected.forEach(function (id) {
-          var t = tierById(id);
-          var r = rateOf(t);
-          if (methods.dca) {
-            var y1 = simDCA(inp.init, inp.mon, inp.yrs, r);
-            results.push({ tier: t, rate: r, method: &quot;dca&quot;, yearly: y1, total: y1[y1.length - 1], principal: dcaPrincipal });
-          }
-          if (methods.lump) {
-            var y2 = simLump(lump, inp.yrs, r);
-            results.push({ tier: t, rate: r, method: &quot;lump&quot;, yearly: y2, total: y2[y2.length - 1], principal: lump });
-          }
-        });
-        results.forEach(function (r) { r.earn = r.total - r.principal; });
-
-        renderCards(results);
-        renderConclusion(results, inp, dcaPrincipal, lump);
-        renderChart(results, inp, dcaPrincipal, lump);
-        renderTables(results, inp, dcaPrincipal, lump);
-      }
-
-      function methodName(m) { return m === &quot;dca&quot; ? &quot;每月定投&quot; : &quot;一次性投&quot;; }
-
-      function renderCards(results) {
-        /* 一档一张卡：两种投法都开时合并成对比卡（并排 + 差多少），卡片减半 */
-        var groups = [], byId = {};
-        results.forEach(function (r) {
-          if (!byId[r.tier.id]) { byId[r.tier.id] = { tier: r.tier, rate: r.rate, dca: null, lump: null }; groups.push(byId[r.tier.id]); }
-          byId[r.tier.id][r.method] = r;
-        });
-        function colHTML(r) {
-          return '<div class=&quot;cmp-col&quot;>'
-            + '<div class=&quot;cmp-lab&quot;>' + methodName(r.method) + &quot;</div>&quot;
-            + '<div class=&quot;cmp-total&quot;>' + fmtWan(r.total) + &quot;</div>&quot;
-            + '<div class=&quot;cmp-sub&quot;>期末总资产</div>'
-            + '<div class=&quot;cmp-row&quot;><span class=&quot;k&quot;>掏的本金</span><span class=&quot;v&quot;>' + fmtWan(r.principal) + &quot;</span></div>&quot;
-            + '<div class=&quot;cmp-row&quot;><span class=&quot;k&quot;>赚的收益</span><span class=&quot;v earn&quot;>+' + fmtWan(r.earn) + &quot;</span></div>&quot;
-            + &quot;</div>&quot;;
-        }
-        els.bigCards.innerHTML = groups.map(function (g) {
-          var head = '<div class=&quot;tname&quot; style=&quot;color:' + g.tier.color + '&quot;>' + g.tier.name
-            + '<span class=&quot;rate&quot;>' + rateText(g.rate) + '%</span></div>';
-          if (g.dca &amp;&amp; g.lump) {
-            var diff = g.lump.total - g.dca.total;
-            var diffTxt = &quot;一次性比定投&quot; + (diff >= 0 ? &quot;多 &quot; : &quot;少 &quot;) + fmtWan(Math.abs(diff));
-            return '<div class=&quot;big-card&quot; style=&quot;--tc:' + g.tier.color + '&quot;>' + head
-              + '<div class=&quot;cmp-cols&quot;>' + colHTML(g.dca) + colHTML(g.lump) + &quot;</div>&quot;
-              + '<div class=&quot;cmp-diff&quot;>' + diffTxt + &quot;</div></div>&quot;;
-          }
-          var r = g.dca || g.lump;
-          var share = r.total > 0 ? Math.round(r.earn / r.total * 1000) / 10 : 0;
-          return '<div class=&quot;big-card&quot; style=&quot;--tc:' + g.tier.color + '&quot;>' + head
-            + '<div class=&quot;total&quot;>' + fmtWan(r.total) + &quot;</div>&quot;
-            + '<div class=&quot;total-lab&quot;>期末总资产 · ' + methodName(r.method) + &quot;</div>&quot;
-            + '<div class=&quot;rows&quot;>'
-            + '<div class=&quot;r&quot;><span class=&quot;k&quot;>自己掏的本金</span><span class=&quot;v&quot;>' + fmtWan(r.principal) + &quot;</span></div>&quot;
-            + '<div class=&quot;r&quot;><span class=&quot;k&quot;>赚的收益</span><span class=&quot;v earn&quot;>+' + fmtWan(r.earn) + &quot;</span></div>&quot;
-            + '<div class=&quot;r&quot;><span class=&quot;k&quot;>最后的钱里，赚的占</span><span class=&quot;v&quot;>' + share + &quot;%</span></div>&quot;
-            + &quot;</div></div>&quot;;
-        }).join(&quot;&quot;);
-      }
-
-      function renderConclusion(results, inp, dcaPrincipal, lump) {
-        var ps = [];
-        var dca = results.filter(function (r) { return r.method === &quot;dca&quot;; });
-        var lumps = results.filter(function (r) { return r.method === &quot;lump&quot;; });
-        if (dca.length) {
-          var s1 = dca.slice().sort(function (a, b) { return b.total - a.total; });
-          var b = s1[0], w = s1[s1.length - 1];
-          var txt = (inp.init > 0 ? &quot;先放 <b>&quot; + fmtWan(inp.init) + &quot;</b>，再&quot; : &quot;&quot;)
-            + &quot;每月投 <b>&quot; + inp.mon.toLocaleString(&quot;zh-CN&quot;) + &quot; 元</b>、投 <b>&quot; + inp.yrs + &quot; 年</b>&quot;
-            + &quot;：自己一共掏 &quot; + fmtWan(dcaPrincipal) + &quot;。&quot;
-            + &quot;按&quot; + b.tier.name + &quot; &quot; + rateText(b.rate) + &quot;%算，赚约 <span class=\&quot;hl\&quot;>&quot; + fmtWan(b.earn) + &quot;</span>，最后变成 <span class=\&quot;hl\&quot;>&quot; + fmtWan(b.total) + &quot;</span>。&quot;;
-          if (s1.length > 1) txt += &quot;按&quot; + w.tier.name + &quot; &quot; + rateText(w.rate) + &quot;%算，最后只有 &quot; + fmtWan(w.total) + &quot;。&quot;;
-          ps.push(txt);
-        }
-        if (lumps.length) {
-          var s2 = lumps.slice().sort(function (a, b) { return b.total - a.total; });
-          var b2 = s2[0], w2 = s2[s2.length - 1];
-          var txt2 = &quot;一次性投 <b>&quot; + fmtWan(lump) + &quot;</b>、放 <b>&quot; + inp.yrs + &quot; 年</b>：&quot;
-            + &quot;按&quot; + b2.tier.name + &quot; &quot; + rateText(b2.rate) + &quot;%算，最后变成 <span class=\&quot;hl\&quot;>&quot; + fmtWan(b2.total) + &quot;</span>，赚约 &quot; + fmtWan(b2.earn) + &quot;。&quot;;
-          if (s2.length > 1) txt2 += &quot;按&quot; + w2.tier.name + &quot; &quot; + rateText(w2.rate) + &quot;%算，最后是 &quot; + fmtWan(w2.total) + &quot;。&quot;;
-          ps.push(txt2);
-        }
-        if (dca.length &amp;&amp; lumps.length) {
-          /* 同一档（收益最高那档）下两种投法对比 */
-          var bestTierId = results.slice().sort(function (a, b) { return b.rate - a.rate; })[0].tier.id;
-          var d = null, l = null;
-          results.forEach(function (r) {
-            if (r.tier.id === bestTierId &amp;&amp; r.method === &quot;dca&quot;) d = r;
-            if (r.tier.id === bestTierId &amp;&amp; r.method === &quot;lump&quot;) l = r;
-          });
-          if (d &amp;&amp; l) {
-            var diff = l.total - d.total;
-            var premise = lumpMode === &quot;align&quot;
-              ? &quot;掏一样多的钱（定投一共掏 &quot; + fmtWan(dcaPrincipal) + &quot;）&quot;
-              : &quot;一次性投 &quot; + fmtWan(lump) + &quot;、定投一共掏 &quot; + fmtWan(dcaPrincipal);
-            var txt3 = &quot;同样按&quot; + d.tier.name + &quot; &quot; + rateText(d.rate) + &quot;%、&quot; + premise + &quot;：一次性投最后 <b>&quot; + fmtWan(l.total)
-              + &quot;</b>，比每月定投&quot; + (diff >= 0 ? &quot;多&quot; : &quot;少&quot;) + &quot; <b>&quot; + fmtWan(Math.abs(diff)) + &quot;</b>——因为钱从第一天起就全在场内滚。&quot;
-              + &quot;但前提是这笔钱<b>一开始就全拿得出</b>，还得敢一次全投进去；定投是工资月月来、慢慢投，多数人只能这么攒。&quot;;
-            ps.push(txt3);
-          }
-        }
-        els.conclusion.innerHTML = ps.map(function (p) { return &quot;<p>&quot; + p + &quot;</p>&quot;; }).join(&quot;&quot;);
-      }
-
-      function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
-      function renderChart(results, inp, dcaPrincipal, lump) {
-        var gridCol = cssVar(&quot;--line&quot;) || &quot;#22304f&quot;;
-        var axisCol = cssVar(&quot;--muted&quot;) || &quot;#93a1b8&quot;;
-        var W = 360, H = 252, PL = 46, PR = 8, PT = 14, PB = 24;
-        var pw = W - PL - PR, ph = H - PT - PB;
-        var maxV = 0;
-        results.forEach(function (r) { if (r.total > maxV) maxV = r.total; });
-        if (methods.dca &amp;&amp; dcaPrincipal > maxV) maxV = dcaPrincipal;
-        if (methods.lump &amp;&amp; lump > maxV) maxV = lump;
-        maxV = niceCeil(maxV * 1.06);
-        function X(y) { return PL + pw * (y / inp.yrs); }
-        function Y(v) { return PT + ph * (1 - v / maxV); }
-
-        var g = &quot;&quot;;
-        for (var i = 0; i <= 4; i++) {
-          var v = maxV * i / 4, y = Y(v);
-          g += '<line x1=&quot;' + PL + '&quot; y1=&quot;' + y + '&quot; x2=&quot;' + (W - PR) + '&quot; y2=&quot;' + y + '&quot; stroke=&quot;' + gridCol + '&quot; stroke-width=&quot;1&quot; opacity=&quot;' + (i === 0 ? &quot;1&quot; : &quot;0.55&quot;) + '&quot;/>';
-          g += '<text x=&quot;' + (PL - 6) + '&quot; y=&quot;' + (y + 4) + '&quot; fill=&quot;' + axisCol + '&quot; font-size=&quot;10.5&quot; text-anchor=&quot;end&quot;>' + fmtWan1(v) + &quot;</text>&quot;;
-        }
-        var stepY = inp.yrs <= 10 ? 2 : 5;
-        for (var yy = 0; yy <= inp.yrs; yy += stepY) {
-          g += '<text x=&quot;' + X(yy) + '&quot; y=&quot;' + (H - 6) + '&quot; fill=&quot;' + axisCol + '&quot; font-size=&quot;10.5&quot; text-anchor=&quot;middle&quot;>' + yy + &quot;年</text>&quot;;
-        }
-        if (inp.yrs % stepY !== 0) {
-          g += '<text x=&quot;' + X(inp.yrs) + '&quot; y=&quot;' + (H - 6) + '&quot; fill=&quot;' + axisCol + '&quot; font-size=&quot;10.5&quot; text-anchor=&quot;middle&quot;>' + inp.yrs + &quot;年</text>&quot;;
-        }
-        /* 本金线：定投是斜爬的虚线，一次性是平的点线 */
-        if (methods.dca) {
-          var prinPts = [];
-          for (var py = 0; py <= inp.yrs; py++) {
-            prinPts.push(X(py).toFixed(1) + &quot;,&quot; + Y(inp.init + inp.mon * 12 * py).toFixed(1));
-          }
-          g += '<polyline points=&quot;' + prinPts.join(&quot; &quot;) + '&quot; fill=&quot;none&quot; stroke=&quot;' + axisCol + '&quot; stroke-width=&quot;2&quot; stroke-dasharray=&quot;5 4&quot;/>';
-        }
-        if (methods.lump) {
-          g += '<line x1=&quot;' + X(0) + '&quot; y1=&quot;' + Y(lump) + '&quot; x2=&quot;' + X(inp.yrs) + '&quot; y2=&quot;' + Y(lump) + '&quot; stroke=&quot;' + axisCol + '&quot; stroke-width=&quot;1.6&quot; stroke-dasharray=&quot;2 3&quot;/>';
-        }
-        results.forEach(function (r) {
-          var pts = r.yearly.map(function (val, y) { return X(y).toFixed(1) + &quot;,&quot; + Y(val).toFixed(1); }).join(&quot; &quot;);
-          if (r.method === &quot;dca&quot;) {
-            g += '<polyline points=&quot;' + pts + '&quot; fill=&quot;none&quot; stroke=&quot;' + r.tier.color + '&quot; stroke-width=&quot;2.6&quot; stroke-linejoin=&quot;round&quot; stroke-linecap=&quot;round&quot;/>';
-          } else {
-            g += '<polyline points=&quot;' + pts + '&quot; fill=&quot;none&quot; stroke=&quot;' + r.tier.color + '&quot; stroke-width=&quot;2.2&quot; stroke-dasharray=&quot;7 4&quot; stroke-linejoin=&quot;round&quot; stroke-linecap=&quot;round&quot;/>';
-          }
-          var last = r.yearly[r.yearly.length - 1];
-          g += '<circle cx=&quot;' + X(inp.yrs) + '&quot; cy=&quot;' + Y(last) + '&quot; r=&quot;3.4&quot; fill=&quot;' + r.tier.color + '&quot;/>';
-        });
-
-        els.chartWrap.innerHTML = '<svg class=&quot;chart&quot; viewBox=&quot;0 0 ' + W + &quot; &quot; + H + '&quot; role=&quot;img&quot; aria-label=&quot;总资产增长曲线图&quot;>' + g + &quot;</svg>&quot;;
-
-        var lg = &quot;&quot;;
-        if (methods.dca) lg += '<span class=&quot;li&quot;><span class=&quot;sw dash&quot; style=&quot;border-color:' + axisCol + '&quot;></span>定投累计本金 ' + fmtWan(dcaPrincipal) + &quot;</span>&quot;;
-        if (methods.lump) lg += '<span class=&quot;li&quot;><span class=&quot;sw dot&quot; style=&quot;border-color:' + axisCol + '&quot;></span>一次性本金 ' + fmtWan(lump) + &quot;</span>&quot;;
-        results.forEach(function (r) {
-          lg += '<span class=&quot;li&quot;><span class=&quot;sw' + (r.method === &quot;lump&quot; ? &quot; dash&quot; : &quot;&quot;) + '&quot; style=&quot;border-color:' + r.tier.color + '&quot;></span>'
-            + r.tier.name + &quot; &quot; + rateText(r.rate) + &quot;% &quot; + methodName(r.method) + &quot; → &quot; + fmtWan(r.total) + &quot;</span>&quot;;
-        });
-        els.legend.innerHTML = lg;
-      }
-      function niceCeil(v) {
-        if (v <= 0) return 10000;
-        var p = Math.pow(10, Math.floor(Math.log10(v)));
-        var n = v / p;
-        var s = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
-        return s * p;
-      }
-
-      function renderTables(results, inp, dcaPrincipal, lump) {
-        var rows = [];
-        for (var y = 5; y <= inp.yrs; y += 5) rows.push(y);
-        if (rows.length === 0 || rows[rows.length - 1] !== inp.yrs) rows.push(inp.yrs);
-        function oneTable(method) {
-          var rs = results.filter(function (r) { return r.method === method; });
-          if (!rs.length) return &quot;&quot;;
-          var prinHead = method === &quot;dca&quot; ? &quot;累计投入&quot; : &quot;一次性本金&quot;;
-          var head = &quot;<tr><th>第几年</th><th>&quot; + prinHead + &quot;</th>&quot; + rs.map(function (r) {
-            return '<th style=&quot;color:' + r.tier.color + '&quot;>' + r.tier.name + &quot;</th>&quot;;
-          }).join(&quot;&quot;) + &quot;</tr>&quot;;
-          var body = rows.map(function (yy) {
-            var prin = method === &quot;dca&quot; ? (inp.init + inp.mon * 12 * yy) : lump;
-            var tds = rs.map(function (r) { return &quot;<td>&quot; + fmtWan1(r.yearly[yy]) + &quot;</td>&quot;; }).join(&quot;&quot;);
-            return &quot;<tr><td>第&quot; + yy + &quot;年</td><td class=\&quot;prin\&quot;>&quot; + fmtWan1(prin) + &quot;</td>&quot; + tds + &quot;</tr>&quot;;
-          }).join(&quot;&quot;);
-          var title = (methods.dca &amp;&amp; methods.lump) ? '<h3 class=&quot;tbl-sub&quot;>' + methodName(method) + &quot;</h3>&quot; : &quot;&quot;;
-          return title + &quot;<table><thead>&quot; + head + &quot;</thead><tbody>&quot; + body + &quot;</tbody></table>&quot;;
-        }
-        els.mile.innerHTML = oneTable(&quot;dca&quot;) + oneTable(&quot;lump&quot;);
-      }
-
-      /* ---------- 输入联动 ---------- */
-      function bindPair(numEl, rangeEl, opts) {
-        rangeEl.addEventListener(&quot;input&quot;, function () { numEl.value = rangeEl.value; render(); });
-        numEl.addEventListener(&quot;input&quot;, function () {
-          var v = parseFloat(numEl.value);
-          if (!isNaN(v)) { rangeEl.value = clamp(v, parseFloat(rangeEl.min), parseFloat(rangeEl.max)); }
-          render();
-        });
-        numEl.addEventListener(&quot;change&quot;, function () {
-          var v = clamp(parseFloat(numEl.value) || 0, opts.min, opts.max);
-          numEl.value = v; rangeEl.value = clamp(v, parseFloat(rangeEl.min), parseFloat(rangeEl.max));
-          render();
-        });
-      }
-      bindPair(els.initNum, els.initRange, { min: 0, max: 1000000 });
-      bindPair(els.monNum, els.monRange, { min: 0, max: 50000 });
-      bindPair(els.yrNum, els.yrRange, { min: 1, max: 40 });
-      bindPair(els.lumpNum, els.lumpRange, { min: 0, max: 5000000 });
-      els.cusRange.addEventListener(&quot;input&quot;, function () { els.cusNum.value = els.cusRange.value; render(); });
-      els.cusNum.addEventListener(&quot;input&quot;, function () {
-        var v = parseFloat(els.cusNum.value);
-        if (!isNaN(v)) els.cusRange.value = clamp(v, 0, 25);
-        render();
-      });
-      els.cusNum.addEventListener(&quot;change&quot;, function () {
-        var v = clamp(parseFloat(els.cusNum.value) || 0, 0, 25);
-        els.cusNum.value = v; els.cusRange.value = v; render();
-      });
-
-      /* 设置弹窗：✕ / 点空白 / 「看结果」都能关 */
-      function openSettings() { els.settingsModal.classList.remove(&quot;hidden&quot;); els.settingsModal.setAttribute(&quot;aria-hidden&quot;, &quot;false&quot;); }
-      function closeSettings() { els.settingsModal.classList.add(&quot;hidden&quot;); els.settingsModal.setAttribute(&quot;aria-hidden&quot;, &quot;true&quot;); }
-      els.settingsOpen.addEventListener(&quot;click&quot;, openSettings);
-      els.settingsClose.addEventListener(&quot;click&quot;, closeSettings);
-      els.settingsDone.addEventListener(&quot;click&quot;, closeSettings);
-      els.settingsModal.addEventListener(&quot;click&quot;, function (e) { if (e.target === els.settingsModal) closeSettings(); });
-
-      buildBars();
-      buildChips();
-      render();
-      window.addEventListener(&quot;message&quot;, function (e) { var d = e.data || {}; if (d.type === &quot;hy-theme&quot;) { document.documentElement.setAttribute(&quot;data-theme&quot;, d.dark ? &quot;dark&quot; : &quot;light&quot;); document.documentElement.style.colorScheme = d.dark ? &quot;dark&quot; : &quot;light&quot;; render(); } });
-    </script>
-  
-
-<style>
-/* v1.0.0.48 弹窗改全屏页 */
-.modal{align-items:stretch;justify-content:stretch}
-.modal-panel{max-width:none;max-height:none;border-radius:0}
-</style>
-<script>
-(function(){
-  function hyOpen(){ var m = document.getElementById(&quot;settingsModal&quot;); return !!(m && !m.classList.contains(&quot;hidden&quot;)); }
-  function hyNotify(){ try{ parent.postMessage({type:&quot;hy-popup&quot;, open: hyOpen()}, &quot;*&quot;); }catch(e){} }
-  window.__hongyingBack = function(){
-    if (!hyOpen()) return false;
-    var m = document.getElementById(&quot;settingsModal&quot;);
-    m.classList.add(&quot;hidden&quot;); m.setAttribute(&quot;aria-hidden&quot;, &quot;true&quot;);
-    hyNotify();
-    return true;
-  };
-  var m = document.getElementById(&quot;settingsModal&quot;);
-  if (m && window.MutationObserver) new MutationObserver(hyNotify).observe(m, {attributes:true, attributeFilter:[&quot;class&quot;]});
-})();
-</script>
-</body>
-</html>
-"></iframe></section>
-
-  <section id="page-guxi" class="hidden"><iframe class="modframe" title="股息还房贷" srcdoc="<!doctype html>
-<html lang=&quot;zh-CN&quot;>
-  <head>
-    <meta charset=&quot;utf-8&quot; />
-    <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot; />
-    <meta name=&quot;color-scheme&quot; content=&quot;light dark&quot; />
-    <script>try{var __m=localStorage.getItem(&quot;hongying-theme&quot;)||&quot;dark&quot;;if(__m===&quot;light&quot;||__m===&quot;dark&quot;){document.documentElement.setAttribute(&quot;data-theme&quot;,__m);document.documentElement.style.colorScheme=__m;}}catch(e){}</script>
-    <link rel=&quot;icon&quot; href=&quot;data:,&quot; />
-    <title>股息还房贷</title>
-    <style>
-      :root {
-        --bg: #0a1120;
-        --card: #101828;
-        --card-2: #0c1322;
-        --line: #22304f;
-        --text: #eef2f8;
-        --muted: #93a1b8;
-        --cyan: #2cc3ee;
-        --orange: #f2a93b;
-        --green: #43d17c;
+        Array.prototype.forEach.call(els.chips.querySelectorAll(&quot;button&quot;), function (b

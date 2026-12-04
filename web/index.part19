@@ -1,0 +1,1128 @@
+    saveMember();
+    }
+    var o = onlGet();
+    if (!o.token){ hyToast("签到已本地记录，登录后自动补交"); return; }
+    api("/api/checkin", { method: "POST" }).then(function(r){
+      if (r && r.ok){ member.checkinPendingDay = ""; applyServerUser(r.user); saveMember(); refreshTopbar(); syncToMine(); syncUp(); }
+      else hyToast((r && r.error) || "签到已本地记录，联网后补交");
+    }).catch(function(){ hyToast("网络不通，签到已本地记录"); });
+  }
+  function flushPendingCheckin(){
+    var o = onlGet();
+    if (!o.token || !member.checkinPendingDay) return Promise.resolve();
+    return api("/api/checkin", { method: "POST" }).then(function(r){
+      if (r && r.ok){ member.checkinPendingDay = ""; applyServerUser(r.user); saveMember(); refreshTopbar(); syncToMine(); syncUp(); }
+    }).catch(function(){});
+  }
+  /* ---- 周年送礼(用户2026-12-04定):每年腊月二十当天打开,红钻+VIP各+1个月(到期顺延、每人每年一次)。
+     日期表与服务端同源(香港天文台对照表口径,农历2026-2035年);联网以服务端 /api/anniversary-claim 为准,
+     离线本地先记+待补(anniversaryPendingYear),联网后服务端补发并以服务端到期日覆盖,不会双发。?adate= 仅供自测。 ---- */
+  var ANNIVERSARY_DATES = {
+  "2026": "2027-01-27", "2027": "2028-01-16", "2028": "2029-02-03", "2029": "2030-01-23",
+  "2030": "2031-01-13", "2031": "2032-02-01", "2032": "2033-01-20", "2033": "2034-02-08",
+  "2034": "2035-01-28", "2035": "2036-01-17"
+};
+  function anniversaryHitFor(dateStr){
+    for (var y in ANNIVERSARY_DATES) if (ANNIVERSARY_DATES[y] === dateStr) return { lunarYear: y, date: dateStr };
+    return null;
+  }
+  function anniversaryToday(){
+    try{ var q = new URLSearchParams(location.search).get("adate"); if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) return q; }catch(e){}
+    return todayStr();
+  }
+  function anniversaryMark(year, pending){
+    if (!member.anniversaryYears || typeof member.anniversaryYears !== "object") member.anniversaryYears = {};
+    member.anniversaryYears[year] = anniversaryToday();
+    member.anniversaryPendingYear = pending ? year : "";
+    saveMember();
+  }
+  function anniversaryLocalGrant(hit){
+    member.vipUntil = Math.max(Date.now(), member.vipUntil || 0) + 30 * 86400000;
+    member.redUntil = Math.max(Date.now(), member.redUntil || 0) + 30 * 86400000;
+    anniversaryMark(hit.lunarYear, true);
+    refreshTopbar(); syncToMine(); applyVipLock();
+    if (!vipExpired() && typeof showTab === "function" && typeof curModule !== "undefined") showTab(curModule);
+    hyToast("联盟周年礼已到账：会员+红钻各+1个月");
+  }
+  function claimAnniversary(){
+    var hit = anniversaryHitFor(anniversaryToday());
+    if (!hit) return Promise.resolve();
+    var years = (member.anniversaryYears && typeof member.anniversaryYears === "object") ? member.anniversaryYears : {};
+    var marked = !!years[hit.lunarYear];
+    var pending = member.anniversaryPendingYear === hit.lunarYear;
+    if (marked && !pending) return Promise.resolve();
+    var o = onlGet();
+    if (!o.token){ if (!marked) anniversaryLocalGrant(hit); return Promise.resolve(); }
+    return api("/api/anniversary-claim", { method: "POST" }).then(function(d){
+      if (d && d.ok){
+        var wasPending = pending;
+        anniversaryMark(hit.lunarYear, false);
+        applyServerUser(d.user); refreshTopbar(); syncToMine(); applyVipLock();
+        if (!vipExpired() && typeof showTab === "function" && typeof curModule !== "undefined") showTab(curModule);
+        if (d.granted && !wasPending) hyToast("联盟周年礼已到账：会员+红钻各+1个月");
+      }
+    }).catch(function(){ if (!marked) anniversaryLocalGrant(hit); });
+  }
+  window.__hyAnniversary = { dates: ANNIVERSARY_DATES, hitFor: anniversaryHitFor, claim: claimAnniversary, member: function(){ return member; } };
+  window.__hyCheckin = { do: doCheckin, flush: flushPendingCheckin, member: function(){ return member; } };
+  function enterApp(acct){
+    session = { username: String(acct), acct: acct }; lsSet(SES_LS, session);
+    gate.hidden = true;
+    refreshTopbar(); syncToMine();
+    try{ frameMine.contentWindow.postMessage({type:"hy-show-app"}, "*"); }catch(e){}
+    applyVipLock();
+    if (!vipExpired() && typeof showTab === "function" && typeof curModule !== "undefined") showTab(curModule);
+  }
+  function doLogout(){
+    var o = onlGet();
+    if (o.token) api("/api/logout", { method: "POST" }).catch(function(){});
+    delete o.token; onlSet(o);
+    session = null; try{ localStorage.removeItem(SES_LS); }catch(e){}
+    refreshTopbar();
+    showView("login");
+    gate.hidden = false;
+  }
+  /* ---- 登录/注册/成功三页(照定版) ---- */
+  function showView(v){
+    $("view-login").hidden = v !== "login";
+    $("view-reg").hidden = v !== "reg";
+    $("view-success").hidden = v !== "success";
+  }
+  function digitsOnly(el){ el.addEventListener("input", function(){ var v = el.value.replace(/\D/g, ""); if (v !== el.value) el.value = v; }); }
+  ["login-acct","login-pwd","manual-num","reg-pwd","reg-pwd2","pwdOld","pwdNew","pwdNew2"].forEach(function(id){ var el = $(id); if (el) digitsOnly(el); });
+  $("tab-login").addEventListener("click", function(){ showView("login"); });
+  $("tab-reg").addEventListener("click", function(){ showView("reg"); });
+  $("tab-login2").addEventListener("click", function(){ showView("login"); });
+  $("tab-reg2").addEventListener("click", function(){ showView("reg"); });
+  $("go-reg").addEventListener("click", function(){ showView("reg"); });
+  try{ var sq = document.getElementById("splash-quote"); if (sq && sq.textContent) lgQuote.textContent = sq.textContent; else if (window.__HY_QUOTES && window.__HY_QUOTES.length) lgQuote.textContent = window.__HY_QUOTES[Math.floor(Math.random() * window.__HY_QUOTES.length)]; }catch(e){}
+  /* 保存的账号密码预填 */
+  (function(){
+    var o = onlGet();
+    if (o.acct) $("login-acct").value = o.acct;
+    if (o.savePwd !== false){ $("save-pwd").checked = true; if (o.pwd) $("login-pwd").value = o.pwd; }
+    else $("save-pwd").checked = false;
+  })();
+  function loginErr(m){ var e = $("login-err"); e.textContent = m; e.hidden = false; }
+  $("login-go").addEventListener("click", function(){
+    var acct = $("login-acct").value.trim(), pwd = $("login-pwd").value;
+    if (!acct){ loginErr("请输入账号号"); return; }
+    if (!pwd){ loginErr("请输入密码"); return; }
+    if (pwd.length < 4){ loginErr("密码至少4位数字"); return; }
+    $("login-err").hidden = true;
+    var btn = $("login-go"); btn.disabled = true; btn.textContent = "登录中…";
+    api("/api/login", { method: "POST", body: { acct: parseInt(acct, 10), password: pwd, deviceId: deviceId() } }).then(function(d){
+      btn.disabled = false; btn.textContent = "登录";
+      if (!d || !d.ok){ loginErr((d && d.error) || "登录失败"); return; }
+      var save = $("save-pwd").checked;
+      var o = onlGet(); o.token = d.token; o.acct = d.user.acct; o.savePwd = save; if (save) o.pwd = pwd; else delete o.pwd; onlSet(o);
+      applyServerUser(d.user);
+      enterApp(d.user.acct);
+      migrateLocal().then(syncDown).then(claimAnniversary).then(syncUp);
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = "登录";
+      var o = onlGet();
+      if (o.token && String(o.acct) === acct){ enterApp(o.acct); hyToast("网络不通,先用本地缓存"); claimAnniversary(); }
+      else loginErr("网络不通,请检查网络后再试");
+    });
+  });
+  /* 注册:随机/手动选号 */
+  var regModeNum = "rand";
+  var randReady = false;
+  function fetchRandom(){
+    randReady = false;
+    $("rand-num").textContent = "获取中…";
+    if (regModeNum === "rand") $("reg-go").disabled = true;
+    api("/api/random-acct").then(function(d){
+      if (d && d.ok && d.acct){ $("rand-num").textContent = d.acct; randReady = true; if (regModeNum === "rand") $("reg-go").disabled = false; }
+    }).catch(function(){});
+  }
+  fetchRandom();
+  $("rand-again").addEventListener("click", fetchRandom);
+  $("seg-rand").addEventListener("click", function(){
+    regModeNum = "rand"; $("seg-rand").classList.add("on"); $("seg-manual").classList.remove("on");
+    $("rand-box").hidden = false; $("manual-box").hidden = true;
+    $("reg-go").disabled = !randReady;
+  });
+  $("seg-manual").addEventListener("click", function(){
+    regModeNum = "manual"; $("seg-manual").classList.add("on"); $("seg-rand").classList.remove("on");
+    $("rand-box").hidden = true; $("manual-box").hidden = false;
+    $("reg-go").disabled = false;
+  });
+  var MANUAL_HINT = "账号10–99纯数字，用完自动进位；创始码可自选号";
+  var manualTimer = null;
+  $("manual-num").addEventListener("input", function(){
+    var hint = $("manual-hint"), v = $("manual-num").value.trim();
+    hint.textContent = MANUAL_HINT; hint.classList.remove("bad");
+    if (!v) return;
+    clearTimeout(manualTimer);
+    manualTimer = setTimeout(function(){
+      api("/api/check-acct?acct=" + encodeURIComponent(v) + "&invite=" + encodeURIComponent($("reg-invite").value.trim())).then(function(d){
+        if (!d || !d.ok) return;
+        if (!d.valid){ hint.textContent = "账号号要 10–" + d.hi + " 的纯数字"; hint.classList.add("bad"); }
+        else if (d.taken){ hint.textContent = "已被注册，换一个"; hint.classList.add("bad"); }
+      }).catch(function(){});
+    }, 400);
+  });
+  $("reg-invite").addEventListener("input", function(){
+    if ($("manual-num").value.trim()) $("manual-num").dispatchEvent(new Event("input"));
+  });
+  function regErr(m){ var e = $("reg-err"); e.textContent = m; e.hidden = false; }
+  $("reg-go").addEventListener("click", function(){
+    var invite = $("reg-invite").value.trim();
+    var name = $("reg-name").value.trim();
+    var pwd = $("reg-pwd").value, pwd2 = $("reg-pwd2").value;
+    var acct = regModeNum === "rand" ? $("rand-num").textContent : $("manual-num").value.trim();
+    if (regModeNum === "rand" && !randReady){ regErr("账号号还没拿到，请稍等"); return; }
+    if (!invite){ regErr("请输入邀请码"); return; }
+    if (regModeNum === "manual"){
+      var n = parseInt(acct, 10);
+      /* 创始码可随意选号(1-9也行),普通码要10起(用户2026-12-02定) */
+      if (!acct || isNaN(n) || n < (invite === "520777" ? 1 : 10)){ regErr(invite === "520777" ? "账号号要纯数字" : "账号号要 10–99 的纯数字"); return; }
+    }
+    if (!name){ regErr("请输入显示名"); return; }
+    if (!pwd){ regErr("请输入密码"); return; }
+    if (pwd.length < 4){ regErr("密码至少4位数字"); return; }
+    if (pwd !== pwd2){ regErr("两次密码不一致"); return; }
+    $("reg-err").hidden = true;
+    var btn = $("reg-go"); btn.disabled = true; btn.textContent = "注册中…";
+    var body = { invite: invite, displayName: name, password: pwd, deviceId: deviceId() };
+    if (regModeNum === "manual") body.acct = parseInt(acct, 10);
+    api("/api/register", { method: "POST", body: body }).then(function(d){
+      btn.disabled = false; btn.textContent = "注册";
+      if (!d || !d.ok){ regErr((d && d.error) || "注册失败"); return; }
+      var o = onlGet(); o.token = d.token; o.acct = d.user.acct; o.savePwd = true; o.pwd = pwd; onlSet(o);
+      applyServerUser(d.user);
+      $("success-num").textContent = d.user.acct;
+      showView("success");
+      migrateLocal().then(claimAnniversary).then(syncUp);
+    }).catch(function(){ btn.disabled = false; btn.textContent = "注册"; regErr("网络不通,请检查网络后再试"); });
+  });
+  $("success-login").addEventListener("click", function(){
+    var acct = $("success-num").textContent;
+    var o = onlGet();
+    if (o.token && String(o.acct) === acct){ enterApp(o.acct); return; }
+    $("login-acct").value = acct; $("login-pwd").value = "";
+    $("login-err").hidden = true;
+    showView("login");
+  });
+  /* ---- 改密码全屏页(照定版) ---- */
+  function openPwdView(){
+    $("pwdOld").value = ""; $("pwdNew").value = ""; $("pwdNew2").value = "";
+    $("pwdErr").hidden = true;
+    $("pwdView").hidden = false;
+  }
+  $("pwdBack").addEventListener("click", function(){ $("pwdView").hidden = true; });
+  $("pwdGo").addEventListener("click", function(){
+    var err = $("pwdErr");
+    function fail(m){ err.textContent = m; err.hidden = false; }
+    var oldP = $("pwdOld").value, newP = $("pwdNew").value, newP2 = $("pwdNew2").value;
+    if (!oldP){ fail("请输入旧密码"); return; }
+    if (!newP){ fail("请输入新密码"); return; }
+    if (newP.length < 4){ fail("新密码至少4位数字"); return; }
+    if (newP !== newP2){ fail("两次新密码不一致"); return; }
+    var btn = $("pwdGo"); btn.disabled = true;
+    api("/api/change-password", { method: "POST", body: { oldPassword: oldP, newPassword: newP } }).then(function(d){
+      btn.disabled = false;
+      if (!d || !d.ok){ fail((d && d.error) || "修改失败"); return; }
+      var o = onlGet(); if (o.savePwd !== false) o.pwd = newP; onlSet(o);
+      $("pwdView").hidden = true;
+      hyToast("密码修改成功");
+    }).catch(function(){ btn.disabled = false; fail("网络不通,请检查网络后再试"); });
+  });
+  /* ---- 隐藏口令「红鹰联盟」二选一 + App内后台管理 ---- */
+  var ADM_LS = "hongying-admin-v1";
+  function admGet(){ return lsGet(ADM_LS, {}); }
+  function adminApi(path, opt){
+    opt = opt || {};
+    var a = admGet();
+    var headers = { "Content-Type": "application/json" };
+    if (a.token) headers["Authorization"] = "Bearer " + a.token;
+    var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 12000) : null;
+    return fetch(API + path, { method: opt.method || "GET", headers: headers, body: opt.body ? JSON.stringify(opt.body) : undefined, signal: ctl ? ctl.signal : undefined })
+      .then(function(r){ if (timer) clearTimeout(timer); return r.json(); })
+      .then(function(d){
+        if (d && !d.ok && /管理员未登录/.test(d.error || "")){
+          lsSet(ADM_LS, {});
+          $("adminView").hidden = true;
+          hyToast("管理员登录已过期，请重新进后台");
+        }
+        return d;
+      });
+  }
+  function openRedeemChoice(){
+    var o = onlGet();
+    if (!o.token){ hyToast("请先登录联网账号"); return; }
+    /* 进后台仅持有创世勋章(服务端 founder)时显示 */
+    $("rcAdmin").hidden = !member.founder;
+    $("redeemChoice").hidden = false;
+  }
+  function closeRedeemChoice(){ $("redeemChoice").hidden = true; }
+  $("rcClose").addEventListener("click", closeRedeemChoice);
+  $("redeemChoice").addEventListener("click", function(e){ if (e.target === $("redeemChoice")) closeRedeemChoice(); });
+  $("rcGrant").addEventListener("click", function(){
+    /* 二次确认(用户2026-12-02定):点错可取消,不扣次数 */
+    closeRedeemChoice();
+    $("redeemConfirm").hidden = false;
+  });
+  function closeRedeemConfirm(){ $("redeemConfirm").hidden = true; }
+  $("rcConfirmClose").addEventListener("click", closeRedeemConfirm);
+  $("rcConfirmCancel").addEventListener("click", closeRedeemConfirm);
+  $("redeemConfirm").addEventListener("click", function(e){ if (e.target === $("redeemConfirm")) closeRedeemConfirm(); });
+  $("rcConfirmGo").addEventListener("click", function(){
+    var btn = $("rcConfirmGo"); btn.disabled = true;
+    api("/api/redeem", { method: "POST", body: { code: "红鹰联盟" } }).then(function(d){
+      btn.disabled = false;
+      closeRedeemConfirm();
+      if (!d || !d.ok){ hyToast((d && d.error) || "兑换失败"); return; }
+      applyServerUser(d.user); refreshTopbar(); syncToMine();
+      hyToast("兑换成功！VIP和红钻各+1年，成长值+5000（还剩" + d.remaining + "次）");
+    }).catch(function(){ btn.disabled = false; closeRedeemConfirm(); hyToast("网络不通,请检查网络后再试"); });
+  });
+  $("rcAdmin").addEventListener("click", function(){
+    var btn = $("rcAdmin"); btn.disabled = true;
+    api("/admin/founder-login", { method: "POST" }).then(function(d){
+      btn.disabled = false;
+      closeRedeemChoice();
+      if (!d || !d.ok){ hyToast((d && d.error) || "进后台失败"); return; }
+      lsSet(ADM_LS, { token: d.token });
+      openAdminView();
+    }).catch(function(){ btn.disabled = false; closeRedeemChoice(); hyToast("网络不通,请检查网络后再试"); });
+  });
+  function admFmt(t){ if (!t) return "-"; var d = new Date(t); return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate(); }
+  function openAdminView(){
+    $("adminView").hidden = false;
+    loadAdmUsers(); loadAdmInvites(); loadAdmRedeem();
+  }
+  $("admBack").addEventListener("click", function(){ $("adminView").hidden = true; });
+  try{ new MutationObserver(function(){ if (!$("adminView").hidden){ loadAdmUsers(); loadAdmInvites(); loadAdmRedeem(); } }).observe($("adminView"), { attributes: true, attributeFilter: ["hidden"] }); }catch(e){}
+  function admSelectUser(acct, card){
+    $("admAcct").value = acct;
+    var cards = $("admUsers").querySelectorAll(".adm-user-card");
+    cards.forEach(function(c){ c.classList.toggle("sel", c === card); });
+  }
+  function admMsg(id, msg, bad){
+    var e = $(id);
+    if (e){ e.textContent = msg; e.style.color = bad ? "#ff9a8f" : "#7ee2a0"; }
+    hyToast(msg);
+  }
+  function admBusy(btn, on){ if (btn) btn.disabled = !!on; }
+  function admDoReset(acct, btn){
+    var pwd = $("admNewPwd").value;
+    if (!acct){ admMsg("admOpMsg", "先选账号", true); return; }
+    if (!pwd || pwd.length < 4){ admMsg("admOpMsg", "先填新密码（纯数字≥4位）", true); $("admNewPwd").focus(); return; }
+    admBusy(btn, true); admMsg("admOpMsg", "处理中…", false);
+    adminApi("/admin/reset-password", { method: "POST", body: { acct: acct, newPassword: pwd } }).then(function(r){
+      admBusy(btn, false);
+      admMsg("admOpMsg", (r && r.ok) ? "密码已重置" : ("失败:" + ((r && r.error) || "")), !(r && r.ok));
+    }).catch(function(){ admBusy(btn, false); admMsg("admOpMsg", "网络不通，请检查网络后再试", true); });
+  }
+  function admDoGrant(acct, kind, btn){
+    if (!acct){ admMsg("admOpMsg", "先选账号", true); return; }
+    var body = { acct: acct };
+    if (kind === "points" || kind === "all"){ body.points = $("admPoints").value; body.growth = $("admGrowth").value; }
+    if (kind === "vip" || kind === "all"){ body.vipDays = $("admVipDays").value; body.redDays = $("admRedDays").value; }
+    admBusy(btn, true); admMsg("admOpMsg", "处理中…", false);
+    adminApi("/admin/grant", { method: "POST", body: body }).then(function(r){
+      admBusy(btn, false);
+      admMsg("admOpMsg", (r && r.ok) ? "已发放" : ("失败:" + ((r && r.error) || "")), !(r && r.ok));
+      loadAdmUsers();
+    }).catch(function(){ admBusy(btn, false); admMsg("admOpMsg", "网络不通，请检查网络后再试", true); });
+  }
+  function admDoBan(acct, banned, btn){
+    if (!acct){ admMsg("admOpMsg", "先选账号", true); return; }
+    admBusy(btn, true); admMsg("admOpMsg", "处理中…", false);
+    adminApi("/admin/ban", { method: "POST", body: { acct: acct, banned: banned } }).then(function(r){
+      admBusy(btn, false);
+      admMsg("admOpMsg", (r && r.ok) ? (banned ? "已封号" : "已解封") : ("失败:" + ((r && r.error) || "")), !(r && r.ok));
+      loadAdmUsers();
+    }).catch(function(){ admBusy(btn, false); admMsg("admOpMsg", "网络不通，请检查网络后再试", true); });
+  }
+  function loadAdmUsers(){
+    adminApi("/admin/users").then(function(d){
+      if (!d || !d.ok){ if (!/管理员未登录/.test((d && d.error) || "")) hyToast("用户列表加载失败：" + ((d && d.error) || "网络不通")); return; }
+      var tb = $("admUsers"); tb.innerHTML = "";
+      (d.users || []).forEach(function(u){
+        var card = document.createElement("div");
+        card.className = "adm-user-card";
+        card.setAttribute("data-acct", u.acct);
+        var head = document.createElement("div");
+        head.className = "adm-user-head";
+        head.innerHTML = "<span class='adm-user-acct'>" + u.acct + "</span>";
+        var nm = document.createElement("span");
+        nm.className = "adm-user-name"; nm.textContent = u.display_name || "";
+        head.appendChild(nm);
+        if (u.founder){ var f = document.createElement("span"); f.className = "adm-user-founder"; f.textContent = "创世"; head.appendChild(f); }
+        var st = document.createElement("span");
+        st.className = "adm-user-state" + (u.banned ? " banned" : "");
+        st.textContent = u.banned ? "已封" : "正常";
+        head.appendChild(st);
+        card.appendChild(head);
+        var grid = document.createElement("div");
+        grid.className = "adm-user-grid";
+        grid.innerHTML = "<span>积分 <b>" + u.points + "</b></span><span>成长 <b>" + u.growth + "</b></span><span>VIP <b>" + admFmt(u.vip_until) + "</b></span><span>红钻 <b>" + admFmt(u.red_until) + "</b></span><span>注册 <b>" + admFmt(u.created_at) + "</b></span><span>最后登录 <b>" + admFmt(u.last_login) + "</b></span>";
+        card.appendChild(grid);
+        var ops = document.createElement("div");
+        ops.className = "adm-user-ops";
+        function mkBtn(txt, fn){
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "adm-btn-ghost adm-btn-sm"; b.textContent = txt;
+          b.addEventListener("click", function(e){ e.stopPropagation(); admSelectUser(u.acct, card); fn(b); });
+          ops.appendChild(b);
+        }
+        mkBtn("重置密码", function(b){ admDoReset(u.acct, b); });
+        mkBtn("发积分", function(b){ admDoGrant(u.acct, "points", b); });
+        mkBtn("续VIP", function(b){ admDoGrant(u.acct, "vip", b); });
+        mkBtn(u.banned ? "解封" : "封号", function(b){ admDoBan(u.acct, !u.banned, b); });
+        card.appendChild(ops);
+        card.addEventListener("click", function(){ admSelectUser(u.acct, card); });
+        tb.appendChild(card);
+      });
+    }).catch(function(){ hyToast("用户列表加载失败：网络不通"); });
+  }
+  function loadAdmInvites(){
+    adminApi("/admin/invites").then(function(d){
+      if (!d || !d.ok){ if (!/管理员未登录/.test((d && d.error) || "")) hyToast("邀请码加载失败：" + ((d && d.error) || "网络不通")); return; }
+      var tb = $("admInvites"); tb.innerHTML = "";
+      (d.invites || []).forEach(function(v){
+        var row = document.createElement("div");
+        row.className = "adm-inv-row";
+        var st = v.active ? (v.used >= v.max_uses ? "已用完" : "可用") : "停用";
+        row.innerHTML = "<b>" + v.code + "</b><span>" + v.kind + "</span><span>" + v.used + "/" + v.max_uses + "</span><span>" + st + "</span>";
+        var b = document.createElement("button");
+        b.className = "adm-btn-ghost adm-btn-sm"; b.textContent = "重新激活+10次"; b.type = "button";
+        b.addEventListener("click", function(){
+          admBusy(b, true); admMsg("admInvMsg", "处理中…", false);
+          adminApi("/admin/invite-reactivate", { method: "POST", body: { code: v.code, addUses: 10 } }).then(function(r){
+            admBusy(b, false);
+            admMsg("admInvMsg", (r && r.ok) ? "已重新激活" : ("失败:" + ((r && r.error) || "")), !(r && r.ok));
+            loadAdmInvites();
+          }).catch(function(){ admBusy(b, false); admMsg("admInvMsg", "网络不通，请检查网络后再试", true); });
+        });
+        row.appendChild(b); tb.appendChild(row);
+      });
+    }).catch(function(){ hyToast("邀请码加载失败：网络不通"); });
+  }
+  function loadAdmRedeem(){
+    adminApi("/admin/redeem").then(function(d){
+      if (!d || !d.ok){ if (!/管理员未登录/.test((d && d.error) || "")) hyToast("兑换口令状态加载失败：" + ((d && d.error) || "网络不通")); return; }
+      $("admRedeemStat").textContent = "已用 " + d.used + " / 上限 " + d.max;
+    }).catch(function(){ hyToast("兑换口令状态加载失败：网络不通"); });
+  }
+  $("admRefreshUsers").addEventListener("click", loadAdmUsers);
+  $("admRefreshInv").addEventListener("click", loadAdmInvites);
+  $("admResetBtn").addEventListener("click", function(){ admDoReset($("admAcct").value, $("admResetBtn")); });
+  $("admGrantBtn").addEventListener("click", function(){ admDoGrant($("admAcct").value, "all", $("admGrantBtn")); });
+  $("admBanBtn").addEventListener("click", function(){ admDoBan($("admAcct").value, true, $("admBanBtn")); });
+  $("admUnbanBtn").addEventListener("click", function(){ admDoBan($("admAcct").value, false, $("admUnbanBtn")); });
+  $("admCreateInv").addEventListener("click", function(){
+    admBusy($("admCreateInv"), true); admMsg("admInvMsg", "处理中…", false);
+    adminApi("/admin/invite-create", { method: "POST", body: { code: $("admNewCode").value, maxUses: $("admNewUses").value } }).then(function(r){
+      admBusy($("admCreateInv"), false);
+      admMsg("admInvMsg", (r && r.ok) ? ("已生成:" + r.code) : ("失败:" + ((r && r.error) || "")), !(r && r.ok));
+      loadAdmInvites();
+    }).catch(function(){ admBusy($("admCreateInv"), false); admMsg("admInvMsg", "网络不通，请检查网络后再试", true); });
+  });
+  $("admRedeemRe").addEventListener("click", function(){
+    admBusy($("admRedeemRe"), true); admMsg("admRedeemMsg", "处理中…", false);
+    adminApi("/admin/redeem-reactivate", { method: "POST", body: { addUses: 10 } }).then(function(r){
+      admBusy($("admRedeemRe"), false);
+      admMsg("admRedeemMsg", (r && r.ok) ? "已重新激活" : ("失败:" + ((r && r.error) || "")), !(r && r.ok));
+      loadAdmRedeem();
+    }).catch(function(){ admBusy($("admRedeemRe"), false); admMsg("admRedeemMsg", "网络不通，请检查网络后再试", true); });
+  });
+
+  /* ---- 同步触发:切后台/5分钟一次 ---- */
+  document.addEventListener("visibilitychange", function(){ if (document.hidden) syncUp(); });
+  window.addEventListener("online", function(){ flushPendingCheckin(); claimAnniversary(); });
+  setInterval(function(){ syncUp(); }, 5 * 60000);
+
+  /* ---- init ---- */
+  (function(){
+    var o = onlGet();
+    if (o.token && o.acct){
+      session = { username: String(o.acct), acct: o.acct };
+      gate.hidden = true;
+      refreshMe().then(flushPendingCheckin).then(syncDown).then(claimAnniversary);
+    } else if (session && session.username && accounts[session.username]){
+      /* 老本地账号:要求联网注册/登录一次 */
+      gate.hidden = false;
+    } else {
+      session = null; gate.hidden = false;
+    }
+  })();
+  refreshTopbar();
+  applyVipLock();
+})();
+</script>
+<script>
+/* ================= 行业快讯（定版版式，只稳定币/CRCL；真实数据拉 /api/news，无数据显空状态） ================= */
+(function(){
+  var API = "https://api.wenzi520777.dpdns.org";
+  var CACHE_LS = "hy-news-cache-v1", SEEN_LS = "hy-news-seen-v1";
+  var ALERT_LS = "hy-news-alert-v1", NOTIFIED_LS = "hy-news-notified-v1";
+  var popup = document.getElementById('news-popup');
+  var listEl = document.getElementById('news-list');
+  var lastFocus = null;
+  var API_ITEMS = {};   // id -> 接口新闻（渲染后填充）
+  var curCat = 'all';
+  var latestId = 0;
+  var lastFetch = 0;
+  var lastLatest = null; /* 省流量:上次全量拉取时服务端回的各分类最新id,轻查比对用 */
+
+  function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  /* plain 只存正文:显示时统一加「简单说：」,存量/缓存里若已带前缀先剥掉,防重复(2026-12-04真机截图) */
+  function plainText(s){ var t = String(s == null ? "" : s); var re = /^\s*简单说\s*[：:]\s*/; while (re.test(t)) t = t.replace(re, ""); return t; }
+  function myToken(){ try{ var o = JSON.parse(localStorage.getItem("hongying-online-v1") || "null"); return (o && o.token) || ""; }catch(e){ return ""; } }
+  function fmtTime(ts){
+    try{
+      var d = new Date(Number(ts));
+      var parts = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d);
+      var g = {}; parts.forEach(function(p){ g[p.type] = p.value; });
+      var nowParts = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
+      var n = {}; nowParts.forEach(function(p){ n[p.type] = p.value; });
+      var hm = g.hour + ":" + g.minute;
+      if (g.year === n.year && g.month === n.month && g.day === n.day) return "今天 " + hm;
+      var yest = new Date(Date.now() - 86400000);
+      var yParts = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(yest);
+      var y = {}; yParts.forEach(function(p){ y[p.type] = p.value; });
+      if (g.year === y.year && g.month === y.month && g.day === y.day) return "昨天 " + hm;
+      return g.month + "月" + g.day + "日 " + hm;
+    }catch(e){ return ""; }
+  }
+  function tagHTML(cat){ return cat === "crcl" ? '<span class="tag crcl">CRCL</span>' : '<span class="tag stable">稳定币</span>'; }
+  function applyFilter(){
+    if (!listEl) return;
+    listEl.querySelectorAll('.news-item').forEach(function(it){
+      it.style.display = (curCat === 'all' || it.getAttribute('data-cat') === curCat) ? '' : 'none';
+    });
+  }
+  function updateDot(){
+    var dot = document.getElementById('news-dot');
+    if (!dot) return;
+    var seen = 0; try{ seen = Number(localStorage.getItem(SEEN_LS)) || 0; }catch(e){}
+    dot.style.display = (latestId > seen) ? '' : 'none';
+  }
+  function markSeen(){
+    try{ if (latestId > 0) localStorage.setItem(SEEN_LS, String(latestId)); }catch(e){}
+    updateDot();
+  }
+  /* 新闻提醒：稳定币/CRCL 分开开关；后台（document.hidden）有新新闻发通知栏，
+     前台只红点；同条只提醒一次（按分类记已提醒到的最大 id）。 */
+  function alertCfg(){
+    try{ var o = JSON.parse(localStorage.getItem(ALERT_LS) || "null"); if (o) return { stable: !!o.stable, crcl: !!o.crcl }; }catch(e){}
+    return { stable: true, crcl: true };
+  }
+  function saveAlertCfg(c){ try{ localStorage.setItem(ALERT_LS, JSON.stringify(c)); }catch(e){} }
+  function renderAlertSwitches(){
+    var c = alertCfg();
+    [["stable", c.stable], ["crcl", c.crcl]].forEach(function(p){
+      var sw = document.getElementById("news-alert-" + p[0] + "-sw");
+      var st = document.getElementById("news-alert-" + p[0] + "-state");
+      if (sw){
+        sw.classList.toggle("on", p[1]);
+        sw.setAttribute("aria-checked", p[1] ? "true" : "false");
+        var t = sw.querySelector(".vix-sw-txt"), k = sw.querySelector(".vix-sw-knob");
+        if (t) t.textContent = p[1] ? "开" : "关";
+        if (k) k.textContent = p[1] ? "✓" : "✕";
+      }
+      if (st){ st.textContent = p[1] ? "已开启" : "已关闭"; st.classList.toggle("on", p[1]); }
+    });
+  }
+  function bindAlertSwitch(cat){
+    var sw = document.getElementById("news-alert-" + cat + "-sw");
+    if (!sw) return;
+    sw.addEventListener("click", function(){
+      var c = alertCfg(); c[cat] = !c[cat]; saveAlertCfg(c); renderAlertSwitches();
+      if (c[cat]){ try{ if (window.AndroidHttp && typeof window.AndroidHttp.alertRequestNotifyPerm === "function") window.AndroidHttp.alertRequestNotifyPerm(); }catch(e){} }
+    });
+  }
+  function checkNewForNotify(list){
+    if (!list || !list.length) return;
+    var wm = null;
+    try{ wm = JSON.parse(localStorage.getItem(NOTIFIED_LS) || "null"); }catch(e){}
+    var maxByCat = { stable: 0, crcl: 0 };
+    list.forEach(function(it){ var id = Number(it.id) || 0; if (maxByCat[it.cat] != null && id > maxByCat[it.cat]) maxByCat[it.cat] = id; });
+    if (!wm){ // 首次：只记水位不提醒，避免把历史新闻全弹一遍
+      try{ localStorage.setItem(NOTIFIED_LS, JSON.stringify(maxByCat)); }catch(e){}
+      return;
+    }
+    var cfg = alertCfg();
+    var fresh = list.filter(function(it){ return (Number(it.id) || 0) > (Number(wm[it.cat]) || 0); })
+      .sort(function(a, b){ return (Number(a.id) || 0) - (Number(b.id) || 0); });
+    fresh.forEach(function(it){
+      if (document.hidden && cfg[it.cat]){
+        try{
+          if (window.AndroidHttp && typeof window.AndroidHttp.newsNotify === "function")
+            window.AndroidHttp.newsNotify(it.cat === "crcl" ? "CRCL" : "稳定币", String(it.title || ""), String(it.id));
+        }catch(e){}
+      }
+      if ((Number(it.id) || 0) > (Number(wm[it.cat]) || 0)) wm[it.cat] = Number(it.id);
+    });
+    try{ localStorage.setItem(NOTIFIED_LS, JSON.stringify(wm)); }catch(e){}
+  }
+  function renderList(list){
+    if (!listEl || !list || !list.length) return false;
+    API_ITEMS = {};
+    var html = "";
+    list.forEach(function(it){
+      API_ITEMS[String(it.id)] = it;
+      if (Number(it.id) > latestId) latestId = Number(it.id);
+      html += '<button class="news-item" type="button" data-cat="' + esc(it.cat) + '" data-id="' + esc(it.id) + '">'
+        + '<div class="news-meta">' + tagHTML(it.cat) + '<span>' + esc(fmtTime(it.publishedAt)) + '</span><span>' + esc(it.source) + '</span></div>'
+        + '<div class="news-title">' + esc(it.title) + '</div>'
+        + '<div class="news-plain"><b>简单说：</b>' + esc(plainText(it.plain)) + '</div></button>';
+    });
+    listEl.innerHTML = html;
+    applyFilter();
+    updateDot();
+    checkNewForNotify(list);
+    return true;
+  }
+  function renderEmpty(){
+    if (listEl && !listEl.querySelector('.news-item')) listEl.innerHTML = '<div class="news-empty">暂无新闻，有新消息会及时更新。</div>';
+  }
+  function loadNews(force, cb){
+    var now = Date.now();
+    if (!force && now - lastFetch < 60000){ if (cb) cb(); return; }
+    lastFetch = now;
+    // 先用缓存渲染（有缓存就不等网络）
+    try{
+      var c = JSON.parse(localStorage.getItem(CACHE_LS) || "null");
+      if (c && c.list && c.list.length) renderList(c.list);
+    }catch(e){}
+    var tk = myToken();
+    if (!tk){ renderEmpty(); return; } // 未登录：无缓存时显示空状态
+    /* 省流量:非强制刷新先轻查(limit=1只看latest),没新新闻就不拉30条整包(含正文) */
+    if (!force && lastLatest){
+      fetch(API + "/api/news?cat=all&limit=1", { headers: { "Authorization": "Bearer " + tk } })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if (d && d.ok && d.latest && d.latest.stable === lastLatest.stable && d.latest.crcl === lastLatest.crcl){ if (cb) cb(); return; }
+          fullFetch();
+        })
+        .catch(function(){ fullFetch(); });
+      return;
+    }
+    fullFetch();
+    function fullFetch(){
+    var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 12000) : null;
+    fetch(API + "/api/news?cat=all&limit=30", { headers: { "Authorization": "Bearer " + tk }, signal: ctl ? ctl.signal : undefined })
+      .then(function(r){ if (timer) clearTimeout(timer); return r.json(); })
+      .then(function(d){
+        if (d && d.latest) lastLatest = d.latest;
+        if (d && d.ok && d.list && d.list.length){
+          renderList(d.list);
+          try{ localStorage.setItem(CACHE_LS, JSON.stringify({ fetchedAt: Date.now(), list: d.list })); }catch(e){}
+        } else if (d && d.ok){
+          try{ localStorage.removeItem(CACHE_LS); }catch(e){}
+          if (listEl) listEl.innerHTML = '<div class="news-empty">暂无新闻，有新消息会及时更新。</div>';
+        }
+        // 接口失败：有缓存保留缓存，无缓存显示空状态
+        if (cb) cb();
+      })
+      .catch(function(){ if (timer) clearTimeout(timer); renderEmpty(); if (cb) cb(); });
+    }
+  }
+  function openDetail(id){
+    var d = null;
+    var it = API_ITEMS[String(id)];
+    if (it){
+      var paras = String(it.body || "").split(/\n\s*\n/).filter(function(x){ return x.trim(); })
+        .map(function(x){ return "<p>" + esc(x.trim()) + "</p>"; }).join("");
+      var src = "来源：" + esc(it.source);
+      if (it.sourceUrl && /^https?:\/\//i.test(it.sourceUrl)) src += ' · <a href="' + esc(it.sourceUrl) + '" target="_blank" rel="noopener">原文链接</a>';
+      d = {
+        meta: tagHTML(it.cat) + "<span>" + esc(fmtTime(it.publishedAt)) + "</span><span>" + esc(it.source) + "</span>",
+        title: it.title,
+        plain: "<b>简单说：</b>" + esc(plainText(it.plain)),
+        text: paras,
+        src: src
+      };
+    }
+    if (!d) return;
+    document.getElementById('np-meta').innerHTML = d.meta;
+    document.getElementById('np-title').textContent = d.title;
+    document.getElementById('np-plain').innerHTML = d.plain;
+    document.getElementById('np-text').innerHTML = d.text;
+    document.getElementById('np-src').innerHTML = d.src;
+    lastFocus = document.activeElement;
+    popup.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if (window.HY58Back) window.HY58Back.push(closeDetail);
+    var bd = document.getElementById('news-detail-back'); if (bd) bd.focus();
+  }
+  function closeDetail(){
+    popup.classList.remove('open');
+    document.body.style.overflow = '';
+    if (window.HY58Back) window.HY58Back.remove(closeDetail);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  if (listEl) listEl.addEventListener('click', function(e){
+    var it = e.target.closest ? e.target.closest('.news-item') : null;
+    if (it) openDetail(it.getAttribute('data-id'));
+  });
+  /* 全屏详情返回：箭头走返回栈（与边缘滑动/返回键同一层），无栈时直关 */
+  document.getElementById('news-detail-back').addEventListener('click', function(){
+    if (window.HY58Back && window.HY58Back.size() > 0) window.HY58Back.pop(); else closeDetail();
+  });
+  var tabsEl = document.getElementById('news-tabs');
+  if (tabsEl) tabsEl.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('.news-tab') : null;
+    if (!t) return;
+    tabsEl.querySelectorAll('.news-tab').forEach(function(x){ x.classList.remove('active'); });
+    t.classList.add('active');
+    curCat = t.getAttribute('data-cat') || 'all';
+    applyFilter();
+  });
+  window.__hyNewsRefresh = function(){ loadNews(true); };
+  /* 点通知栏新闻：进新闻页并打开对应新闻全屏详情（原生带 open_news 拉起） */
+  window.__hyOpenNews = function(id){
+    if (typeof window.__hyNewsOpen === "function") window.__hyNewsOpen();
+    if (API_ITEMS[String(id)]){ openDetail(id); return; }
+    loadNews(true, function(){ openDetail(id); });
+  };
+  bindAlertSwitch("stable"); bindAlertSwitch("crcl"); renderAlertSwitches();
+  (function(){ var hd = document.getElementById("news-alert-head"), bx = document.getElementById("news-alert-box"), cv = document.getElementById("news-alert-chev");
+    if (hd && bx) hd.addEventListener("click", function(){ var open = bx.classList.toggle("open"); hd.setAttribute("aria-expanded", open ? "true" : "false"); if (cv) cv.textContent = open ? "▾" : "▸"; }); })();
+  // 后台定时查最新 id（60 秒一轮，与接口节流对齐）；回前台立刻补查一次
+  setInterval(function(){ loadNews(false); }, 60000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) loadNews(false); });
+  /* 打开新闻页：收起其它板块，顶栏📰高亮（照定版 active 蓝框） */
+  window.__hyNewsOpen = function(){
+    loadNews(false);
+    markSeen();
+    if (typeof showTab === "function"){ showTab("news"); if (typeof setTabsOpen === "function") setTabsOpen(false); window.scrollTo(0, 0); return; }
+    if (typeof MODULES !== "undefined") MODULES.forEach(function(m){
+      var pg = document.getElementById(m.page); if (pg) pg.classList.add("hidden");
+    });
+    ["page-mine","page-lesson","page-lock"].forEach(function(id){
+      var pg = document.getElementById(id); if (pg) pg.classList.add("hidden");
+    });
+    if (typeof setTabsOpen === "function") setTabsOpen(false);
+    var pn = document.getElementById("page-news"); if (pn) pn.classList.remove("hidden");
+    var bn = document.getElementById("btn-news"); if (bn) bn.classList.add("active");
+    window.scrollTo(0, 0);
+  };
+  window.__hyNewsClose = function(){
+    var pn = document.getElementById("page-news"); if (pn) pn.classList.add("hidden");
+    var bn = document.getElementById("btn-news"); if (bn) bn.classList.remove("active");
+  };
+  // 默认首页就是新闻页：开机拉一次（未登录/失败无缓存时显空状态）
+  loadNews(false);
+})();
+</script>
+<script>
+/* ================= 陪伴天数（照定版 companion-days-sample2.html） =================
+   全球统一：2027-01-27（腊月二十）为第 1 天，之后每天 +1，人人一样；
+   该日之前不显示这一行（提前显示第1天会卡住不动）。 */
+(function(){
+  var START = new Date(2027, 0, 27);
+  function daysFor(d){
+    var t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    return Math.floor((t - START) / 86400000) + 1;
+  }
+  function parseDate(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  var el = document.getElementById('companion-days');
+  if (!el) return;
+  var q = new URLSearchParams(location.search);
+  var base = parseDate(q.get('cdate')) || new Date();
+  var n = daysFor(base);
+  if (n < 1) { el.hidden = true; }
+  else {
+    el.hidden = false;
+    document.getElementById('companion-days-n').textContent = String(n);
+  }
+  window.__hyCompanionDays = { days: n, start: '2027-01-27', daysFor: daysFor };
+})();
+</script>
+<script>
+/* 红鹰联盟 App 1.0.0.62 社交/顶栏/后台补强（独立文件，运行时注入，不改 index.html）
+   版式来源：samples/topbar-sample2.html / friends-sample.html / chat-sample5.html
+   清单：pending-fixes-v10044.md 第62-72、76、77、81项
+   接入：在 index.html 末尾加 <script src="assets/social-v58.js"></script> 即可（样式由本文件注入）。
+   全局：window.HY58Back {push,pop,remove,size}；window.HY58Social {openFriends,openChat,refreshUnread}
+*/
+(function(){
+"use strict";
+if (window.__HY58_SOCIAL__) return; window.__HY58_SOCIAL__ = true;
+
+var API = "https://api.wenzi520777.dpdns.org";
+var APP_VERSION = "1.0.0.75";
+var ONL_LS = "hongying-online-v1", ADM_LS = "hongying-admin-v1", MEM_LS = "hongying-member-v1";
+var QQ_LS = "wo-de-yang-ban-v4";
+var PENDING_LS = "hy58-msg-pending", ANN_LS = "hy58-ann-seen";
+
+function lsGet(k, d){ try{ var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function fmt(n){ n = Number(n) || 0; return n.toLocaleString("en-US"); }
+function pad2(n){ return (n < 10 ? "0" : "") + n; }
+function myToken(){ var o = lsGet(ONL_LS, {}); return o.token || ""; }
+function myAcct(){ var o = lsGet(ONL_LS, {}); if (o.acct != null) return String(o.acct); if (o.user && o.user.acct != null) return String(o.user.acct); return ""; }
+function myName(){ var m = lsGet(MEM_LS, {}); return m.nickname || "我"; }
+function admToken(){ var a = lsGet(ADM_LS, {}); return a.token || ""; }
+
+function api(path, opt){
+  opt = opt || {};
+  var headers = { "Content-Type": "application/json" };
+  var tk = opt.admin ? admToken() : myToken();
+  if (tk) headers["Authorization"] = "Bearer " + tk;
+  var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 12000) : null;
+  return fetch(API + path, { method: opt.method || "GET", headers: headers, keepalive: !!opt.keepalive,
+    body: opt.body ? JSON.stringify(opt.body) : undefined, signal: ctl ? ctl.signal : undefined })
+    .then(function(r){ if (timer) clearTimeout(timer); return r.json(); });
+}
+function toast(msg){
+  var t = $("hy58-toast");
+  if (!t){ t = document.createElement("div"); t.id = "hy58-toast"; t.className = "hy58-toast"; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._tm); t._tm = setTimeout(function(){ t.classList.remove("show"); }, 2000);
+}
+/* VIP 等级（8级，2026-12-02定）：按成长值门槛 */
+var VIP_NEED = [100, 800, 3000, 10000, 25000, 50000, 80000, 120000];
+function vipLevel(u){
+  if (!u) return 0;
+  if (typeof u.vipLevel === "number") return u.vipLevel;
+  if (typeof u.vip_level === "number") return u.vip_level;
+  if (typeof u.vip === "number") return u.vip;
+  var until = u.vipUntil || u.vip_until || 0;
+  if (until && until <= Date.now()) return 0;
+  var g = Number(u.growth) || 0, lv = 0;
+  for (var i = 0; i < VIP_NEED.length; i++){ if (g >= VIP_NEED[i]) lv = i + 1; }
+  return lv;
+}
+function vipHTML(u){
+  var lv = vipLevel(u);
+  return lv > 0 ? '<span class="hy58-vip">VIP' + lv + '</span>' : '<span class="hy58-vip off">未开通</span>';
+}
+/* 在线等级(用户2026-12-04定一皇冠320天;同日改:新的旧的全部从1颗星开始):最低1级(1星,0活跃天也显示),之后每5活跃天升1级,4星=1月亮、4月亮=1太阳、4太阳=1皇冠;图标与个人页同款SVG */
+var LVL_SVGS = {
+  crown: '<svg class="lvl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-1.7-9.6L14.2 13 12 6.2 9.8 13l-5.1-4.6L3 18z" fill="#f2b33d" stroke="#b97e14" stroke-width="1.1" stroke-linejoin="round"/><rect x="3" y="19" width="18" height="2.2" rx="1.1" fill="#d99a26"/></svg>',
+  sun: '<svg class="lvl-ico" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#f2b33d" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></g><circle cx="12" cy="12" r="4.6" fill="#ffd97a" stroke="#d99a26" stroke-width="1.2"/></svg>',
+  moon: '<svg class="lvl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 1 1 9.4 3.8a7 7 0 0 0 10.8 10.8z" fill="#f2b33d" stroke="#b97e14" stroke-width="1.1" stroke-linejoin="round"/></svg>',
+  star: '<svg class="lvl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 6 6.6.7-4.9 4.4 1.4 6.5L12 16.9l-5.9 3.3 1.4-6.5L2.6 9.3l6.6-.7z" fill="#ffd97a" stroke="#d99a26" stroke-width="1.1" stroke-linejoin="round"/></svg>'
+};
+function lvPartsOf(activeDays){
+  var L = Math.max(1, Math.floor(Math.max(0, Number(activeDays) || 0) / 5));
+  var crown = Math.floor(L / 64), rem = L % 64;
+  var sun = Math.floor(rem / 16); rem = rem % 16;
+  var moon = Math.floor(rem / 4), star = rem % 4;
+  return { level: L, crown: crown, sun: sun, moon: moon, star: star };
+}
+function lvIconsPlain(f){
+  var p = lvPartsOf(f.activeDays), s = "";
+  for (var i = 0; i < p.crown; i++) s += LVL_SVGS.crown;
+  for (i = 0; i < p.sun; i++) s += LVL_SVGS.sun;
+  for (i = 0; i < p.moon; i++) s += LVL_SVGS.moon;
+  for (i = 0; i < p.star; i++) s += LVL_SVGS.star;
+  return s;
+}
+function lvIconsHTML(f){
+  var p = lvPartsOf(f.activeDays), s = "";
+  for (var i = 0; i < p.crown; i++) s += LVL_SVGS.crown;
+  for (i = 0; i < p.sun; i++) s += LVL_SVGS.sun;
+  for (i = 0; i < p.moon; i++) s += LVL_SVGS.moon;
+  for (i = 0; i < p.star; i++) s += LVL_SVGS.star;
+  return '<button type="button" class="hy58-lvl-icons" data-lv-acct="' + esc(f.acct) + '" aria-label="在线等级' + p.level + '级，点我查看">' + s + '</button>';
+}
+function fmtActiveDays(d){ d = Math.max(0, Number(d) || 0); return String(Math.round(d * 2) / 2).replace(/\.0$/, ""); }
+function fmtDurSecs(secs){ secs = Math.max(0, Math.floor(Number(secs) || 0)); var h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60); if (h > 0) return h + "小时" + (m ? m + "分钟" : ""); if (m > 0) return m + "分钟"; return "不到1分钟"; }
+/* 累计在线时长口径:服务端 online_secs 累计秒数,满24小时「X天Y小时」,不满「X小时Y分钟」/「X分钟」 */
+function fmtOnlineTotal(secs){ secs = Math.max(0, Math.floor(Number(secs) || 0)); var d = Math.floor(secs / 86400), h = Math.floor((secs % 86400) / 3600); if (d > 0) return d + "天" + (h ? h + "小时" : ""); return fmtDurSecs(secs); }
+function closeLvPop(){ var p = $("hy58-lvl-pop"); if (p) p.classList.remove("show"); window.HY58Back.remove(closeLvPop); }
+function openLvPop(f){
+  var pop = $("hy58-lvl-pop");
+  if (!pop){
+    pop = document.createElement("div"); pop.className = "hy58-lvl-pop"; pop.id = "hy58-lvl-pop";
+    document.body.appendChild(pop);
+    pop.addEventListener("click", function(e){ if (e.target === pop) closeLvPop(); });
+  }
+  var ad = Math.max(0, Number(f.activeDays) || 0);
+  var p = lvPartsOf(ad);
+  var isMe = String(f.acct) === myAcct();
+  var html = '<div class="hy58-lvl-card"><div>' + lvIconsHTML(f) + '</div>'
+    + '<h3 style="margin:8px 0 4px;font-size:16px">' + esc(f.name) + ' · 在线等级 ' + p.level + ' 级</h3>'
+    + '<p>累计活跃 <b>' + fmtActiveDays(ad) + '</b> 天</p>';
+  if (isMe){
+    var lvStart = p.level <= 1 ? 0 : p.level * 5, lvNext = (p.level + 1) * 5;
+    var into = ad - lvStart, pct = Math.round(into / (lvNext - lvStart) * 100), need = lvNext - ad;
+    html += '<p>今天已在线 <b>' + fmtDurSecs(f.todayOnlineSecs) + '</b></p>'
+      + '<div class="bar"><i style="width:' + pct + '%"></i></div>'
+      + '<p>再活跃 <b>' + fmtActiveDays(need) + '</b> 天升到 ' + (p.level + 1) + ' 级</p>';
+  }
+  html += '<p class="mut">满2小时=1天，半小时起=半天 · 每5天升1星</p>'
+    + '<div style="margin-top:10px"><button class="hy58-bmsg" id="hy58-lvl-ok" style="width:100%">知道了</button></div></div>';
+  pop.innerHTML = html;
+  pop.classList.add("show");
+  window.HY58Back.push(closeLvPop);
+  $("hy58-lvl-ok").addEventListener("click", closeLvPop);
+}
+var AVCOLORS = ["#1f6fd0","#2fa05a","#d0831f","#c23a6e","#3a8ea5","#8a6d2f","#5b7fd0","#6e9c4f","#9c6ee0","#7a2fd0"];
+function avColor(acct){
+  var s = String(acct || "0"), h = 0;
+  for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return AVCOLORS[h % AVCOLORS.length];
+}
+/* 头像统一口径(2026-12-04用户定:不管在哪里头像必须一致):有图底色统一#22345c(QQ秀透明底透出此色);
+   字头像底色=个人页预设色(红/蓝/金/墨,与个人页AVATARS同序),服务端没给预设时按账号哈希色兜底 */
+var AV_BG = "#22345c";
+var AV_PRESETS = ["#c93324", "#2f6fd0", "#d99a26", "#3d4b63"];
+function avBgOf(f, pick){
+  if (pick && pick.src) return AV_BG;
+  var p = -1;
+  if (f){
+    if (typeof f.avatarPreset === "number") p = f.avatarPreset;
+    else if (typeof f.avatar === "number") p = f.avatar;
+    if (String(f.acct) === String(myAcct())){
+      var m = lsGet(MEM_LS, null);
+      if (m && typeof m.avatarPreset === "number") p = m.avatarPreset;
+    }
+  }
+  if (p >= 0 && p < AV_PRESETS.length) return AV_PRESETS[p];
+  return avColor(f && f.acct);
+}
+function pickName(u){ return u.displayName || u.display_name || u.name || u.nickname || ("账号" + (u.acct || "")); }
+function lastSeenOf(u){ return u.lastSeen || u.last_seen || u.lastLogin || u.last_login || u.lastActive || u.last_active || 0; }
+function agoText(ts){
+  if (!ts) return "离线";
+  var diff = Date.now() - Number(ts);
+  if (diff < 60000) return "刚刚在线";
+  var m = Math.floor(diff / 60000);
+  if (m < 60) return m + "分钟前在线";
+  var h = Math.floor(m / 60);
+  if (h < 24) return h + "小时前在线";
+  var d = Math.floor(h / 24);
+  return d + "天前在线";
+}
+function isOnline(u){
+  if (typeof u.online === "boolean") return u.online;
+  var ls = lastSeenOf(u);
+  return ls ? (Date.now() - Number(ls) < 90000) : false;
+}
+/* 在线状态(2026-12-03用户定,2026-12-04删游戏状态):在线/后台挂机/离线,随心跳上报,好友列表显示 */
+var STATUS_LIST = ["online", "background", "offline"];
+function statusOf(u){
+  var st = u && (u.status || u.presence);
+  var ls = lastSeenOf(u || {});
+  var fresh = ls ? (Date.now() - Number(ls) < 150000) : (typeof (u || {}).online === "boolean" ? u.online : false);
+  if (!fresh) return "offline";
+  if (st === "gaming") return "online"; /* 旧状态兼容:游戏已删,按在线 */
+  if (STATUS_LIST.indexOf(st) >= 0 && st !== "offline") return st;
+  return "online";
+}
+/* C-M07：members 缓存只存原始数据，render 时按 lastSeen 重算新鲜度，状态现算（不固化拉取时刻的 online/status） */
+function freshStatusOf(f){
+  if (!f) return "offline";
+  var raw = f.raw || f;
+  var rawSt = raw.status || raw.presence || f.rawStatus || f.status;
+  var rawOn = (typeof raw.online === "boolean" ? raw.online : (typeof f.rawOnline === "boolean" ? f.rawOnline : f.online));
+  return statusOf({ status: rawSt, online: rawOn, lastSeen: f.lastSeen || lastSeenOf(raw) });
+}
+function statusText(f){
+  var st = freshStatusOf(f);
+  if (st === "background") return "后台挂机";
+  if (st === "online") return "在线";
+  return agoText(f.lastSeen);
+}
+function statusCls(f){
+  var st = freshStatusOf(f);
+  return st === "background" ? "bg" : (st === "online" ? "" : "off");
+}
+function myStatus(){
+  if (document.hidden) return "background";
+  return "online";
+}
+function myQQImg(){
+  var st = lsGet(QQ_LS, null);
+  if (st && st.equipped && st.equipped.charImg) return st.equipped.charImg;
+  var g = st && st.gender;
+  return g === "female" ? "assets/slim-girl-base-v20c.webp" : "assets/slim-boy-base-v20c.webp";
+}
+function qqImgOf(u){
+  if (!u) return "assets/slim-boy-base-v20c.webp";
+  if (u.qqImg) return u.qqImg;
+  if (u.charImg) return u.charImg;
+  if (u.qq_img) return u.qq_img;
+  return u.gender === "female" ? "assets/slim-girl-base-v20c.webp" : "assets/slim-boy-base-v20c.webp";
+}
+/* 头像优先级(2026-12-03定版,2026-12-04修好友页):自定义头像 > QQ秀 > 名字字;本人与顶栏/个人页同源(hongying-member-v1) */
+function avPickOf(f){
+  if (!f) return { src: "", qq: false };
+  var mode = f.avatarMode || "", img = f.avatarImg || "", qq = f.qqImg || f.charImg || f.qq_img || "";
+  if (String(f.acct) === String(myAcct())){
+    var m = lsGet(MEM_LS, null);
+    if (m && m.avatarMode){ mode = m.avatarMode; img = m.avatarImg || img; if (m.avatarChar) qq = m.avatarChar; }
+    if (!qq){ var q = lsGet(QQ_LS, null); if (q && q.equipped && q.equipped.charImg) qq = q.equipped.charImg; }
+  }
+  if (mode === "photo" && img) return { src: img, qq: false };
+  if (mode === "qq" && qq) return { src: qq, qq: true };
+  if (mode === "preset") return { src: "", qq: false };
+  if (img) return { src: img, qq: false };
+  if (f.avatar) return { src: /^(data:|https?:|assets\/|avatars-real\/)/.test(f.avatar) ? f.avatar : "avatars-real/" + f.avatar, qq: false };
+  if (qq) return { src: qq, qq: true };
+  return { src: "", qq: false };
+}
+
+/* ================= 样式（注入） ================= */
+var css = ""
++ ".hy58-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#1b2a47;color:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 18px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:9900;white-space:nowrap;max-width:92vw}"
++ ".hy58-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}"
+/* 顶栏（topbar-sample2） */
++ "#user-name,#icon-vip,#icon-red{display:none!important}"
++ ".medalicon{width:44px!important;height:44px!important;padding:10.5px!important;box-sizing:border-box!important;background-clip:content-box!important}"
++ ".quizbtn{font-size:20px!important;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;flex:none;position:relative}"
++ ".topiconbtn{position:relative;border:none;background:none;font-size:20px;padding:0;height:44px;min-height:44px;line-height:1;width:44px;display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--ink)}"
++ ".topiconbtn .reddot{position:absolute;top:9px;right:8px;width:8px;height:8px;border-radius:50%;background:#ff3b30;border:1px solid #fff}"
++ ".quizbtn .reddot{top:9px;right:8px}"
++ ".topiconbtn.active{outline:2px solid var(--accent);outline-offset:-7px;border-radius:8px}"
++ ".topicons{gap:0!important;display:flex!important;flex:1 1 auto!important;justify-content:flex-end!important;min-width:0!important}"
++ ".topicons>*{flex:1 1 0!important;min-width:0!important;max-width:44px!important}"
++ ".topicons .userchip{justify-content:center!important;padding:0!important}"
++ ".topicons .medalwrap{display:flex;align-items:center;justify-content:center}"
++ ".topicons .medalwrap .medalicon{width:100%!important;height:100%!important}"
++ "@media (max-width:400px){.topicons .uavatar{width:32px!important;height:32px!important}.topicons .medalicon{padding:7px!important}}"
++ ".appbar .spacer{min-width:0!important}"
++ ".quizbtn.active{outline:2px solid var(--accent);outline-offset:-7px;border-radius:8px}"
++ ".medalicon.active{outline:2px solid var(--accent);outline-offset:-8px;border-radius:8px}"
+/* 全屏页通用 */
++ ".hy58-page{position:fixed;inset:0;background:var(--bg);color:var(--ink);z-index:9000;overflow-y:auto;-webkit-overflow-scrolling:touch}"
++ ".hy58-page[hidden]{display:none!important}"
++ ".hy58-wrap{max-width:460px;margin:0 auto;padding:0 14px 96px}"
++ ".hy58-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:12px 0 10px;background:var(--bg)}"
++ ".hy58-back{flex:none;width:36px;height:36px;margin-left:-6px;display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:26px;line-height:1;background:none;border:none;cursor:pointer}"
++ ".hy58-title{font-size:17px;font-weight:700;letter-spacing:.5px}"
+
++ ".hy58-vip{background:#ffaa00;color:#3a2400;border-radius:6px;padding:0 5px;font-weight:800;font-size:11px;line-height:1.6;display:inline-block;flex:none;white-space:nowrap}"
++ ".hy58-vip.off{background:#5b6a84;color:#fff}"
++ ".hy58-lvl-icons{display:inline-flex;align-items:center;gap:1px;margin-left:4px;vertical-align:middle;cursor:pointer;background:none;border:none;padding:0;font:inherit;color:inherit}"
++ ".hy58-lvl-icons .lvl-ico{width:14px;height:14px;flex:none;display:block}"
++ ".hy58-lvl-pop{position:fixed;inset:0;background:rgba(3,6,14,.72);display:none;align-items:center;justify-content:center;z-index:9600;padding:18px}"
++ ".hy58-lvl-pop.show{display:flex}"
++ ".hy58-lvl-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 16px;max-width:320px;width:100%;text-align:center;color:var(--ink)}"
++ ".hy58-lvl-card .lvl-ico{width:26px;height:26px}"
++ ".hy58-lvl-card .bar{height:7px;border-radius:4px;background:var(--line);margin:10px 0 6px;overflow:hidden}"
++ ".hy58-lvl-card .bar i{display:block;height:100%;background:linear-gradient(90deg,#f2b33d,#ffd97a);border-radius:4px}"
++ ".hy58-lvl-card p{font-size:13px;margin:6px 0;color:var(--ink)}"
++ ".hy58-lvl-card .mut{color:var(--muted);font-size:12px}"
++ ".hy58-empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 0}"
+/* 好友（friends-sample 逐项） */
++ ".hy58-fwrap{max-width:420px;margin:0 auto;padding:10px 12px 28px}"
++ ".hy58-search{display:flex;gap:8px;margin-bottom:14px}"
++ ".hy58-search input{flex:1;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;color:var(--ink);padding:10px 12px;font-size:14px;outline:none;min-width:0}"
++ ".hy58-search input:focus{border-color:var(--accent)}"
++ ".hy58-sec{font-size:13px;font-weight:800;color:var(--muted);margin:16px 2px 8px;display:flex;align-items:center;gap:6px}"
++ ".hy58-fav{width:44px;height:44px;flex:none;border-radius:50%;background:#22345c;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;position:relative}"
++ ".hy58-fav .dot{position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;border:2px solid var(--panel)}"
++ ".hy58-fav img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}"
++ ".hy58-fav img.qq{object-position:50% 0}"
++ ".hy58-fav.hasimg .hy58-fav-ch{visibility:hidden}"
++ ".hy58-mavw.hasimg .hy58-mav-ch{visibility:hidden}"
++ ".hy58-fav .dot.on{background:var(--good)}.hy58-fav .dot.off{background:#5b6a84}.hy58-fav .dot.bg{background:#f5b93f}"
++ ".hy58-friend{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;margin-bottom:8px;width:100%;text-align:left;color:var(--ink);cursor:pointer}"
++ ".hy58-friend .meta{flex:1;min-width:0}"
++ ".hy58-friend:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
++ ".hy58-fname{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;min-width:0}"
++ ".hy58-fname-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
++ ".hy58-fname .hy58-lvl-icons{flex:none;margin-left:0}"
++ ".hy58-fsub{font-size:12px;color:var(--muted);margin-top:2px}"
++ ".hy58-onl{font-size:11px;color:var(--good);flex:none}"
++ ".hy58-onl.off{color:var(--muted)}.hy58-onl.bg{color:#d99a16}"
++ "html[data-theme=\"light\"] .hy58-onl{color:#077a4a}html[data-theme=\"light\"] .hy58-onl.off{color:var(--muted)}html[data-theme=\"light\"] .hy58-onl.bg{color:#8a5f00}"
++ "html[data-theme=\"light\"] .hy58-chatbar .st{color:#077a4a}html[data-theme=\"light\"] .hy58-chatbar .st.off{color:var(--muted)}"
++ ".hy58-unreadn{flex:none;background:#ff3b30;color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:1px 7px;line-height:1.5}"
++ ".hy58-sw{width:44px;height:24px;border-radius:99px;background:var(--line);position:relative;flex:none;border:0;cursor:pointer;padding:0}"
++ ".hy58-sw::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}"
++ ".hy58-sw.on{background:#2563eb}.hy58-sw.on::after{left:23px}"
++ ".hy58-overlay{position:fixed;inset:0;background:rgba(3,6,14,.72);display:none;align-items:flex-end;justify-content:center;z-index:9200}"
++ ".hy58-overlay.show{display:flex}"
++ ".hy58-sheet{background:var(--panel);border-radius:20px 20px 0 0;width:100%;max-width:420px;padding:18px 16px 24px;border-top:1px solid var(--line);color:var(--ink);max-height:88dvh;overflow-y:auto}"
++ ".hy58-sheet .head{display:flex;align-items:center;gap:12px}"
++ ".hy58-sheet .hy58-fav{width:56px;height:56px;font-size:22px}"
++ ".hy58-sheet h2{margin:0;font-size:18px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}"
++ ".hy58-cname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
++ ".hy58-sheet h2 .hy58-lvl-icons{flex:0 1 auto;flex-wrap:wrap;min-width:0;margin-left:0}"
++ ".hy58-sheet .acct{color:var(--muted);font-size:12px;margin-top:3px}"
++ ".hy58-sheet .sig{color:var(--ink);font-size:13px;margin-top:5px;text-align:left;line-height:1.5;white-space:normal;word-break:break-word;overflow-wrap:anywhere}"
++ ".hy58-sheet .head>div{min-width:0;flex:1}"
++ ".hy58-close{margin-left:auto;background:var(--chip);color:var(--ink);width:32px;height:32px;border-radius:50%;font-size:15px;flex:none;border:none;cursor:pointer}"
++ ".hy58-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}"
++ ".hy58-stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;min-width:0;display:flex;flex-direction:column}"
++ ".hy58-stat b{display:flex;align-items:center;justify-content:center;flex:1;font-size:15px;white-space:nowrap;min-width:0}"
++ ".hy58-stat span{font-size:11px;color:var(--muted);white-space:nowrap}"
++ ".hy58-stat b.hy58-lv-cell{flex-direction:column;gap:1px}"
++ ".hy58-lv-icons{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;max-width:100%}"
++ ".hy58-lv-icons .lvl-ico{width:13px;height:13px;flex:none;display:block}"
++ ".hy58-lv-num{white-space:nowrap}"
++ ".hy58-medals{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}"
++ ".hy58-medal{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;display:inline-flex;align-items:center;gap:5px}"
++ ".hy58-medal-ico{width:18px;height:18px;object-fit:contain;flex:none}"
++ ".hy58-medal.founder{border-color:#ffaa00;color:#ffaa00}"
++ ".hy58-medals-row{display:flex;gap:5px;flex-wrap:nowrap;overflow:hidden;margin:4px 0 12px;align-items:center}"
++ ".hy58-medals-row .hy58-medal-ico{width:24px;height:24px}"
++ ".hy58-medals-row .founder{border-radius:50%;outline:1.5px solid #ffaa00;outline-offset:-1.5px}"
++ ".hy58-medalpop{position:fixed;inset:0;background:rgba(3,6,14,.72);display:none;align-items:center;justify-content:center;z-index:9600;padding:18px}"
++ ".hy58-medalpop.show{display:flex}"
++ ".hy58-medalcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;max-width:340px;width:100%;color:var(--ink)}"
++ ".hy58-medalcard h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center}"
++ ".hy58-medalcard .hy58-medals{max-height:46vh;overflow-y:auto;margin:0}"
++ ".hy58-srow{display:flex;align-items:center;gap:8px;padding:11px 2px;border-top:1px solid var(--line);font-size:14px}"
++ ".hy58-srow .lab{flex:1}"
++ ".hy58-pill{font-size:11px;border-radius:999px;padding:2px 9px;font-weight:700}"
++ ".hy58-pill.open{background:rgba(47,206,143,.15);color:var(--good)}"
++ ".hy58-pill.shut{background:rgba(147,165,192,.15);color:var(--muted)}"
++ ".hy58-wl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}"
++ ".hy58-wl span{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:12px}"
++ ".hy58-acts{display:flex;gap:8px;margin-top:16px}"
++ ".hy58-acts button{flex:1;border-radius:12px;padding:11px 0;font-weight:800;font-size:14px;border:none;cursor:pointer}"
++ ".hy58-bmsg{background:var(--accent);color:#03222e}"
+/* 聊天（chat-sample5 逐项） */
++ ".hy58-chatpage{position:fixed;inset:0;background:var(--bg);color:var(--ink);z-index:9100;display:flex;flex-direction:column}"
++ ".hy58-chatpage[hidden]{display:none!important}"
++ ".hy58-chatwrap{max-width:420px;margin:0 auto;width:100%;height:100dvh;display:flex;flex-direction:column}"
++ ".hy58-chatbar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--panel2);flex:none}"
++ ".hy58-chatbar .who{min-width:0}"
++ ".hy58-chatbar h1{font-size:17px;margin:0;font-weight:800;display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
++ ".hy58-chatbar .st{font-size:12px;color:var(--good);margin-top:2px;display:flex;align-items:center;gap:5px}"
++ ".hy58-chatbar .st.off{color:var(--muted)}"
++ ".hy58-chatbar .st .dot{width:8px;height:8px;border-radius:50%;background:var(--good);flex:none}"
++ ".hy58-chatbar .st.off .dot{background:#5b6a84}.hy58-chatbar .st.bg .dot{background:#f5b93f}"
++ ".hy58-msgs{flex:1;min-height:0;overflow-y:auto;padding:14px 12px 10px}"
++ ".hy58-day{text-align:center;color:var(--muted);font-size:11px;margin:2px 0 12px}"
++ ".hy58-unreaddiv{display:flex;align-items:center;gap:8px;color:var(--red);font-size:11px;font-weight:700;margin:14px 0}"
++ ".hy58-unreaddiv::before,.hy58-unreaddiv::after{content:'';flex:1;height:1px;background:var(--red);opacity:.5}"
++ ".hy58-mrow{display:flex;gap:8px;margin-bottom:14px;align-items:flex-end}"
++ ".hy58-mrow.me{flex-direction:row-reverse}"
++ ".hy58-mav{width:48px;height:72px;flex:none;border-radius:8px;background:#22345c;object-fit:contain;object-position:center bottom;display:block}"
++ ".hy58-mavw{width:48px;height:72px;flex:none;border-radius:8px;position:relative;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800;overflow:hidden}"
++ ".hy58-mavw img.hy58-mav{position:absolute;inset:0;width:100%;height:100%}"
++ ".hy58-mavsp{width:48px;height:72px;flex:none}"
++ ".hy58-mav.ph{object-fit:cover;object-position:50% 50%}"
++ ".hy58-mavch{width:48px;height:72px;flex:none;border-radius:8px;background:#22345c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800}"
++ ".hy58-mavch.me{background:#22345c}"
++ ".hy58-bub{max-width:72%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.5;word-break:break-word}"
++ ".hy58-mrow.other .hy58-bub{background:var(--chip);color:var(--ink);border-bottom-left-radius:4px}"
++ ".hy58-mrow.me .hy58-bub{background:#d92d20;color:#fff;border-bottom-right-radius:4px}"
++ ".hy58-bub.pending{opacity:.6}"
++ ".hy58-tm{font-size:10px;color:var(--muted);flex:none;padding-bottom:2px}"
++ ".hy58-composer{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel2);flex:none}"
++ ".hy58-composer input{flex:1;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;color:var(--ink);padding:10px 12px;font-size:14px;outline:none;min-width:0}"
++ ".hy58-composer input:focus{border-color:var(--accent)}"
++ ".hy58-send{background:#d92d20;color:#fff;border-radius:12px;padding:0 18px;font-weight:800;font-size:14px;flex:none;border:none;cursor:pointer}"
++ ".hy58-send:disabled{opacity:.45}"
++ "html[data-theme=\"light\"] .hy58-send:disabled{opacity:1;background:#c3cede;color:#33465e}"
+/* 可关闭弹窗（公告/更新提示） */
++ ".hy58-pop{position:fixed;inset:0;background:rgba(3,6,14,.72);display:none;align-items:center;justify-content:center;z-index:9500;padding:20px}"
++ ".hy58-pop.show{display:flex}"
++ ".hy58-popcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:100%;max-width:380px;padding:18px 16px 16px;color:var(--ink)}"
++ ".hy58-popcard h3{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px}"
++ ".hy58-popcard .b

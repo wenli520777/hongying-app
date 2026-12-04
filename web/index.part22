@@ -1,0 +1,206 @@
+st.length ? list.map(notifHTML).join("") : '<div class="dt-empty">暂无与你相关的消息</div>';
+  box.querySelectorAll("[data-dtnotif]").forEach(function(b){
+    b.addEventListener("click", function(){
+      jumpToPost(Number(b.getAttribute("data-dtnotif")), b.getAttribute("data-dtnkind"));
+    });
+  });
+}
+function ensureNotifs(){
+  var p = ensurePage();
+  var v = $("dt-notifs");
+  if (v) return v;
+  v = document.createElement("div");
+  v.className = "dt-notifs"; v.id = "dt-notifs";
+  v.innerHTML = '<div class="dt-notifs-head"><button class="dt-back" id="dt-notifs-back" aria-label="返回">‹</button>'
+    + '<div class="dt-title" style="font-size:17px">与我相关</div></div>'
+    + '<div class="dt-notifs-body" id="dt-notifs-body"><div class="dt-empty">加载中…</div></div>';
+  p.appendChild(v);
+  $("dt-notifs-back").addEventListener("click", function(){ if (!backPop()) closeNotifs(); });
+  return v;
+}
+function openNotifs(){
+  var v = ensureNotifs();
+  v.classList.add("open");
+  backPush(closeNotifs);
+  if (dtNotifsCache) renderNotifs();
+  loadNotifs();
+}
+function closeNotifs(){
+  var v = $("dt-notifs");
+  if (v) v.classList.remove("open");
+  backRemove(closeNotifs);
+}
+/* 点一条消息跳到对应帖:不在当前列表就逐页往后拉(最多6页),找到滚动定位+高亮,
+   评论/回复类顺带展开评论区 */
+function jumpToPost(postId, kind){
+  closeNotifs();
+  var tries = 0;
+  function seek(){
+    var el = document.querySelector('[data-dtpost="' + postId + '"]');
+    if (el){
+      el.scrollIntoView({ block: "center" });
+      el.classList.add("dt-flash");
+      setTimeout(function(){ el.classList.remove("dt-flash"); }, 1600);
+      if (kind && kind !== "like"){
+        commentsOpen[postId] = true;
+        var c = $("dt-cmts-" + postId);
+        if (c){ c.hidden = false; loadComments(postId); }
+      }
+      return;
+    }
+    if (lastId && tries < 6){ tries++; loadFeed(lastId).then(seek); return; }
+    toast("这条帖子不在了");
+  }
+  if (!posts.length) loadFeed(0).then(seek); else seek();
+}
+
+/* ---------- 列表加载 ---------- */
+function loadFeed(before){
+  var url = "/api/posts?limit=20" + (before ? "&before=" + before : "");
+  return api(url).then(function(r){
+    if (!r || !r.ok){
+      var box = $("dt-feed");
+      if (box && !posts.length) box.innerHTML = '<div class="dt-empty">' + esc((r && r.error) || "没拉到动态") + '</div>';
+      return;
+    }
+    var list = r.list || [];
+    if (before) posts = posts.concat(list); else posts = list;
+    lastId = list.length ? list[list.length - 1].id : 0;
+    renderFeed();
+    fetchQuotes();
+    loadImages();
+    reportViews();
+  });
+}
+function loadMore(){
+  if (!lastId){ toast("没有更多了"); return; }
+  var more = $("dt-more");
+  if (more) more.textContent = "加载中…";
+  loadFeed(lastId).then(function(){
+    var m2 = $("dt-more");
+    if (m2 && !lastId) m2.remove();
+  });
+}
+
+/* ---------- 页面 ---------- */
+function ensurePage(){
+  var p = $("hy-dt-page");
+  if (p) return p;
+  injectCSS();
+  p = document.createElement("div");
+  p.className = "dt-page"; p.id = "hy-dt-page"; p.hidden = true;
+  p.innerHTML = '<div class="dt-wrap">'
+    + '<div class="dt-top"><button class="dt-back" id="dt-back" aria-label="返回">‹</button>'
+    + '<div><div class="dt-title">联盟动态</div><div class="dt-sub">发帖带股票，发帖以来涨跌一眼看清</div></div>'
+    + '<button class="dt-nbtn" id="dt-nbtn">与我相关<span class="dt-nbadge" id="dt-nbadge" hidden></span></button></div>'
+    + '<div id="dt-feed"><div class="dt-empty">加载中…</div></div>'
+    + '</div>'
+    + '<button class="dt-fab" id="dt-fab" aria-label="发帖">＋</button>'
+    + '<div class="dt-pubbar"><div class="in">'
+    + '<div class="dt-thumbs" id="dt-thumbs" hidden></div>'
+    + '<div class="row">'
+    + '<button class="stk" id="dt-pub-stk">＋ 股票</button>'
+    + '<button class="pic" id="dt-pub-pic" aria-label="选图">🖼</button>'
+    + '<input type="text" id="dt-pub-in" placeholder="说说你的看法…" readonly>'
+    + '<button class="go2" id="dt-pub-go">发帖</button>'
+    + '</div>'
+    + '<div class="dt-cntrow" id="dt-pub-cnt" hidden></div>'
+    + '</div></div>'
+    + '<input type="file" id="dt-file" accept="image/*" multiple hidden>';
+  document.body.appendChild(p);
+  $("dt-back").addEventListener("click", function(){ if (!backPop()) closePage(); });
+  $("dt-nbtn").addEventListener("click", openNotifs);
+  setDot(dtUnread > 0);
+  $("dt-fab").addEventListener("click", openEditor);
+  /* FAB防遮内容(A-1):下滑时淡出下沉不挡帖子,上滑/回顶部恢复;静止时半透明 */
+  (function(){
+    var lastY = 0, fab = $("dt-fab");
+    p.addEventListener("scroll", function(){
+      var y = p.scrollTop;
+      if (y > 120 && y > lastY + 6) fab.classList.add("hide");
+      else if (y < lastY - 6 || y <= 120) fab.classList.remove("hide");
+      lastY = y;
+    }, { passive: true });
+  })();
+  $("dt-pub-in").addEventListener("click", openEditor); /* 底部发帖栏保留作入口:点输入框进全屏编辑页 */
+  $("dt-pub-stk").addEventListener("click", function(){
+    if (pickStock){ pickStock = null; updatePubbar(); toast("已去掉股票卡"); return; }
+    openPicker();
+  });
+  $("dt-pub-pic").addEventListener("click", function(){ var fi = $("dt-file"); if (fi) fi.click(); });
+  $("dt-file").addEventListener("change", function(e){ onPickFiles(e.target); });
+  $("dt-pub-go").addEventListener("click", publish);
+  bindWxLimit($("dt-pub-in"), $("dt-pub-cnt"), POST_MAX, "帖子");
+  $("dt-pub-in").addEventListener("keydown", function(e){ if (e.key === "Enter") publish(); });
+  return p;
+}
+function openPage(){
+  var p = ensurePage();
+  var wasHidden = p.hidden;
+  p.hidden = false;
+  syncTop();
+  backPush(closePage);
+  if (wasHidden) dtHistPush();
+  if (!myToken()){
+    var box = $("dt-feed");
+    if (box) box.innerHTML = '<div class="dt-empty">登录后才能看动态和发帖</div>';
+    return;
+  }
+  loadFeed(0);
+  /* 进页消红点:有未读先拉「与我相关」列表(留住未读标记)再标已读 */
+  checkUnread().then(function(n){
+    if (n > 0) loadNotifs().then(markRead);
+  });
+}
+function closePage(){
+  closeDrafts();
+  if (editorOpen()) closeEditor();
+  closeNotifs();
+  var p = $("hy-dt-page");
+  if (p) p.hidden = true;
+  backRemove(closePage);
+  syncTop();
+  /* 网页版:页内按钮关页时消费掉开页pushState那条历史,免得下次浏览器后退空转一次 */
+  if (dtHistOn && !dtFromPop){ dtHistOn = false; dtHistSuppress = true; try{ history.back(); }catch(e){ dtHistSuppress = false; } }
+}
+
+/* ---------- 顶栏💬入口（蓝圈高亮同其他图标） ---------- */
+function injectTopBtn(){
+  if ($("btn-dongtai")) return true;
+  var icons = document.querySelector(".topicons");
+  var quiz = $("btn-quiz");
+  if (!icons || !quiz) return false;
+  var b = document.createElement("button");
+  b.className = "topiconbtn";
+  b.id = "btn-dongtai";
+  b.setAttribute("aria-label", "联盟动态");
+  b.textContent = "💬";
+  var dot = document.createElement("span");
+  dot.className = "reddot"; dot.id = "dt-dot"; dot.hidden = true;
+  b.appendChild(dot);
+  icons.insertBefore(b, quiz);
+  b.addEventListener("click", openPage);
+  syncTop();
+  checkUnread();
+  return true;
+}
+function init(){
+  injectCSS();
+  if (!injectTopBtn()){
+    var n = 0;
+    var tm = setInterval(function(){ if (injectTopBtn() || ++n > 40) clearInterval(tm); }, 250);
+  }
+  /* 红点低频轻查:每60秒查一次未读数(后台不查,省流量) */
+  setInterval(function(){ if (myToken() && !document.hidden) checkUnread(); }, 60000);
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+
+window.__dongtai = { open: openPage, close: closePage, load: function(){ return loadFeed(0); }, posts: function(){ return posts; },
+  openEditor: openEditor, editorOpen: editorOpen, drafts: loadDrafts, openDrafts: openDrafts,
+  checkUnread: checkUnread, openNotifs: openNotifs, unread: function(){ return dtUnread; }, notifs: function(){ return dtNotifsCache; } };
+})();
+
+</script>
+</body>
+</html>

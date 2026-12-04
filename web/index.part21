@@ -1,0 +1,1304 @@
+ir: function(a, b){ state.A = a; state.B = b; saveState(); renderPair(); return loadRatio(); },
+  setPeriod: setPeriod,
+  open: function(){ if (typeof showTab === "function") showTab("ratio"); }
+};
+})();
+
+</script>
+<script>
+/* 红鹰联盟 联盟动态 v1（2026-12-04 用户令，照定版稿 lianmeng-dongtai-sample4 逐项照搬）
+   顶栏💬入口（蓝圈高亮同其他图标）；帖子流：头像全App统一+名字+VIP等级+时间+阅读数、
+   正文、九宫格图片（最多9张，点开放大）、股票卡（发帖时价格→目前价格+发帖以来涨跌%，
+   点卡进个股详情全屏页）、点赞/评论/分享、发帖（选股带卡+选图压缩上传）。
+   服务端：/api/posts 等接口（posts/post_images/post_likes/post_comments，图片存D1），登录才能发帖。
+   发帖价=发帖时现拉的真实价（拉不到不发带卡帖，不编数）；目前价同源现拉，拉不到显示暂缺。
+   本文件自包含，index.html 只加一行 <script>，与其它改动合并时勿冲突。 */
+(function(){
+"use strict";
+if (window.__HY_DONGTAI__) return; window.__HY_DONGTAI__ = true;
+
+var API = "https://api.wenzi520777.dpdns.org";
+var ONL_LS = "hongying-online-v1", MEM_LS = "hongying-member-v1", QQ_LS = "wo-de-yang-ban-v4";
+function lsGet(k, d){ try{ var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; }catch(e){ return d; } }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function myToken(){ var o = lsGet(ONL_LS, {}); return o.token || ""; }
+function myAcct(){ var o = lsGet(ONL_LS, {}); if (o.acct != null) return String(o.acct); if (o.user && o.user.acct != null) return String(o.user.acct); return ""; }
+function W(){ return window.__wl || null; }
+function ensureWL(){ var w = W(); if (w && w.boot){ try{ w.boot(); }catch(e){} } }
+function api(path, opt){
+  opt = opt || {};
+  var headers = { "Content-Type": "application/json" };
+  var tk = myToken();
+  if (tk) headers["Authorization"] = "Bearer " + tk;
+  var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 30000) : null;
+  return fetch(API + path, { method: opt.method || "GET", headers: headers,
+    body: opt.body ? JSON.stringify(opt.body) : undefined, signal: ctl ? ctl.signal : undefined })
+    .then(function(r){ if (timer) clearTimeout(timer); return r.json(); })
+    .catch(function(){ if (timer) clearTimeout(timer); return { ok: false, error: "网络不通，请检查网络后再试" }; });
+}
+function toast(msg){
+  var t = $("hy58-toast");
+  if (!t){ t = document.createElement("div"); t.id = "hy58-toast"; t.className = "hy58-toast"; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._tm); t._tm = setTimeout(function(){ t.classList.remove("show"); }, 2000);
+}
+function backPush(fn){ if (window.HY58Back) window.HY58Back.push(fn); }
+function backRemove(fn){ if (window.HY58Back) window.HY58Back.remove(fn); }
+function backPop(){ if (window.HY58Back) return window.HY58Back.pop(); return false; }
+/* 网页版浏览器返回接管(W-1,2026-12-04评审必须修):无原生桥时用history逐层返回——
+   开页pushState占一条,浏览器后退触发popstate弹返回栈一层,页还开着就续pushState;
+   页内按钮关页时history.back()消费掉这条(抑制标记防重复弹)。App内(有AndroidHttp桥)不启用 */
+var dtHistOn = false, dtHistSuppress = false, dtFromPop = false;
+function dtWeb(){ return !window.AndroidHttp; }
+function dtHistPush(){ if (!dtWeb()) return; try{ history.pushState({ dt: 1 }, ""); dtHistOn = true; }catch(e){} }
+window.addEventListener("popstate", function(){
+  if (dtHistSuppress){ dtHistSuppress = false; return; }
+  var p = $("hy-dt-page");
+  if (!p || p.hidden) return;
+  dtFromPop = true;
+  var handled = backPop();
+  dtFromPop = false;
+  if (handled){
+    var p2 = $("hy-dt-page");
+    if (p2 && !p2.hidden) dtHistPush(); /* 还有层开着,续上历史条目让下一次后退继续逐层退 */
+    else dtHistOn = false;
+  } else { closePage(); dtHistOn = false; } /* 栈空但页还开着:直接关页,不让浏览器退走 */
+});
+/* 二次确认弹窗（用户2026-12-04令）：删帖/删评论先确认「删了就没了」，✕/点空白/取消都关不删，点删除才执行；
+   不用原生 confirm()（WebView 未接 onJsConfirm 时不弹），弹窗入返回栈，返回/边缘滑先关弹窗 */
+var cfmOk = null, cfmNo = null;
+function closeConfirm(){ var m = $("dt-cfm"); if (m) m.hidden = true; cfmOk = null; cfmNo = null; backRemove(closeConfirm); }
+/* opts 可选: {goText, noText, onNo, goCls}——编辑页退出确认用「存草稿/不保存」,默认仍是删除确认 */
+function dtConfirm(msg, onOk, opts){
+opts = opts || {};
+var m = $("dt-cfm");
+if (!m){
+m = document.createElement("div"); m.id = "dt-cfm"; m.className = "dt-cfm"; m.hidden = true;
+m.innerHTML = '<div class="dt-cfm-box"><button class="dt-cfm-x" id="dt-cfm-x">✕</button>'
++ '<div class="dt-cfm-msg" id="dt-cfm-msg"></div>'
++ '<div class="dt-cfm-btns"><button id="dt-cfm-no">取消</button><button class="go" id="dt-cfm-go">删除</button></div></div>';
+document.body.appendChild(m);
+m.addEventListener("click", function(e){ if (e.target === m) closeConfirm(); });
+$("dt-cfm-x").addEventListener("click", closeConfirm);
+$("dt-cfm-no").addEventListener("click", function(){ var f = cfmNo; closeConfirm(); if (f) f(); });
+$("dt-cfm-go").addEventListener("click", function(){ var f = cfmOk; closeConfirm(); if (f) f(); });
+}
+$("dt-cfm-msg").textContent = msg;
+$("dt-cfm-go").textContent = opts.goText || "删除";
+$("dt-cfm-go").className = opts.goCls || "go";
+$("dt-cfm-no").textContent = opts.noText || "取消";
+cfmOk = onOk;
+cfmNo = opts.onNo || null;
+m.hidden = false;
+backPush(closeConfirm);
+}
+function syncTop(){ if (typeof window.__hySyncTopActive === "function") window.__hySyncTopActive(); }
+
+/* 字数上限照微信朋友圈（2026-12-04用户令）：发帖1500字（腾讯云/36氪等公开资料：朋友圈发纯文字/带描述最多1500个汉字左右）；
+   评论微信未公开硬上限（公开资料只有超100字折叠），照同一1500字封顶防滥用。计数照微信：汉字/标点/表情1个算1字，英文/数字/空格2个算1字 */
+var POST_MAX = 1500, CMT_MAX = 1500;
+function wxUnits(s){
+  s = String(s || ""); var u = 0;
+  for (var i = 0; i < s.length; i++){
+    var c = s.charCodeAt(i);
+    if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length){
+      var c2 = s.charCodeAt(i + 1);
+      if (c2 >= 0xDC00 && c2 <= 0xDFFF){ u += 2; i++; continue; }
+    }
+    u += ((c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 32) ? 1 : 2;
+  }
+  return u;
+}
+function wxCount(s){ return Math.ceil(wxUnits(s) / 2); }
+function wxTrim(s, max){
+  s = String(s || ""); var u = 0, out = "";
+  for (var i = 0; i < s.length; i++){
+    var c = s.charCodeAt(i), w, ch = s.charAt(i);
+    if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length){
+      var c2 = s.charCodeAt(i + 1);
+      if (c2 >= 0xDC00 && c2 <= 0xDFFF){ w = 2; ch = s.slice(i, i + 2); i++; } else w = 2;
+    } else w = ((c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 32) ? 1 : 2;
+    if (u + w > max * 2) break;
+    u += w; out += ch;
+  }
+  return out;
+}
+/* 输入计数+超字截断（照微信超过无法输入）：cntEl 显示 x/1500，到顶变红 */
+function bindWxLimit(inp, cntEl, max, label){
+  if (!inp) return;
+  function upd(){
+    var n = wxCount(inp.value || "");
+    if (cntEl){
+      cntEl.hidden = !(n > 0);
+      cntEl.textContent = n + " / " + max + " 字";
+      cntEl.className = "dt-cntrow" + (n >= max ? " over" : "");
+    }
+  }
+  inp.addEventListener("input", function(){
+    if (wxUnits(inp.value || "") > max * 2){
+      var s = inp.selectionStart;
+      inp.value = wxTrim(inp.value || "", max);
+      try{ inp.setSelectionRange(Math.min(s, inp.value.length), Math.min(s, inp.value.length)); }catch(e){}
+      toast(label + "最多" + max + "字");
+    }
+    upd();
+  });
+  upd();
+  inp.__wxUpd = upd;
+}
+
+/* VIP 等级（8级，按成长值门槛，与好友页同口径） */
+var VIP_NEED = [100, 800, 3000, 10000, 25000, 50000, 80000, 120000];
+function vipLevelOf(a){
+  if (!a) return 0;
+  var until = a.vipUntil || a.vip_until || 0;
+  if (until && until <= Date.now()) return 0;
+  var g = Number(a.growth) || 0, lv = 0;
+  for (var i = 0; i < VIP_NEED.length; i++){ if (g >= VIP_NEED[i]) lv = i + 1; }
+  return lv;
+}
+function vipBadgeHTML(a){
+  var lv = vipLevelOf(a);
+  return lv > 0 ? '<span class="dt-vip">Lv' + lv + '</span>' : '<span class="dt-vip off">未开通</span>';
+}
+/* 头像统一口径（与好友页 avPickOf/avBgOf 同规则）：自定义照片 > QQ秀 > 名字字；
+   有图底色统一 #22345c，字头像底色=个人页预设色，没给预设按账号哈希色兜底 */
+var AV_BG = "#22345c";
+var AV_PRESETS = ["#c93324", "#2f6fd0", "#d99a26", "#3d4b63"];
+var AVCOLORS = ["#c93324", "#2f6fd0", "#d99a26", "#3d4b63", "#7c3aed", "#0f766e", "#b45309", "#be185d"];
+function avColor(acct){
+  var s = String(acct || "0"), h = 0;
+  for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return AVCOLORS[h % AVCOLORS.length];
+}
+function avPickOf(f){
+  if (!f) return { src: "", qq: false };
+  var mode = f.avatarMode || "", img = f.avatarImg || "", qq = f.qqImg || f.charImg || f.qq_img || "";
+  if (String(f.acct) === String(myAcct())){
+    var m = lsGet(MEM_LS, null);
+    if (m && m.avatarMode){ mode = m.avatarMode; img = m.avatarImg || img; if (m.avatarChar) qq = m.avatarChar; }
+    if (!qq){ var q = lsGet(QQ_LS, null); if (q && q.equipped && q.equipped.charImg) qq = q.equipped.charImg; }
+  }
+  if (mode === "photo" && img) return { src: img, qq: false };
+  if (mode === "qq" && qq) return { src: qq, qq: true };
+  if (mode === "preset") return { src: "", qq: false };
+  if (img) return { src: img, qq: false };
+  if (f.avatar) return { src: /^(data:|https?:|assets\/|avatars-real\/)/.test(f.avatar) ? f.avatar : "avatars-real/" + f.avatar, qq: false };
+  if (qq) return { src: qq, qq: true };
+  return { src: "", qq: false };
+}
+function avBgOf(f, pick){
+  if (pick && pick.src) return AV_BG;
+  var p = -1;
+  if (f){
+    if (typeof f.avatarPreset === "number") p = f.avatarPreset;
+    else if (typeof f.avatar === "number") p = f.avatar;
+    if (String(f.acct) === String(myAcct())){
+      var m = lsGet(MEM_LS, null);
+      if (m && typeof m.avatarPreset === "number") p = m.avatarPreset;
+    }
+  }
+  if (p >= 0 && p < AV_PRESETS.length) return AV_PRESETS[p];
+  return avColor(f && f.acct);
+}
+function avHTML(a){
+  var pick = avPickOf(a);
+  var bg = avBgOf(a, pick);
+  var ch = esc(String((a && a.name) || "鹰").slice(0, 1));
+  var img = pick.src ? '<img class="' + (pick.qq ? "qq" : "ph") + '" src="' + esc(pick.src) + '" alt="" onerror="this.style.display=\'none\'">' : "";
+  return '<div class="dt-av" style="background:' + bg + '">' + ch + img + '</div>';
+}
+function fmtTime(ts){
+  var d = new Date(Number(ts) || 0);
+  function p2(n){ return (n < 10 ? "0" : "") + n; }
+  return p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+}
+function fmtPrice(v){
+  v = Number(v);
+  if (!isFinite(v) || v <= 0) return "暂缺";
+  if (v >= 10000) return v.toLocaleString("en-US", { maximumFractionDigits: 0 });
+  return v.toFixed(2);
+}
+function fmtPct(v){
+  if (v == null || !isFinite(v)) return "";
+  return (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
+}
+function mktOf(sym){
+  sym = String(sym || "");
+  if (/\.SS$/.test(sym)) return "SH";
+  if (/\.SZ$/.test(sym)) return "SZ";
+  if (/\.HK$/.test(sym) || /^\^HS/.test(sym)) return "HK";
+  if (/-USD$/.test(sym)) return "币";
+  if (/^\^/.test(sym)) return "指";
+  return "US";
+}
+function codeOf(sym, code){
+  if (code) return code;
+  return String(sym || "").replace(/\.(SS|SZ|HK)$/, "").replace(/-USD$/, "");
+}
+
+/* ---------- 样式（照定版稿4，颜色走主题变量） ----------
+   层级（2026-12-04真机修）：动态页必须压在个股详情弹窗之下——wl-modal z70、
+   全屏K线95、指标设置96、画线97。原先照好友页抄的9000把详情整套盖在底下，
+   点卡开了详情也看不见（沙箱只查class没查可见性，假通过）。动态页65、
+   发帖栏/浮钮66、选股67、看图68，全部低于70；价格预警弹窗4000仍在最上。 */
+var CSS = ""
++ ".dt-page{position:fixed;inset:0;background:var(--bg);color:var(--ink);z-index:65;overflow-y:auto;-webkit-overflow-scrolling:touch}"
++ ".dt-wrap{max-width:480px;margin:0 auto;padding:12px 12px 130px}"
++ ".dt-top{display:flex;align-items:center;gap:8px;padding:6px 2px 12px;position:sticky;top:0;background:var(--bg);z-index:5}"
++ ".dt-top>div{min-width:0}"
++ ".dt-back{flex:none;width:44px;height:44px;margin-left:-8px;display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:26px;line-height:1;background:none;border:none;cursor:pointer}"
++ ".dt-title{font-size:19px;font-weight:700}"
++ ".dt-sub{color:var(--muted);font-size:12px}"
++ ".dt-post{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}"
++ ".dt-ph{display:flex;align-items:center;gap:9px}"
++ ".dt-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff;flex:none;position:relative;overflow:hidden}"
++ ".dt-av img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}"
++ ".dt-av img.qq{object-position:50% 0}"
++ ".dt-av img.ph{object-position:50% 50%}"
++ ".dt-ph>div{min-width:0}"
++ ".dt-nm{font-weight:700;font-size:15px;display:inline-block;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}"
++ ".dt-vip{background:#f3d9a4;color:#6b4e12;font-size:11px;border-radius:9px;padding:1px 7px;margin-left:5px;font-weight:700}"
++ ".dt-vip.off{background:var(--chip,#22345c);color:var(--muted)}"
++ ".dt-tm{color:var(--muted);font-size:12px;margin-top:2px}"
++ ".dt-rd{margin-left:auto;color:var(--muted);font-size:12px;flex:none}"
++ ".dt-del{margin-left:8px;background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;flex:none;padding:6px 2px}"
++ ".dt-tx{line-height:1.55;margin:9px 0 10px;white-space:pre-wrap;word-break:break-word}"
++ ".dt-imgs{display:grid;gap:4px;margin:0 0 10px;max-width:270px}"
++ ".dt-imgs.n1{grid-template-columns:1fr;max-width:200px}"
++ ".dt-imgs.n2,.dt-imgs.n3,.dt-imgs.n4{grid-template-columns:1fr 1fr}"
++ ".dt-imgs.n5,.dt-imgs.n6,.dt-imgs.n7,.dt-imgs.n8,.dt-imgs.n9{grid-template-columns:1fr 1fr 1fr}"
++ ".dt-imgs button{border:none;padding:0;background:var(--panel2,var(--panel));border-radius:6px;overflow:hidden;cursor:pointer;display:block;aspect-ratio:1/1}"
++ ".dt-imgs.n1 button{aspect-ratio:4/3}"
++ ".dt-imgs img{width:100%;height:100%;object-fit:cover;display:block}"
++ ".dt-card{display:block;width:100%;text-align:left;background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit}"
++ ".dt-card:active{border-color:#5aa2ff}"
++ ".dt-card .r1{display:flex;align-items:baseline;gap:8px}"
++ ".dt-mkt{color:#5aa2ff;font-weight:700;font-size:13px}"
++ '[data-theme="light"] .dt-mkt{color:#1a5fb4}'
++ ".dt-sn{font-weight:700;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
++ ".dt-code{color:var(--muted);font-size:12px}"
++ ".dt-chg{margin-left:auto;font-weight:700;font-size:16px}"
++ ".dt-up{color:var(--up,#f2495c)}.dt-dn{color:var(--down,#22b573)}"
++ 'html[data-theme="light"]:not([data-colormode="us"]) .dt-dn{color:#078051}'
++ ".dt-pr{display:flex;gap:14px;margin-top:7px;font-size:13px;color:var(--muted);flex-wrap:wrap}"
++ ".dt-pr b{color:var(--ink);font-size:14px}"
++ ".dt-act{display:flex;gap:6px;margin-top:10px;border-top:1px solid var(--line);padding-top:9px}"
++ ".dt-act button{flex:1;background:none;border:none;color:var(--muted);font-size:14px;padding:8px 0;cursor:pointer}"
++ ".dt-act button.on{color:var(--up,#f2495c)}"
++ ".dt-cmts{margin-top:10px;border-top:1px solid var(--line);padding-top:9px}"
++ ".dt-cmt{font-size:13px;line-height:1.5;margin-bottom:6px;word-break:break-word}"
++ ".dt-cmtdel{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:6px 2px;margin-left:8px}"
++ ".dt-cmt b{font-weight:700}"
++ ".dt-cmt .ct{color:var(--muted);font-size:11px;margin-left:6px}"
++ ".dt-cmtrow{display:flex;gap:8px;margin-top:8px;align-items:center}"
++ ".dt-cmtrow input{flex:1;min-width:0;background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:18px;padding:8px 12px;color:var(--ink);font-size:16px}"
++ ".dt-cmtrow button{background:#2563eb;color:#fff;border:none;border-radius:18px;padding:8px 14px;font-size:14px;cursor:pointer;flex:none}"
++ ".dt-cmtrow button.tool{background:var(--chip,#22345c);color:var(--ink);border-radius:50%;width:44px;height:44px;padding:0;font-size:16px;display:flex;align-items:center;justify-content:center}"
++ ".dt-cntrow{text-align:right;color:var(--muted);font-size:11px;margin-top:4px}"
++ ".dt-cntrow[hidden]{display:none}"
++ ".dt-cntrow.over{color:#f2495c;font-weight:700}"
++ ".dt-cmtimg{width:140px;height:140px;object-fit:cover;border-radius:8px;display:block;margin-top:5px;cursor:pointer;background:var(--panel2,var(--panel))}"
++ ".dt-cmtpre{display:flex;align-items:center;gap:8px;margin-top:8px}"
++ ".dt-cmtpre[hidden]{display:none}"
++ ".dt-cmtpre .pw{position:relative;width:52px;height:52px;border-radius:8px;overflow:hidden;flex:none}"
++ ".dt-cmtpre .pw img{width:100%;height:100%;object-fit:cover;display:block}"
++ ".dt-cmtpre .x{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.65);color:#fff;font-size:12px;line-height:1;cursor:pointer}"
++ ".dt-cmtpre .pt{color:var(--muted);font-size:12px}"
++ ".dt-emojis{display:flex;flex-wrap:wrap;gap:2px;margin-top:8px;background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:10px;padding:6px}"
++ ".dt-emojis[hidden]{display:none}"
++ ".dt-emojis button{background:none;border:none;font-size:22px;padding:4px;cursor:pointer;line-height:1.2}"
++ ".dt-empty{color:var(--muted);font-size:14px;text-align:center;padding:36px 0}"
++ ".dt-more{display:block;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:11px;font-size:14px;cursor:pointer;margin-bottom:12px}"
++ ".dt-fab{position:fixed;right:16px;bottom:106px;width:52px;height:52px;border-radius:50%;background:#2563eb;color:#fff;border:none;font-size:24px;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer;z-index:66;opacity:.92;transition:opacity .25s,transform .25s}"
++ ".dt-fab.hide{opacity:0;transform:translateY(18px);pointer-events:none}"
++ ".dt-pubbar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:8px 12px calc(10px + env(safe-area-inset-bottom));z-index:66}"
++ ".dt-pubbar .in{max-width:480px;margin:0 auto}"
++ ".dt-pubbar .row{display:flex;gap:8px;align-items:center}"
++ ".dt-pubbar input[type=text]{flex:1;background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:20px;padding:9px 14px;color:var(--ink);font-size:16px;min-width:0}"
++ ".dt-pubbar .stk{background:var(--chip,#22345c);color:var(--ink);border:none;border-radius:20px;padding:9px 13px;font-size:13px;cursor:pointer;white-space:nowrap}"
++ ".dt-pubbar .stk.has{background:#2563eb;color:#fff}"
++ ".dt-pubbar .pic{background:var(--chip,#22345c);color:var(--ink);border:none;border-radius:50%;width:38px;height:38px;font-size:17px;cursor:pointer;flex:none}"
++ ".dt-pubbar .go2{background:#2563eb;color:#fff;border:none;border-radius:20px;padding:9px 16px;font-size:14px;cursor:pointer;white-space:nowrap;flex:none}"
++ ".dt-pubbar .go2:disabled{opacity:.55}"
++ ".dt-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}"
++ ".dt-thumbs[hidden]{display:none}"
++ ".dt-thumb{position:relative;width:58px;height:58px;border-radius:10px;overflow:hidden;flex:none;background:var(--panel2,var(--panel))}"
++ ".dt-thumb img{width:100%;height:100%;object-fit:cover;display:block}"
++ ".dt-thumb .x{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:none;background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:1;cursor:pointer}"
++ ".dt-thumb.add{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:24px;border:1px dashed var(--line);cursor:pointer;background:none}"
++ ".dt-tcnt{color:var(--muted);font-size:12px;align-self:center}"
++ ".dt-picker{position:fixed;inset:0;z-index:67;background:var(--bg);color:var(--ink);display:none;flex-direction:column}"
++ ".dt-picker.open{display:flex}"
++ ".dt-picker-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}"
++ ".dt-picker-body{flex:1 1 auto;overflow:auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}"
++ ".dt-search{display:flex;gap:8px;margin-bottom:10px}"
++ ".dt-search input{flex:1 1 auto;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:9px 10px;font-size:14px}"
++ ".dt-search button{background:#2563eb;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-size:14px;cursor:pointer;flex:none}"
++ ".dt-sec{font-size:12px;color:var(--muted);margin:12px 2px 6px}"
++ ".dt-row{display:flex;align-items:center;gap:8px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:9px 10px;margin-bottom:6px;text-align:left;cursor:pointer}"
++ ".dt-row b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
++ ".dt-row small{color:var(--muted);font-size:11px;margin-left:auto;white-space:nowrap}"
++ ".dt-viewer{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:68;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}"
++ ".dt-viewer[hidden]{display:none}"
++ ".dt-viewer img{width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}"
++ ".dt-viewer .vx{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer}"
++ ".dt-viewer .vcnt{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);color:#cfe0f7;font-size:13px}"
+/* 红点+「与我相关」(2026-12-04):顶栏💬红点、页内入口徽章、消息列表、跳帖高亮 */
++ "#btn-dongtai .reddot{position:absolute;top:9px;right:8px;width:8px;height:8px;border-radius:50%;background:#ff3b30;border:1px solid #fff}"
++ ".dt-nbtn{margin-left:auto;background:var(--chip,#22345c);color:var(--ink);border:none;border-radius:16px;padding:7px 12px;font-size:13px;cursor:pointer;position:relative;flex:none}"
++ ".dt-nbadge{position:absolute;top:-5px;right:-5px;background:#e02e24;color:#fff;border-radius:999px;font-size:10px;font-weight:800;padding:0 5px;line-height:1.6}"
++ ".dt-nbadge[hidden]{display:none}"
++ ".dt-notifs{position:fixed;inset:0;z-index:67;background:var(--bg);color:var(--ink);display:none;flex-direction:column}"
++ ".dt-notifs.open{display:flex}"
++ ".dt-notifs-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}"
++ ".dt-notifs-body{flex:1 1 auto;overflow:auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}"
++ ".dt-nitem{display:flex;gap:10px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px 12px;margin-bottom:8px;cursor:pointer;font:inherit}"
++ ".dt-nitem .nm{font-weight:700;font-size:14px}"
++ ".dt-nitem .act{font-size:13px;color:var(--muted)}"
++ ".dt-nitem .snip{font-size:13px;margin-top:3px;word-break:break-word}"
++ ".dt-nitem .pref{font-size:12px;color:var(--muted);margin-top:3px;word-break:break-word}"
++ ".dt-nitem .tm{color:var(--muted);font-size:11px;margin-top:2px}"
++ ".dt-nitem .new{flex:none;width:8px;height:8px;border-radius:50%;background:#ff3b30;margin-top:6px}"
++ ".dt-nitem .new.off{background:transparent}"
++ ".dt-flash{outline:2px solid #5aa2ff;outline-offset:2px}"
+/* 二次确认弹窗(2026-12-04):删帖/删评论先确认,✕或点空白关(=取消) */
++ ".dt-cfm{position:fixed;inset:0;z-index:69;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px}"
++ ".dt-cfm[hidden]{display:none}"
++ ".dt-cfm-box{width:100%;max-width:320px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 16px 14px;position:relative;color:var(--ink)}"
++ ".dt-cfm-msg{font-size:15px;line-height:1.6;text-align:center;margin:6px 10px 16px}"
++ ".dt-cfm-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:none;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}"
++ ".dt-cfm-btns{display:flex;gap:10px}"
++ ".dt-cfm-btns button{flex:1;padding:11px 0;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px;cursor:pointer;font:inherit}"
++ ".dt-cfm-btns .go{background:#d92d20;border-color:#d92d20;color:#fff;font-weight:700}"
++ ".dt-cfm-btns .gob{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:700}"
+/* 全屏编辑页(2026-12-04用户令,照微信):点发帖栏/＋浮钮进,大文本框+九宫格+选股,顶部取消/发表;z66低于选股67/看图68 */
++ ".dt-editor{position:fixed;inset:0;z-index:66;background:var(--bg);color:var(--ink);display:none;flex-direction:column}"
++ ".dt-editor.open{display:flex}"
++ ".dt-ed-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}"
++ ".dt-ed-cancel{background:none;border:none;color:var(--ink);font-size:15px;cursor:pointer;padding:6px 4px;flex:none}"
++ ".dt-ed-title{font-weight:700;font-size:16px}"
++ ".dt-ed-drafts{margin-left:auto;background:var(--chip,#22345c);color:var(--ink);border:none;border-radius:16px;padding:7px 12px;font-size:13px;cursor:pointer;flex:none}"
++ ".dt-ed-go{background:#2563eb;color:#fff;border:none;border-radius:18px;padding:8px 18px;font-size:14px;cursor:pointer;flex:none;font-weight:700}"
++ ".dt-ed-go:disabled{opacity:.55}"
++ ".dt-ed-body{flex:1 1 auto;overflow:auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}"
++ ".dt-ed-in{width:100%;box-sizing:border-box;min-height:180px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:16px;line-height:1.6;padding:12px;resize:vertical;font:inherit}"
++ ".dt-ed-row{display:flex;gap:8px;align-items:center;margin-top:12px}"
++ ".dt-ed-row .stk{background:var(--chip,#22345c);color:var(--ink);border:none;border-radius:20px;padding:9px 13px;font-size:13px;cursor:pointer;white-space:nowrap}"
++ ".dt-ed-row .stk.has{background:#2563eb;color:#fff}"
++ ".dt-ed-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px;max-width:320px}"
++ ".dt-ed-grid .cell{position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:var(--panel2,var(--panel))}"
++ ".dt-ed-grid .cell img{width:100%;height:100%;object-fit:cover;display:block}"
++ ".dt-ed-grid .cell .x{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:none;background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:1;cursor:pointer}"
++ ".dt-ed-grid .add{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:28px;border:1px dashed var(--line);cursor:pointer;background:none;border-radius:8px;aspect-ratio:1/1}"
+/* 草稿箱(2026-12-04用户令):存本机,列表点开继续编辑/删除,发表后自动清该草稿;z67同选股层 */
++ ".dt-drafts{position:fixed;inset:0;z-index:67;background:var(--bg);color:var(--ink);display:none;flex-direction:column}"
++ ".dt-drafts.open{display:flex}"
++ ".dt-drafts-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}"
++ ".dt-drafts-body{flex:1 1 auto;overflow:auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}"
++ ".dt-ditem{display:flex;gap:10px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px 12px;margin-bottom:8px;cursor:pointer;font:inherit;align-items:flex-start}"
++ ".dt-ditem .tx{flex:1;min-width:0;font-size:14px;line-height:1.5;word-break:break-word}"
++ ".dt-ditem .meta{color:var(--muted);font-size:12px;margin-top:4px}"
++ ".dt-ditem .th{width:52px;height:52px;border-radius:8px;object-fit:cover;flex:none;background:var(--panel2,var(--panel))}"
++ ".dt-ddel{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;flex:none;padding:8px}";
+function injectCSS(){
+  if ($("dt-v1-css")) return;
+  var st = document.createElement("style");
+  st.id = "dt-v1-css";
+  st.textContent = CSS;
+  document.head.appendChild(st);
+}
+
+/* ---------- 状态 ---------- */
+var posts = []; /* 当前列表（服务端顺序，最新在前） */
+var quoteCache = {}; /* sym -> {price} | null（null=拉不到） */
+var imgCache = {}; /* imageId -> data URL */
+var viewedSet = {}; /* 本次打开已上报阅读数的帖子 id */
+var commentsOpen = {}; /* postId -> true 评论区展开 */
+var pickStock = null; /* {sym,name,code,price} 发帖带卡 */
+var pickImgs = []; /* 压缩后的 data URL 数组（最多9） */
+var cmtImg = {}; /* postId -> 待发评论图 data URL（一帖评论一次一张） */
+var cmtImgCache = {}; /* commentId -> 评论图 data URL（按需拉，省流量） */
+var CMT_EMOJIS = ["😀","😂","🤣","😊","😍","😘","😎","🤔","😅","😭","😱","🥳","👍","👎","👏","🙏","💪","🔥","❤️","💔","🎉","🚀","📈","📉","💰","💎","🦅","🐂","🐻","🍺","☕","🌙","⭐","✅","❌","❓","💯","🙌","😴","🤝"];
+var publishing = false;
+var editingDraftId = null; /* 正在编辑的草稿 id（发表成功后自动清该草稿） */
+var DRAFT_LS = "hongying-dt-drafts-v1"; /* 草稿箱存本机: [{id,ts,body,stock,imgs}] */
+var lastId = 0; /* 加载更多游标 */
+var dtUnread = 0; /* 与我相关未读数(红点) */
+var dtNotifsCache = null; /* 「与我相关」列表缓存(进页时拉,带未读标记) */
+
+function authorOf(p){
+var a = p.author || {};
+return {
+acct: a.acct!= null? a.acct: p.acct,
+name: a.name || ("账号" + p.acct),
+growth: a.growth || 0, vipUntil: a.vipUntil || 0,
+avatar: a.avatar || "", avatarMode: a.avatarMode || "", avatarImg: a.avatarImg || "",
+qqImg: a.qqImg || "", gender: a.gender || "", avatarPreset: a.avatarPreset
+};
+}
+function quoteOf(sym){
+if (!sym) return null;
+if (sym in quoteCache) return quoteCache[sym];
+var w = W();
+if (w && w.snap){ var s = w.snap()[sym]; if (s && s.ok && s.price > 0){ quoteCache[sym] = { price: s.price}; return quoteCache[sym];}}
+return undefined; /* 未拉 */
+}
+function fetchQuotes(){
+var w = W();
+if (!w ||!w.fetchQuote) return;
+var syms = {};
+posts.forEach(function(p){ if (p.sym &&!(p.sym in quoteCache)) syms[p.sym] = true;});
+Object.keys(syms).forEach(function(sym){
+quoteCache[sym] = undefined;
+w.fetchQuote(sym).then(function(q){
+quoteCache[sym] = (q && q.price > 0)? { price: q.price}: null;
+renderFeed();
+}).catch(function(){ quoteCache[sym] = null; renderFeed();});
+});
+}
+function loadImages(){
+var need = [];
+posts.forEach(function(p){ (p.imageIds || []).forEach(function(id){ if (!(id in imgCache)) need.push(id);});});
+need.slice(0, 27).forEach(function(id){
+imgCache[id] = "";
+api("/api/post-image?id=" + id).then(function(r){
+imgCache[id] = (r && r.ok && r.data)? r.data: "";
+var els = document.querySelectorAll('img[data-dtimg="' + id + '"]');
+els.forEach(function(el){ if (imgCache[id]) el.src = imgCache[id];});
+});
+});
+}
+function reportViews(){
+var ids = [];
+posts.forEach(function(p){ if (!viewedSet[p.id]){ viewedSet[p.id] = true; ids.push(p.id);}});
+if (ids.length) api("/api/posts/view", { method: "POST", body: { ids: ids}});
+}
+
+/* ---------- 帖子渲染（照定版稿4） ---------- */
+function cardHTML(p){
+if (!p.sym) return "";
+var q = quoteOf(p.sym);
+var cur = (q && q.price > 0)? q.price: null;
+var chg = (cur!= null && p.postPrice > 0)? (cur / p.postPrice - 1) * 100: null;
+var chgCls = chg == null? "": (chg >= 0? "dt-up": "dt-dn");
+var chgTxt = chg == null? (q === undefined? "…": ""): fmtPct(chg);
+return '<button class="dt-card" data-dtcard="' + esc(p.sym) + '">'
++ '<div class="r1"><span class="dt-mkt">' + esc(mktOf(p.sym)) + '</span>'
++ '<span class="dt-sn">' + esc(p.symName || p.sym) + '</span>'
++ '<span class="dt-code">' + esc(codeOf(p.sym, p.symCode)) + '</span>'
++ '<span class="dt-chg ' + chgCls + '">' + chgTxt + '</span></div>'
++ '<div class="dt-pr"><span>发帖时 <b>' + fmtPrice(p.postPrice) + '</b></span>'
++ '<span>目前 <b>' + (cur!= null? fmtPrice(cur): (q === undefined? "…": "暂缺")) + '</b></span>'
++ '<span>发帖以来 <b class="' + chgCls + '">' + (chg == null? "—": fmtPct(chg)) + '</b></span></div>'
++ '</button>';
+}
+function imgsHTML(p){
+var ids = p.imageIds || [];
+if (!ids.length) return "";
+var n = Math.min(ids.length, 9);
+var btns = ids.slice(0, 9).map(function(id, i){
+var src = imgCache[id] || "";
+return '<button data-dtview="' + p.id + '" data-dtidx="' + i + '"><img data-dtimg="' + id + '"' + (src? ' src="' + src + '"': "") + ' alt=""></button>';
+}).join("");
+return '<div class="dt-imgs n' + n + '">' + btns + '</div>';
+}
+function postHTML(p){
+var a = authorOf(p);
+var mine = String(p.acct) === String(myAcct());
+var canDel = mine || !!p.canDelete; /* 创世勋章可删任何帖（服务端 canDelete 标记） */
+return '<div class="dt-post" data-dtpost="' + p.id + '">'
++ '<div class="dt-ph">' + avHTML(a)
++ '<div><span class="dt-nm">' + esc(a.name) + '</span>' + vipBadgeHTML(a)
++ '<div class="dt-tm">' + fmtTime(p.createdAt) + '</div></div>'
++ '<span class="dt-rd">阅读 ' + (p.views || 0) + '</span>'
++ (canDel? '<button class="dt-del" data-dtdel="' + p.id + '">删除</button>': "")
++ '</div>'
++ (p.body? '<div class="dt-tx">' + esc(p.body) + '</div>': "")
++ imgsHTML(p)
++ cardHTML(p)
++ '<div class="dt-act">'
++ '<button data-dtshare="' + p.id + '">↗ 分享</button>'
++ '<button data-dtcmt="' + p.id + '">💬 ' + (p.commentCount || 0) + '</button>'
++ '<button data-dtlike="' + p.id + '"' + (p.liked? ' class="on"': "") + '>' + (p.liked? "♥": "♡") + " " + (p.likes || 0) + '</button>'
++ '</div>'
++ '<div class="dt-cmts" id="dt-cmts-' + p.id + '"' + (commentsOpen[p.id]? "": " hidden") + '></div>'
++ '</div>';
+}
+function renderFeed(){
+var box = $("dt-feed");
+if (!box) return;
+if (!posts.length){
+box.innerHTML = '<div class="dt-empty">暂无动态，发第一条吧</div>';
+return;
+}
+box.innerHTML = posts.map(postHTML).join("")
++ '<button class="dt-more" id="dt-more">加载更多</button>';
+bindFeed();
+}
+function bindFeed(){
+var box = $("dt-feed");
+if (!box) return;
+box.querySelectorAll("[data-dtcard]").forEach(function(b){
+b.addEventListener("click", function(){ openStock(b.getAttribute("data-dtcard"));});
+});
+box.querySelectorAll("[data-dtlike]").forEach(function(b){
+b.addEventListener("click", function(){ toggleLike(Number(b.getAttribute("data-dtlike")), b);});
+});
+box.querySelectorAll("[data-dtcmt]").forEach(function(b){
+b.addEventListener("click", function(){ toggleComments(Number(b.getAttribute("data-dtcmt")));});
+});
+box.querySelectorAll("[data-dtshare]").forEach(function(b){
+b.addEventListener("click", function(){ sharePost(Number(b.getAttribute("data-dtshare")));});
+});
+box.querySelectorAll("[data-dtdel]").forEach(function(b){
+b.addEventListener("click", function(){ deletePost(Number(b.getAttribute("data-dtdel")));});
+});
+box.querySelectorAll("[data-dtview]").forEach(function(b){
+b.addEventListener("click", function(){ openViewer(Number(b.getAttribute("data-dtview")), Number(b.getAttribute("data-dtidx")) || 0);});
+});
+var more = $("dt-more");
+if (more) more.addEventListener("click", loadMore);
+posts.forEach(function(p){ if (commentsOpen[p.id]) renderComments(p.id);});
+}
+function findPost(id){ for (var i = 0; i < posts.length; i++) if (posts[i].id === id) return posts[i]; return null;}
+
+/* ---------- 点卡进个股详情全屏页 ---------- */
+function safeFind(w, sym){
+if (!w ||!w.find ||!sym) return null;
+try{ return w.find(sym)? sym: null;}catch(e){ return null;}
+}
+/* 帖子里的代码可能缺后缀/大小写不一（600993 vs 600993.SS、BTC vs BTC-USD）：
+   先原样查名单，查不到按名单搜索的候选规则逐个试，命中哪个开哪个 */
+function findInList(w, sym){
+var hit = safeFind(w, sym);
+if (hit) return hit;
+if (w && w.candidateSymbols){
+var cands = [];
+try{ cands = w.candidateSymbols(sym) || [];}catch(e){}
+for (var i = 0; i < cands.length; i++){
+hit = safeFind(w, cands[i]);
+if (hit) return hit;
+}
+}
+return null;
+}
+/* 打开详情期间把动态页从返回栈摘掉：统一返回（__hongyingBack）先弹返回栈，
+   不摘的话按返回会先关动态页、详情还开着；摘掉后返回按详情自己的层序逐层关
+   （全屏K线→指标设置→画线→详情），详情关了再把动态页放回栈里 */
+var stockObs = null;
+var prevModule = null;
+function unwatchStockModal(){ if (stockObs){ stockObs.disconnect(); stockObs = null;}}
+function restoreModule(){
+if (prevModule && prevModule !== "watch" && typeof window.showTab === "function"){
+try{ window.showTab(prevModule);}catch(e){}
+}
+prevModule = null;
+}
+function watchStockModal(){
+var m = $("wl-modal");
+if (!m) return;
+unwatchStockModal();
+stockObs = new MutationObserver(function(){
+if (!m.classList.contains("open")){
+unwatchStockModal();
+restoreModule();
+var pg = $("hy-dt-page");
+if (pg &&!pg.hidden) backPush(closePage);
+}
+});
+stockObs.observe(m, { attributes: true, attributeFilter: ["class"]});
+}
+function openDetail(w, sym){
+/* 详情弹窗在观察名单分区里，停在别的栏目时分区是隐藏的（display:none），
+   弹窗开在隐藏分区里永远看不见（2026-12-04真机根因之二）：先切到名单页再开，
+   照悬浮窗点股票 __hyOpenStock 的同款做法；动态页是全屏盖层，切栏目看不见，
+   关详情后切回原栏目 */
+prevModule = (typeof window.curModule === "string" && window.curModule)? window.curModule: null;
+if (prevModule !== "watch" && typeof window.showTab === "function"){
+try{ window.showTab("watch");}catch(e){}
+}
+w.openModal(sym);
+var m = $("wl-modal");
+if (m && m.classList.contains("open")){
+backRemove(closePage);
+watchStockModal();
+}else{
+restoreModule();
+}
+}
+function openStock(sym){
+var w = W();
+if (!w ||!sym) return;
+ensureWL();
+var hit = findInList(w, sym);
+if (hit){ openDetail(w, hit); return;}
+/* 不在名单里：先按名单搜索的同款流程验证并加到自选区，再打开详情 */
+toast("正在打开…");
+w.resolveSymbol(sym).then(function(res){
+if (!res){ toast("拉不到这个股票的数据"); return;}
+var hit2 = findInList(w, res.symbol);
+if (!hit2){
+var st = null;
+try{ st = w.state();}catch(e){}
+if (st && Array.isArray(st.watch)){
+st.watch.push({ sym: res.symbol, code: codeOf(res.symbol), name: res.name, unit: res.unit, low: null, high: null});
+if (w.saveState) w.saveState();
+if (w.render) w.render();
+hit2 = res.symbol;
+}
+}
+if (hit2) openDetail(w, hit2);
+else toast("拉不到这个股票的数据");
+}).catch(function(){ toast("拉不到这个股票的数据");});
+}
+
+/* ---------- 点赞/评论/分享/删除 ---------- */
+function toggleLike(id, btn){
+var p = findPost(id); if (!p) return;
+api("/api/posts/like", { method: "POST", body: { id: id}}).then(function(r){
+if (!r ||!r.ok){ toast((r && r.error) || "点赞失败"); return;}
+p.liked =!!r.liked; p.likes = r.likes;
+if (btn){ btn.className = p.liked? "on": ""; btn.textContent = (p.liked? "♥ ": "♡ ") + p.likes;}
+});
+}
+function toggleComments(id){
+var el = $("dt-cmts-" + id);
+if (!el) return;
+commentsOpen[id] =!commentsOpen[id];
+el.hidden =!commentsOpen[id];
+if (commentsOpen[id]) loadComments(id);
+}
+function loadComments(id){
+var el = $("dt-cmts-" + id);
+if (el) el.innerHTML = '<div class="dt-cmt">加载中…</div>';
+api("/api/posts/comments?postId=" + id).then(function(r){
+if (!r ||!r.ok){ if (el) el.innerHTML = '<div class="dt-cmt">评论没拉到</div>'; return;}
+renderComments(id, r.list || []);
+loadCommentImages(r.list || []);
+});
+}
+/* 评论图按需拉（列表只带 imageId，不整包下发，省流量） */
+function loadCommentImages(list){
+(list || []).forEach(function(c){
+if (!c.imageId || (c.imageId in cmtImgCache)) return;
+cmtImgCache[c.imageId] = "";
+api("/api/posts/comment-image?id=" + c.imageId).then(function(r){
+cmtImgCache[c.imageId] = (r && r.ok && r.data)? r.data: "";
+var els = document.querySelectorAll('img[data-dtcmtimg="' + c.imageId + '"]');
+els.forEach(function(el){ if (cmtImgCache[c.imageId]) el.src = cmtImgCache[c.imageId];});
+});
+});
+}
+function openCommentImage(cid){
+var src = cmtImgCache[cid];
+if (src){ openViewerList([src], 0); return;}
+api("/api/posts/comment-image?id=" + cid).then(function(r){
+if (r && r.ok && r.data){ cmtImgCache[cid] = r.data; openViewerList([r.data], 0);}
+else toast("图片没拉到");
+});
+}
+function renderComments(id, list){
+var el = $("dt-cmts-" + id);
+if (!el) return;
+/* 选图/删图会重渲染评论区，先留住已打的字，别清掉 */
+var oldInp = $("dt-cmtin-" + id);
+var keepVal = oldInp? oldInp.value: "";
+var rows = (list || []).map(function(c){
+var img = c.imageId? '<img class="dt-cmtimg" data-dtcmtimg="' + c.imageId + '" data-dtcmtview="' + c.imageId + '"' + (cmtImgCache[c.imageId]? ' src="' + cmtImgCache[c.imageId] + '"': "") + ' alt="">': "";
+return '<div class="dt-cmt"><b>' + esc(c.name) + '</b><span class="ct">' + fmtTime(c.createdAt) + '</span>' + (c.canDelete? '<button class="dt-cmtdel" data-dtcmtdel="' + c.id + '">删除</button>': "") + (c.body? '<div>' + esc(c.body) + '</div>': "") + img + '</div>';
+}).join("");
+var pre = cmtImg[id]? '<div class="dt-cmtpre" id="dt-cmtpre-' + id + '"><span class="pw"><img src="' + cmtImg[id] + '" alt=""><button class="x" data-dtcmtimgx="' + id + '" aria-label="删图">✕</button></span><span class="pt">评论带这张图</span></div>'
+: '<div class="dt-cmtpre" id="dt-cmtpre-' + id + '" hidden></div>';
+el.innerHTML = (rows || '<div class="dt-cmt">暂无评论</div>')
++ '<div class="dt-cmtrow"><button class="tool" data-dtcmtpic="' + id + '" aria-label="评论加图">🖼</button><button class="tool" data-dtcmtmoji="' + id + '" aria-label="表情">😊</button><input type="text" placeholder="写评论…" id="dt-cmtin-' + id + '"><button data-dtcmtsend="' + id + '">发送</button></div>'
++ '<div class="dt-cntrow" id="dt-cmtcnt-' + id + '" hidden></div>'
++ pre
++ '<div class="dt-emojis" id="dt-cmojis-' + id + '" hidden>' + CMT_EMOJIS.map(function(e){ return '<button data-dtmoji="' + e + '">' + e + '</button>';}).join("") + '</div>'
++ '<input type="file" id="dt-cmtfile-' + id + '" accept="image/*" hidden>';
+var btn = el.querySelector("[data-dtcmtsend]");
+var inp = $("dt-cmtin-" + id);
+if (inp && keepVal) inp.value = keepVal;
+bindWxLimit(inp, $("dt-cmtcnt-" + id), CMT_MAX, "评论");
+function send(){
+var body = (inp.value || "").trim();
+var image = cmtImg[id] || "";
+if (!body && !image){ toast("评论不能为空"); return;}
+if (wxCount(body) > CMT_MAX){ toast("评论最多" + CMT_MAX + "字"); return;}
+api("/api/posts/comment", { method: "POST", body: { postId: id, body: body, image: image}}).then(function(r){
+if (!r ||!r.ok){ toast((r && r.error) || "评论失败"); return;}
+if (r.comment && r.comment.imageId && image) cmtImgCache[r.comment.imageId] = image;
+delete cmtImg[id];
+var p = findPost(id); if (p) p.commentCount = r.commentCount;
+renderFeed(); commentsOpen[id] = true;
+var el2 = $("dt-cmts-" + id); if (el2) el2.hidden = false;
+loadComments(id);
+});
+}
+if (btn) btn.addEventListener("click", send);
+if (inp) inp.addEventListener("keydown", function(e){ if (e.key === "Enter") send();});
+var picBtn = el.querySelector("[data-dtcmtpic]");
+if (picBtn) picBtn.addEventListener("click", function(){ var fi = $("dt-cmtfile-" + id); if (fi) fi.click();});
+var cfi = $("dt-cmtfile-" + id);
+if (cfi) cfi.addEventListener("change", function(e){
+var f = (e.target.files || [])[0];
+e.target.value = "";
+if (!f) return;
+compressImage(f).then(function(data){
+if (!data){ toast("图太大了，没加上"); return;}
+cmtImg[id] = data;
+renderComments(id, list);
+});
+});
+var xBtn = el.querySelector("[data-dtcmtimgx]");
+if (xBtn) xBtn.addEventListener("click", function(){ delete cmtImg[id]; renderComments(id, list);});
+var mojiBtn = el.querySelector("[data-dtcmtmoji]");
+var panel = $("dt-cmojis-" + id);
+if (mojiBtn && panel) mojiBtn.addEventListener("click", function(){ panel.hidden = !panel.hidden;});
+el.querySelectorAll("[data-dtmoji]").forEach(function(b){
+b.addEventListener("click", function(){
+if (!inp) return;
+var e2 = b.getAttribute("data-dtmoji");
+var s = (typeof inp.selectionStart === "number")? inp.selectionStart: inp.value.length;
+var en = (typeof inp.selectionEnd === "number")? inp.selectionEnd: s;
+inp.value = inp.value.slice(0, s) + e2 + inp.value.slice(en);
+if (wxUnits(inp.value || "") > CMT_MAX * 2){ inp.value = wxTrim(inp.value || "", CMT_MAX); toast("评论最多" + CMT_MAX + "字"); }
+if (inp.__wxUpd) inp.__wxUpd();
+var pos = Math.min(s + e2.length, inp.value.length);
+inp.focus();
+try{ inp.setSelectionRange(pos, pos);}catch(err){}
+});
+});
+el.querySelectorAll("[data-dtcmtview]").forEach(function(im){
+im.addEventListener("click", function(){ openCommentImage(Number(im.getAttribute("data-dtcmtview")));});
+});
+el.querySelectorAll("[data-dtcmtdel]").forEach(function(b){
+b.addEventListener("click", function(){ deleteComment(id, Number(b.getAttribute("data-dtcmtdel")));});
+});
+}
+function deleteComment(postId, cid){
+dtConfirm("删除这条评论？删了就没了。", function(){
+api("/api/posts/comment-delete", { method: "POST", body: { id: cid}}).then(function(r){
+if (!r ||!r.ok){ toast((r && r.error) || "删除失败"); return;}
+var p = findPost(postId); if (p) p.commentCount = r.commentCount;
+renderFeed(); commentsOpen[postId] = true;
+var el2 = $("dt-cmts-" + postId); if (el2) el2.hidden = false;
+loadComments(postId);
+});
+});
+}
+function sharePost(id){
+var p = findPost(id); if (!p) return;
+var a = authorOf(p);
+var chgTxt = "";
+if (p.sym && p.postPrice > 0){
+var q = quoteOf(p.sym);
+if (q && q.price > 0) chgTxt = "，发帖以来 " + fmtPct((q.price / p.postPrice - 1) * 100);
+}
+var text = "" + a.name + "：" + (p.body || "")
++ (p.sym? "（" + (p.symName || p.sym) + " " + codeOf(p.sym, p.symCode) + "，发帖时 " + fmtPrice(p.postPrice) + chgTxt + "）": "")
++ " 来自红鹰联盟";
+/* 优先安卓系统分享面板（微信/QQ等），复制只作兜底 */
+if (window.AndroidHttp && typeof AndroidHttp.shareText === "function"){
+try{ if (AndroidHttp.shareText(text)) return;}catch(e){}
+}
+if (navigator.share){ navigator.share({ text: text}).catch(function(){}); return;}
+if (navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(function(){ toast("已复制，去粘贴分享吧");}).catch(function(){ toast("复制失败");});
+return;
+}
+toast("这个环境不支持分享");
+}
+function deletePost(id){
+dtConfirm("删除这条帖子？删了就没了。", function(){
+api("/api/posts/delete", { method: "POST", body: { id: id}}).then(function(r){
+if (!r ||!r.ok){ toast((r && r.error) || "删除失败"); return;}
+posts = posts.filter(function(p){ return p.id!== id;});
+renderFeed();
+toast("已删除");
+});
+});
+}
+
+/* ---------- 图片放大（左右滑动切换，无箭头按钮） ---------- */
+var viewerState = null;
+var viewerTouch = null; /* {x,y} 滑动起点 */
+var viewerSuppressClick = 0; /* 滑动切换后抑制紧随的click（防误关） */
+function viewerSwipeStart(x, y){ viewerTouch = { x: x, y: y }; }
+function viewerSwipeEnd(x, y){
+if (!viewerTouch || !viewerState){ viewerTouch = null; return; }
+var dx = x - viewerTouch.x, dy = y - viewerTouch.y;
+viewerTouch = null;
+if (viewerState.srcs.length < 2) return;
+if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
+viewerStep(dx < 0 ? 1 : -1); /* 左滑下一张，右滑上一张 */
+viewerSuppressClick = Date.now();
+}
+function bindViewerSwipe(v){
+v.addEventListener("touchstart", function(e){ var t = e.touches && e.touches[0]; if (t) viewerSwipeStart(t.clientX, t.clientY); }, { passive: true });
+v.addEventListener("touchend", function(e){ var t = e.changedTouches && e.changedTouches[0]; if (t) viewerSwipeEnd(t.clientX, t.clientY); }, { passive: true });
+v.addEventListener("touchcancel", function(){ viewerTouch = null; }, { passive: true });
+v.addEventListener("mousedown", function(e){ viewerSwipeStart(e.clientX, e.clientY); });
+v.addEventListener("mouseup", function(e){ viewerSwipeEnd(e.clientX, e.clientY); });
+}
+function openViewer(postId, idx){
+var p = findPost(postId); if (!p) return;
+var srcs = (p.imageIds || []).map(function(id){ return imgCache[id] || "";}).filter(Boolean);
+if (!srcs.length){ toast("图片还在加载"); return;}
+openViewerList(srcs, idx);
+}
+function openViewerList(srcs, idx){
+if (!srcs || !srcs.length) return;
+viewerState = { srcs: srcs, idx: Math.min(idx || 0, srcs.length - 1)};
+var v = $("dt-viewer");
+if (!v){
+v = document.createElement("div"); v.className = "dt-viewer"; v.id = "dt-viewer";
+v.innerHTML = '<img id="dt-viewer-img" alt="">'
++ '<button class="vx" id="dt-viewer-x" aria-label="关闭">✕</button>'
++ '<div class="vcnt" id="dt-viewer-cnt"></div>';
+document.body.appendChild(v);
+$("dt-viewer-x").addEventListener("click", function(){ if (!backPop()) closeViewer();});
+$("dt-viewer-img").addEventListener("click", function(){ if (Date.now() - viewerSuppressClick < 350) return; if (!backPop()) closeViewer();});
+$("dt-viewer-img").addEventListener("dragstart", function(e){ e.preventDefault(); });
+bindViewerSwipe(v);
+v._swipeBound = true;
+} else if (!v._swipeBound){ bindViewerSwipe(v); v._swipeBound = true; }
+v.hidden = false;
+viewerShow();
+backPush(closeViewer);
+}
+function viewerShow(){
+if (!viewerState) return;
+$("dt-viewer-img").src = viewerState.srcs[viewerState.idx];
+$("dt-viewer-cnt").textContent = (viewerState.idx + 1) + " / " + viewerState.srcs.length;
+}
+function viewerStep(d){
+if (!viewerState) return;
+viewerState.idx = (viewerState.idx + d + viewerState.srcs.length) % viewerState.srcs.length;
+viewerShow();
+}
+function closeViewer(){
+var v = $("dt-viewer");
+if (v) v.hidden = true;
+viewerState = null;
+viewerTouch = null;
+backRemove(closeViewer);
+}
+
+/* ---------- 选股（发帖带卡，照比率图选股页做法） ---------- */
+function openPicker(){
+  var pk = $("dt-picker");
+  if (!pk){
+    pk = document.createElement("div");
+    pk.className = "dt-picker"; pk.id = "dt-picker";
+    pk.innerHTML = '<div class="dt-picker-head"><button class="dt-back" id="dt-picker-back" aria-label="返回">‹</button><b>选一只股票带上</b></div>'
+      + '<div class="dt-picker-body">'
+      + '<div class="dt-search"><input id="dt-picker-q" type="text" placeholder="搜代码 / 名字（美股·A股·港股·加密）" autocomplete="off"><button id="dt-picker-go">搜索</button></div>'
+      + '<div id="dt-picker-result"></div><div id="dt-picker-list"></div></div>';
+    document.body.appendChild(pk);
+    $("dt-picker-back").addEventListener("click", function(){ if (!backPop()) closePicker(); });
+    $("dt-picker-go").addEventListener("click", pickerSearch);
+    $("dt-picker-q").addEventListener("keydown", function(e){ if (e.key === "Enter") pickerSearch(); });
+  }
+  renderPickerList();
+  pk.classList.add("open");
+  backPush(closePicker);
+}
+function closePicker(){
+  var pk = $("dt-picker");
+  if (pk) pk.classList.remove("open");
+  backRemove(closePicker);
+}
+function pickerRow(it, extra){
+  return '<button class="dt-row" data-dtpick="' + esc(it.sym) + '" data-dtname="' + esc(it.name || it.sym) + '"><b>'
+    + esc(mktOf(it.sym)) + " " + esc(it.name || it.sym) + '</b><small>' + esc(codeOf(it.sym, it.code)) + (extra ? " · " + esc(extra) : "") + '</small></button>';
+}
+function renderPickerList(){
+  var box = $("dt-picker-list");
+  if (!box) return;
+  ensureWL();
+  var w = W();
+  var html = "";
+  if (w && w.sections){
+    w.sections().forEach(function(sec){
+      if (!sec.items || !sec.items.length) return;
+      html += '<div class="dt-sec">' + esc(sec.name) + '</div>';
+      html += sec.items.map(function(it){ return pickerRow(it); }).join("");
+    });
+  }
+  box.innerHTML = html || '<div class="dt-sec">名单里还没有股票，上面搜代码选</div>';
+  bindPickerRows(box);
+}
+function pickerSearch(){
+  var q = ($("dt-picker-q").value || "").trim();
+  var box = $("dt-picker-result");
+  if (!q) return;
+  var w = W();
+  if (!w || !w.resolveSymbol){ box.innerHTML = '<div class="dt-sec">现在拉不到数据</div>'; return; }
+  box.innerHTML = '<div class="dt-sec">正在验证 ' + esc(q) + ' …</div>';
+  w.resolveSymbol(q).then(function(res){
+    if (!res){ box.innerHTML = '<div class="dt-sec">拉不到这个代码的数据，检查一下再试</div>'; return; }
+    box.innerHTML = '<div class="dt-sec">搜索结果</div>' + pickerRow({ sym: res.symbol, name: res.name, code: codeOf(res.symbol) });
+    bindPickerRows(box);
+  }).catch(function(){ box.innerHTML = '<div class="dt-sec">拉不到这个代码的数据，检查一下再试</div>'; });
+}
+function bindPickerRows(box){
+  box.querySelectorAll("[data-dtpick]").forEach(function(b){
+    b.addEventListener("click", function(){
+      chooseStock(b.getAttribute("data-dtpick"), b.getAttribute("data-dtname"));
+    });
+  });
+}
+function chooseStock(sym, name){
+  var w = W();
+  toast("正在拉现价…");
+  var done = function(price){
+    if (!(price > 0)){ toast("拉不到现价，换个时间再带卡发"); return; }
+    pickStock = { sym: sym, name: name || sym, code: codeOf(sym), price: price };
+    quoteCache[sym] = { price: price };
+    updatePubbar();
+    closePicker();
+  };
+  var snap = (w && w.snap) ? w.snap()[sym] : null;
+  if (snap && snap.ok && snap.price > 0){ done(snap.price); return; }
+  if (!w || !w.fetchQuote){ toast("拉不到现价，换个时间再带卡发"); return; }
+  w.fetchQuote(sym).then(function(q){ done(q && q.price); }).catch(function(){ done(0); });
+}
+
+/* ---------- 选图压缩（最多9张，压到1080px JPEG，单张控制在约190KB内） ---------- */
+var IMG_MAX_CHARS = 260000;
+function compressImage(file){
+  return new Promise(function(resolve){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      URL.revokeObjectURL(url);
+      var maxSide = 1080;
+      var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      var cw = Math.max(1, Math.round(img.width * scale)), ch = Math.max(1, Math.round(img.height * scale));
+      var canvas = document.createElement("canvas");
+      canvas.width = cw; canvas.height = ch;
+      canvas.getContext("2d").drawImage(img, 0, 0, cw, ch);
+      var q = 0.72, out = canvas.toDataURL("image/jpeg", q);
+      while (out.length > IMG_MAX_CHARS && q > 0.35){ q -= 0.12; out = canvas.toDataURL("image/jpeg", q); }
+      if (out.length > IMG_MAX_CHARS){
+        canvas.width = Math.round(cw / 2); canvas.height = Math.round(ch / 2);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        out = canvas.toDataURL("image/jpeg", 0.6);
+      }
+      resolve(out.length <= IMG_MAX_CHARS ? out : null);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); resolve(null); };
+    img.src = url;
+  });
+}
+function onPickFiles(input){
+  var files = Array.prototype.slice.call(input.files || []);
+  input.value = "";
+  if (!files.length) return;
+  var room = 9 - pickImgs.length;
+  if (room <= 0){ toast("一帖最多9张图"); return; }
+  /* 按选择顺序依次压缩，预览顺序与相册里选的顺序一致 */
+  var chain = Promise.resolve();
+  files.slice(0, room).forEach(function(f){
+    chain = chain.then(function(){
+      return compressImage(f).then(function(data){
+        if (!data){ toast("有张图太大了，没加上"); return; }
+        if (pickImgs.length >= 9){ toast("一帖最多9张图"); return; }
+        pickImgs.push(data);
+        updatePubbar();
+      });
+    });
+  });
+  if (files.length > room) toast("一帖最多9张图");
+}
+function updatePubbar(){
+  var th = $("dt-thumbs"), stk = $("dt-pub-stk");
+  if (stk){
+    stk.textContent = pickStock ? ("＋ " + (pickStock.name || pickStock.sym)) : "＋ 股票";
+    stk.classList.toggle("has", !!pickStock);
+  }
+  syncEditor(); /* 全屏编辑页开着时同步股票钮+九宫格 */
+  if (!th) return;
+  th.hidden = !pickImgs.length;
+  th.innerHTML = pickImgs.map(function(src, i){
+    return '<div class="dt-thumb"><img src="' + src + '" alt=""><button class="x" data-dtrm="' + i + '" aria-label="删图">✕</button></div>';
+  }).join("") + (pickImgs.length < 9 ? '<button class="dt-thumb add" id="dt-thumb-add" aria-label="再加图">＋</button>' : "")
+    + '<span class="dt-tcnt">' + pickImgs.length + " / 9</span>";
+  th.querySelectorAll("[data-dtrm]").forEach(function(b){
+    b.addEventListener("click", function(){ pickImgs.splice(Number(b.getAttribute("data-dtrm")), 1); updatePubbar(); });
+  });
+  var add = $("dt-thumb-add");
+  if (add) add.addEventListener("click", function(){ var fi = $("dt-file"); if (fi) fi.click(); });
+}
+
+/* ---------- 全屏编辑页（2026-12-04用户令，照微信） ----------
+   点底部发帖栏/＋浮钮进：大文本框（多行看全，1500字计数照微信）、图片九宫格
+   （多选9张可删可加）、选股票带卡、顶部取消/发表；边缘滑动返回走返回栈，
+   有内容时二次确认（存草稿/不保存）防误丢。底部发帖栏保留作入口（点输入框进编辑页）。 */
+function editorOpen(){ var e = $("dt-editor"); return !!(e && e.classList.contains("open")); }
+function edText(){ var t = $("dt-ed-in"); return t ? (t.value || "") : ""; }
+function editorHasContent(){ return !!(edText().trim() || pickStock || pickImgs.length); }
+function ensureEditor(){
+  var e = $("dt-editor");
+  if (e) return e;
+  e = document.createElement("div");
+  e.className = "dt-editor"; e.id = "dt-editor";
+  e.innerHTML = '<div class="dt-ed-head"><button class="dt-ed-cancel" id="dt-ed-cancel">取消</button>'
+    + '<span class="dt-ed-title">发动态</span>'
+    + '<button class="dt-ed-drafts" id="dt-ed-drafts">草稿箱</button>'
+    + '<button class="dt-ed-go" id="dt-ed-go">发表</button></div>'
+    + '<div class="dt-ed-body">'
+    + '<textarea class="dt-ed-in" id="dt-ed-in" placeholder="说说你的看法…"></textarea>'
+    + '<div class="dt-cntrow" id="dt-ed-cnt" hidden></div>'
+    + '<div class="dt-ed-row"><button class="stk" id="dt-ed-stk">＋ 股票</button><span class="dt-tcnt" id="dt-ed-tcnt"></span></div>'
+    + '<div class="dt-ed-grid" id="dt-ed-grid"></div>'
+    + '</div>';
+  document.body.appendChild(e);
+  $("dt-ed-cancel").addEventListener("click", function(){ if (!backPop()) editorBack(); });
+  $("dt-ed-go").addEventListener("click", publish);
+  $("dt-ed-drafts").addEventListener("click", openDrafts);
+  $("dt-ed-stk").addEventListener("click", function(){
+    if (pickStock){ pickStock = null; updatePubbar(); toast("已去掉股票卡"); return; }
+    openPicker();
+  });
+  bindWxLimit($("dt-ed-in"), $("dt-ed-cnt"), POST_MAX, "帖子");
+  return e;
+}
+function syncEditor(){
+  var e = $("dt-editor");
+  if (!e) return;
+  var stk = $("dt-ed-stk");
+  if (stk){
+    stk.textContent = pickStock ? ("＋ " + (pickStock.name || pickStock.sym)) : "＋ 股票";
+    stk.classList.toggle("has", !!pickStock);
+  }
+  var tc = $("dt-ed-tcnt");
+  if (tc) tc.textContent = pickImgs.length ? (pickImgs.length + " / 9 张图") : "";
+  var g = $("dt-ed-grid");
+  if (!g) return;
+  g.innerHTML = pickImgs.map(function(src, i){
+    return '<div class="cell"><img src="' + src + '" alt=""><button class="x" data-dtedrm="' + i + '" aria-label="删图">✕</button></div>';
+  }).join("") + (pickImgs.length < 9 ? '<button class="add" id="dt-ed-add" aria-label="加图">＋</button>' : "");
+  g.querySelectorAll("[data-dtedrm]").forEach(function(b){
+    b.addEventListener("click", function(){ pickImgs.splice(Number(b.getAttribute("data-dtedrm")), 1); updatePubbar(); });
+  });
+  var add = $("dt-ed-add");
+  if (add) add.addEventListener("click", function(){ var fi = $("dt-file"); if (fi) fi.click(); });
+  var db = $("dt-ed-drafts");
+  if (db){ var n = loadDrafts().length; db.textContent = "草稿箱" + (n ? "（" + n + "）" : ""); }
+}
+function openEditor(){
+  var e = ensureEditor();
+  var bar = $("dt-pub-in"), ta = $("dt-ed-in");
+  if (ta && bar && !editorOpen()){ ta.value = bar.value || ""; if (ta.__wxUpd) ta.__wxUpd(); }
+  e.classList.add("open");
+  syncEditor();
+  backPush(editorBack);
+  if (ta) setTimeout(function(){ try{ ta.focus(); }catch(err){} }, 60);
+}
+function closeEditor(){
+  var e = $("dt-editor");
+  if (e) e.classList.remove("open");
+  backRemove(editorBack);
+  /* 文本写回底部栏（栏保留作入口，栏上的发帖钮仍能发同一份内容） */
+  var bar = $("dt-pub-in"), ta = $("dt-ed-in");
+  if (bar && ta){ bar.value = ta.value || ""; if (bar.__wxUpd) bar.__wxUpd(); }
+}
+function editorBack(){
+  if (!editorHasContent()){ closeEditor(); return; }
+  backPush(editorBack); /* 确认期间留在栈里，取消确认=继续编辑 */
+  dtConfirm("内容还没发表，要存草稿吗？", function(){
+    if (saveCurrentDraft()){ closeEditor(); toast("已存草稿"); }
+    else toast("草稿存不下，删几张图再存");
+  }, { goText: "存草稿", goCls: "gob", noText: "不保存", onNo: function(){
+    var ta = $("dt-ed-in"); if (ta){ ta.value = ""; if (ta.__wxUpd) ta.__wxUpd(); }
+    pickStock = null; pickImgs = []; editingDraftId = null;
+    updatePubbar(); closeEditor();
+  } });
+}
+
+/* ---------- 草稿箱（2026-12-04用户令）：文字+股票+图片存本机 ----------
+   退出编辑页时可存草稿；列表点开继续编辑/删除（删除二次确认）；发表后自动清该草稿 */
+function loadDrafts(){
+  var a = lsGet(DRAFT_LS, []);
+  return Array.isArray(a) ? a : [];
+}
+function storeDrafts(a){
+  try{ localStorage.setItem(DRAFT_LS, JSON.stringify(a)); return true; }
+  catch(e){ return false; } /* 图片太多超本机容量 */
+}
+function saveCurrentDraft(){
+  var body = edText().trim();
+  if (!body && !pickStock && !pickImgs.length) return false;
+  var a = loadDrafts();
+  var d = { id: editingDraftId || ("d" + Date.now()), ts: Date.now(), body: edText(),
+    stock: pickStock ? { sym: pickStock.sym, name: pickStock.name, code: pickStock.code, price: pickStock.price } : null,
+    imgs: pickImgs.slice() };
+  var i = a.findIndex(function(x){ return x.id === d.id; });
+  if (i >= 0) a[i] = d; else a.unshift(d);
+  if (!storeDrafts(a)) return false;
+  editingDraftId = d.id;
+  return true;
+}
+function deleteDraft(id){
+  storeDrafts(loadDrafts().filter(function(x){ return x.id !== id; }));
+  if (editingDraftId === id) editingDraftId = null;
+}
+function ensureDrafts(){
+  var d = $("dt-drafts");
+  if (d) return d;
+  d = document.createElement("div");
+  d.className = "dt-drafts"; d.id = "dt-drafts";
+  d.innerHTML = '<div class="dt-drafts-head"><button class="dt-back" id="dt-drafts-back" aria-label="返回">‹</button><b>草稿箱</b></div>'
+    + '<div class="dt-drafts-body" id="dt-drafts-body"></div>';
+  document.body.appendChild(d);
+  $("dt-drafts-back").addEventListener("click", function(){ if (!backPop()) closeDrafts(); });
+  return d;
+}
+function openDrafts(){
+  var d = ensureDrafts();
+  renderDrafts();
+  d.classList.add("open");
+  backPush(closeDrafts);
+}
+function closeDrafts(){
+  var d = $("dt-drafts");
+  if (d) d.classList.remove("open");
+  backRemove(closeDrafts);
+}
+function renderDrafts(){
+  var box = $("dt-drafts-body");
+  if (!box) return;
+  var a = loadDrafts();
+  if (!a.length){ box.innerHTML = '<div class="dt-empty">暂无草稿</div>'; return; }
+  box.innerHTML = a.map(function(d){
+    var meta = fmtTime(d.ts) + (d.stock ? " · " + esc(d.stock.name || d.stock.sym) : "") + (d.imgs && d.imgs.length ? " · " + d.imgs.length + "张图" : "");
+    return '<div class="dt-ditem" data-dtdraft="' + esc(d.id) + '">'
+      + (d.imgs && d.imgs[0] ? '<img class="th" src="' + d.imgs[0] + '" alt="">' : "")
+      + '<div class="tx">' + esc((d.body || "").trim() || "（无文字）") + '<div class="meta">' + meta + '</div></div>'
+      + '<button class="dt-ddel" data-dtdel="' + esc(d.id) + '">删除</button></div>';
+  }).join("");
+  box.querySelectorAll("[data-dtdraft]").forEach(function(el){
+    el.addEventListener("click", function(e){
+      if (e.target.closest("[data-dtdel]")) return;
+      openDraft(el.getAttribute("data-dtdraft"));
+    });
+  });
+  box.querySelectorAll("[data-dtdel]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-dtdel");
+      dtConfirm("删除这条草稿？删了就没了。", function(){ deleteDraft(id); renderDrafts(); syncEditor(); });
+    });
+  });
+}
+function openDraft(id){
+  var d = loadDrafts().find(function(x){ return x.id === id; });
+  if (!d) return;
+  editingDraftId = d.id;
+  pickStock = d.stock ? { sym: d.stock.sym, name: d.stock.name, code: d.stock.code, price: d.stock.price } : null;
+  pickImgs = (d.imgs || []).slice(0, 9);
+  closeDrafts();
+  if (!editorOpen()) openEditor();
+  var ta = $("dt-ed-in");
+  if (ta){ ta.value = d.body || ""; if (ta.__wxUpd) ta.__wxUpd(); }
+  updatePubbar();
+}
+
+/* ---------- 发帖 ---------- */
+function publish(){
+  if (publishing) return;
+  if (!myToken()){ toast("登录后才能发帖"); return; }
+  var inp = editorOpen() ? $("dt-ed-in") : $("dt-pub-in");
+  var body = (inp.value || "").trim();
+  if (!body && !pickStock && !pickImgs.length){ toast("写点什么或带只股票再发"); return; }
+  if (wxCount(body) > POST_MAX){ toast("帖子最多" + POST_MAX + "字"); return; }
+  publishing = true;
+  var go = $("dt-pub-go"), ego = $("dt-ed-go");
+  if (go){ go.disabled = true; go.textContent = "发布中…"; }
+  if (ego){ ego.disabled = true; ego.textContent = "发表中…"; }
+  var payload = { body: body, images: pickImgs.slice() };
+  if (pickStock){
+    payload.sym = pickStock.sym; payload.symName = pickStock.name;
+    payload.symCode = pickStock.code; payload.postPrice = pickStock.price;
+  }
+  api("/api/posts", { method: "POST", body: payload }).then(function(r){
+    publishing = false;
+    if (go){ go.disabled = false; go.textContent = "发帖"; }
+    if (ego){ ego.disabled = false; ego.textContent = "发表"; }
+    if (!r || !r.ok){ toast((r && r.error) || "发帖失败"); return; }
+    if (r.post){
+      posts.unshift(r.post);
+      (r.post.imageIds || []).forEach(function(id, i){ if (pickImgs[i]) imgCache[id] = pickImgs[i]; });
+      viewedSet[r.post.id] = true;
+    }
+    inp.value = "";
+    if (inp.__wxUpd) inp.__wxUpd();
+    var bar = $("dt-pub-in"); if (bar && bar !== inp){ bar.value = ""; if (bar.__wxUpd) bar.__wxUpd(); }
+    pickStock = null; pickImgs = [];
+    if (editingDraftId){ deleteDraft(editingDraftId); editingDraftId = null; } /* 发表后自动清该草稿 */
+    updatePubbar();
+    if (editorOpen()) closeEditor();
+    renderFeed();
+    var pg = $("hy-dt-page"); if (pg) pg.scrollTop = 0;
+    toast("已发布");
+  });
+}
+
+/* ---------- 红点+「与我相关」(2026-12-04) ----------
+   服务端已读水位派生:别人赞/评论我的帖、回复我参与的帖算未读;
+   客户端每60秒轻查一次未读数(响应几十字节,后台不查,省流量),
+   点进动态页先拉消息列表(留住未读标记)再标已读消红点,点一条跳到对应帖 */
+function setDot(on){
+  var d = $("dt-dot");
+  if (d) d.hidden = !on;
+  var b = $("dt-nbadge");
+  if (b){
+    b.hidden = !(dtUnread > 0);
+    b.textContent = dtUnread > 99 ? "99+" : String(dtUnread);
+  }
+}
+function checkUnread(){
+  if (!myToken()){ dtUnread = 0; setDot(false); return Promise.resolve(0); }
+  return api("/api/posts/unread").then(function(r){
+    dtUnread = (r && r.ok && typeof r.unread === "number") ? r.unread : 0;
+    setDot(dtUnread > 0);
+    return dtUnread;
+  });
+}
+function markRead(){
+  if (!myToken()) return Promise.resolve();
+  return api("/api/posts/notifs-read", { method: "POST", body: {} }).then(function(){
+    dtUnread = 0; setDot(false);
+  });
+}
+function loadNotifs(){
+  return api("/api/posts/notifs?limit=30").then(function(r){
+    if (r && r.ok){
+      dtNotifsCache = r.list || [];
+      dtUnread = (typeof r.unread === "number") ? r.unread : dtUnread;
+      renderNotifs();
+    }
+    return dtNotifsCache;
+  });
+}
+var DT_ACT = { like: "赞了你的帖子", comment: "评论了你的帖子", reply: "回复了你参与的帖子" };
+function notifHTML(n){
+  var a = authorOf({ author: n.author, acct: n.acct });
+  var snip = n.kind === "like" ? "" : (n.body ? esc(n.body) : "评论了一张图");
+  var pref = "帖：" + (n.symName ? esc(n.symName) + " " : "") + esc(n.postBody || "");
+  return '<button class="dt-nitem" data-dtnotif="' + n.postId + '" data-dtnkind="' + esc(n.kind) + '">'
+    + avHTML(a)
+    + '<span style="flex:1;min-width:0"><span class="nm">' + esc(n.name) + '</span> <span class="act">' + (DT_ACT[n.kind] || "") + '</span>'
+    + (snip ? '<div class="snip">' + snip + '</div>' : "")
+    + '<div class="pref">' + pref + '</div>'
+    + '<div class="tm">' + fmtTime(n.createdAt) + '</div></span>'
+    + '<span class="new' + (n.unread ? "" : " off") + '"></span></button>';
+}
+function renderNotifs(){
+  var box = $("dt-notifs-body");
+  if (!box) return;
+  var list = dtNotifsCache || [];
+  box.innerHTML = li

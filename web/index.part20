@@ -1,0 +1,1240 @@
+ody{font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word;max-height:50dvh;overflow-y:auto}"
++ ".hy58-popcard .acts{margin-top:16px}"
++ ".hy58-popcard .acts button{width:100%;border-radius:12px;padding:11px 0;font-weight:800;font-size:14px;border:none;cursor:pointer;background:#d92d20;color:#fff}"
+/* 后台补强卡 */
++ ".hy58-adm-log{font-size:12px;color:var(--muted);line-height:1.7;max-height:220px;overflow-y:auto}"
++ ".hy58-adm-log b{color:var(--ink)}"
++ ".hy58-adm-ta{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;outline:none;min-height:64px;resize:vertical}"
++ ".adm-inv-row .hy58-inv-ops{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}"
++ ".adm-inv-row .hy58-inv-ops button{margin-left:0}";
+var st = document.createElement("style"); st.id = "hy58-style"; st.textContent = css;
+(document.head || document.documentElement).appendChild(st);
+
+/* ================= 返回栈 + 边缘滑动（第70/71项） ================= */
+var backStack = [];
+window.HY58Back = {
+  push: function(fn){ if (typeof fn === "function" && backStack.indexOf(fn) < 0) backStack.push(fn); },
+  pop: function(){ var fn = backStack.pop(); if (fn){ try{ fn(); }catch(e){} return true; } return false; },
+  remove: function(fn){ var i = backStack.indexOf(fn); if (i >= 0) backStack.splice(i, 1); },
+  size: function(){ return backStack.length; }
+};
+(function(){
+  var sx = 0, sy = 0, edge = 0; /* edge: 1=左边缘 2=右边缘 */
+  document.addEventListener("touchstart", function(e){
+    edge = 0;
+    if (!e.touches || !e.touches[0]) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    if (sx <= 24) edge = 1;
+    else if (sx >= window.innerWidth - 24) edge = 2;
+  }, { passive: true });
+  document.addEventListener("touchend", function(e){
+    if (!edge || !backStack.length) return; /* 栈空不拦截，让系统回桌面 */
+    if (!e.changedTouches || !e.changedTouches[0]) return;
+    var dx = e.changedTouches[0].clientX - sx;
+    var dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dy) > Math.abs(dx)) return;
+    if ((edge === 1 && dx > 60) || (edge === 2 && dx < -60)) window.HY58Back.pop();
+    edge = 0;
+  }, { passive: true });
+})();
+/* v1.0.0.59 滑动返回补注册：改密码页/兑换二选一/兑换二次确认/注册页/注册成功页
+   观察 hidden 变化，开时入栈、关时出栈，边缘滑动与返回键都只退一层 */
+(function(){
+  function watchHidden(id, closeFn){
+    function watch(){
+      var v = $(id); if (!v) return;
+      var mo = new MutationObserver(function(){
+        if (!v.hidden) window.HY58Back.push(closeFn);
+        else window.HY58Back.remove(closeFn);
+      });
+      mo.observe(v, { attributes: true, attributeFilter: ["hidden"] });
+      if (!v.hidden) window.HY58Back.push(closeFn);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
+  }
+  function hideById(id){ var v = $(id); if (v) v.hidden = true; }
+  function backToLogin(){
+    hideById("view-reg"); hideById("view-success");
+    var l = $("view-login"); if (l) l.hidden = false;
+  }
+  watchHidden("pwdView", function(){ hideById("pwdView"); });
+  watchHidden("redeemChoice", function(){ hideById("redeemChoice"); });
+  watchHidden("redeemConfirm", function(){ hideById("redeemConfirm"); });
+  watchHidden("view-reg", backToLogin);
+  watchHidden("view-success", backToLogin);
+})();
+/* v1.0.0.59 iframe 板块（股息测算参数等子页弹窗）边缘滑动：
+   子页内的触摸不冒泡到父页，给每个 iframe 文档补边缘手势，转交父页 __hongyingBack 逐层关 */
+(function(){
+  function attachOne(f){
+    try{
+      var doc = f.contentDocument; if (!doc || doc._hyEdge) return;
+      doc._hyEdge = true;
+      var sx = 0, sy = 0, edge = 0;
+      doc.addEventListener("touchstart", function(e){
+        edge = 0;
+        if (!e.touches || !e.touches[0]) return;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+        var w = f.clientWidth || 360;
+        if (sx <= 24) edge = 1;
+        else if (sx >= w - 24) edge = 2;
+      }, { passive: true });
+      doc.addEventListener("touchend", function(e){
+        if (!edge) return;
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        var dx = e.changedTouches[0].clientX - sx;
+        var dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dy) > Math.abs(dx)) return;
+        if ((edge === 1 && dx > 60) || (edge === 2 && dx < -60)){
+          if (typeof window.__hongyingBack === "function") window.__hongyingBack();
+        }
+        edge = 0;
+      }, { passive: true });
+    }catch(err){}
+  }
+  function attachAll(){
+    var frs = document.querySelectorAll(".modframe");
+    for (var i = 0; i < frs.length; i++) attachOne(frs[i]);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attachAll); else attachAll();
+  setInterval(attachAll, 2000);
+})();
+/* 后台页（#adminView）注册返回栈，修边缘滑动回桌面（第71项） */
+(function(){
+  function closeAdmin(){ var v = $("adminView"); if (v) v.hidden = true; }
+  function watch(){
+    var v = $("adminView"); if (!v) return;
+    var mo = new MutationObserver(function(){
+      if (!v.hidden){ window.HY58Back.push(closeAdmin); injectAdminCards(); }
+      else window.HY58Back.remove(closeAdmin);
+    });
+    mo.observe(v, { attributes: true, attributeFilter: ["hidden"] });
+    if (!v.hidden){ window.HY58Back.push(closeAdmin); }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
+})();
+
+/* 顶栏蓝圈统一（2026-12-04 用户定）：四图标在对应页面时亮、离开去掉、同时只亮一个 */
+function syncTopActive(){
+  var fr = $("hy58-fr-page"), ch = $("hy58-chat-page");
+  var mine = $("page-mine"), lesson = $("page-lesson"), news = $("page-news");
+  var dt = $("hy-dt-page");
+  var id = null;
+  if (dt && !dt.hidden) id = "btn-dongtai";
+  else if ((fr && !fr.hidden) || (ch && !ch.hidden)) id = "btn-friends";
+  else if (mine && !mine.classList.contains("hidden")) id = "icon-medal";
+  else if (lesson && !lesson.classList.contains("hidden")) id = "btn-quiz";
+  else if (news && !news.classList.contains("hidden")) id = "btn-news";
+  ["icon-medal", "btn-news", "btn-friends", "btn-dongtai", "btn-quiz"].forEach(function(x){ var el = $(x); if (el) el.classList.toggle("active", x === id); });
+}
+window.__hySyncTopActive = syncTopActive;
+/* ================= 顶栏改造（topbar-sample2 / 第67/69项） ================= */
+var friendsDot = null;
+function buildTopbar(){
+  var icons = document.querySelector(".topicons");
+  if (!icons) return;
+  /* 头像并入图标容器，与勋章/新闻/好友/动态/答题同槽等距（2026-12-04 用户截图反馈） */
+  var chip = $("user-chip");
+  if (chip && chip.parentNode !== icons) icons.insertBefore(chip, icons.firstChild);
+  /* 勋章图包一层等分槽（img 本身缩不下 44px，包层后与其它图标同宽） */
+  var medal = $("icon-medal");
+  if (medal && medal.parentNode === icons){
+    var mw = document.createElement("span");
+    mw.className = "medalwrap";
+    icons.insertBefore(mw, medal);
+    mw.appendChild(medal);
+  }
+  if ($("btn-news")) return;
+  var quiz = $("btn-quiz");
+  function mkBtn(id, label, title){
+    var b = document.createElement("button");
+    b.className = "topiconbtn"; b.id = id; b.type = "button";
+    b.setAttribute("aria-label", title); b.title = title; b.textContent = label;
+    return b;
+  }
+  var bNews = mkBtn("btn-news", "📰", "行业快讯");
+  var bFriends = mkBtn("btn-friends", "👥", "好友");
+  friendsDot = document.createElement("span");
+  friendsDot.className = "reddot"; friendsDot.hidden = true;
+  bFriends.appendChild(friendsDot);
+  var newsDot = document.createElement("span");
+  newsDot.className = "reddot"; newsDot.id = "news-dot";
+  bNews.appendChild(newsDot);
+  bNews.addEventListener("click", function(){ if (typeof window.__hyNewsOpen === "function") window.__hyNewsOpen(); });
+  bFriends.addEventListener("click", function(){ openFriends(); });
+  if (quiz){ icons.insertBefore(bNews, quiz); icons.insertBefore(bFriends, quiz); }
+  else { icons.appendChild(bNews); icons.appendChild(bFriends); }
+  /* 按钮后建，按当前页面统一补蓝圈 */
+  syncTopActive();
+}
+
+/* ================= 好友（friends-sample + 第81项全员好友） ================= */
+var membersCache = [], unreadByAcct = {}, unreadTotal = 0, frOffline = false; /* 2026-12-04:连不上显示真实空状态,不编造名单 */
+function normMember(u){
+  /* C-M07: 缓存只存原始数据（rawStatus/rawOnline/lastSeen + raw），online/status 仅为拉取时刻快照，render 时由 freshStatusOf 现算 */
+  var _st = statusOf(u);
+  return {
+    acct: String(u.acct != null ? u.acct : (u.account || "")),
+    name: pickName(u), points: Number(u.points) || 0, growth: Number(u.growth) || 0,
+    signature: (typeof u.signature === "string" ? u.signature.trim().slice(0, 30) : ""),
+    vipLevel: (typeof u.vipLevel === "number" ? u.vipLevel : (typeof u.vip_level === "number" ? u.vip_level : (typeof u.vip === "number" ? u.vip : undefined))),
+    vipUntil: u.vipUntil || u.vip_until || 0, online: _st !== "offline", status: _st, lastSeen: lastSeenOf(u),
+    rawStatus: u.status || u.presence || "", rawOnline: (typeof u.online === "boolean" ? u.online : undefined),
+    medals: Array.isArray(u.medals) ? sortMedalsBest(u.medals.map(function(m){
+      if (typeof m === "string") return { id: "", name: m };
+      return { id: m.id || "", name: m.name || m.id || "", img: m.img || "" };
+    }).filter(function(m){ return m.name; })) : [],
+    seeWl: (u.seeWl != null ? !!u.seeWl : (u.watchVisible != null ? !!u.watchVisible : (u.watch_visible != null ? !!u.watch_visible : false))),
+    wl: Array.isArray(u.wl) ? u.wl : (Array.isArray(u.watchlist) ? u.watchlist : []),
+    gender: u.gender, qqImg: u.qqImg || u.charImg || u.qq_img || "", founder: !!u.founder,
+    avatar: u.avatar || "", avatarMode: u.avatarMode || "", avatarImg: u.avatarImg || "", avatarPreset: (typeof u.avatarPreset === "number" ? u.avatarPreset : (typeof u.avatar === "number" ? u.avatar : -1)),
+    activeDays: Number(u.activeDays) || 0, todayOnlineSecs: Number(u.todayOnlineSecs) || 0, onlineSecs: Number(u.onlineSecs) || 0,
+    raw: u
+  };
+}
+function frAvHTML(f){
+  var _fs = freshStatusOf(f);
+  var dot = '<span class="dot ' + (_fs === "background" ? "bg" : (_fs !== "offline" ? "on" : "off")) + '"></span>';
+  var pick = avPickOf(f);
+  var img = pick.src ? '<img' + (pick.qq ? ' class="qq"' : '') + ' src="' + esc(pick.src) + '" alt="" onload="this.parentNode.classList.add(\'hasimg\')" onerror="this.style.display=\'none\'" />' : "";
+  return '<span class="hy58-fav" style="background:' + esc(avBgOf(f, pick)) + '"><span class="hy58-fav-ch">' + esc(String(f.name).charAt(0)) + '</span>' + img + dot + '</span>';
+}
+function renderFriends(filter){
+  var box = $("hy58-friend-list"); if (!box) return;
+  filter = (filter || "").trim();
+  var list = membersCache.filter(function(f){ return !filter || f.acct.indexOf(filter) >= 0 || f.name.indexOf(filter) >= 0; });
+  var cnt = $("hy58-friend-cnt");
+  if (cnt) cnt.textContent = "（" + membersCache.length + "人 · 在线" + membersCache.filter(function(f){ return freshStatusOf(f) !== "offline"; }).length + "）";
+  box.innerHTML = list.length ? list.map(function(f){
+    var un = unreadByAcct[f.acct] || 0;
+    return '<div class="hy58-friend" role="button" tabindex="0" data-acct="' + esc(f.acct) + '">' + frAvHTML(f) +
+      '<span class="meta"><span class="hy58-fname"><span class="hy58-fname-t">' + esc(f.name) + '</span>' + vipHTML(f) + lvIconsHTML(f) + '</span>' +
+      '<span class="hy58-fsub" style="display:block">账号 ' + esc(f.acct) + '</span></span>' +
+      (un ? '<span class="hy58-unreadn">' + un + '</span>' : "") +
+      '<span class="hy58-onl ' + statusCls(f) + '">' + statusText(f) + '</span></div>';
+  }).join("") : '<div class="hy58-empty">' + (filter ? "没找到这个成员" : (frOffline ? "连不上服务器，稍后再试" : "暂无成员")) + '</div>';
+  box.querySelectorAll(".hy58-friend").forEach(function(b){
+    b.addEventListener("click", function(){ openFriendCard(b.dataset.acct); });
+    b.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openFriendCard(b.dataset.acct); } });
+  });
+  box.querySelectorAll("[data-lv-acct]").forEach(function(s){
+    s.addEventListener("click", function(e){
+      e.stopPropagation();
+      var f2 = membersCache.filter(function(x){ return x.acct === s.dataset.lvAcct; })[0];
+      if (f2) openLvPop(f2);
+    });
+  });
+}
+var membersLoadedAt = 0;
+function loadMembers(force){
+  /* 省流量(2026-12-03):members 5 分钟缓存,好友页反复开不重复拉;force=true 强制刷新 */
+  if (!force && membersLoadedAt && Date.now() - membersLoadedAt < 300000 && membersCache.length){
+    renderFriends(($("hy58-fr-q") || {}).value || "");
+    return Promise.resolve();
+  }
+  return api("/api/members").then(function(d){
+    membersLoadedAt = Date.now();
+    var list = (d && (d.members || d.list || d.users)) || null;
+    if (Array.isArray(list)){
+      frOffline = false;
+      membersCache = list.map(normMember);
+    } else {
+      frOffline = true;
+      membersCache = [];
+    }
+    renderFriends(($("hy58-fr-q") || {}).value || "");
+  }).catch(function(){
+    frOffline = true;
+    membersCache = [];
+    renderFriends(($("hy58-fr-q") || {}).value || "");
+  });
+}
+var lastCardAcct = "";
+function openFriendCard(acct){
+  var f = membersCache.filter(function(x){ return x.acct === String(acct); })[0]; if (!f) return;
+  lastCardAcct = String(acct);
+  var sheet = $("hy58-fr-sheet"), ov = $("hy58-fr-overlay");
+  var _isMe = String(f.acct) === myAcct();
+  var _vlv = vipLevel(f);
+  sheet.innerHTML =
+    '<div class="head">' + frAvHTML(f) +
+    '<div><h2><span class="hy58-cname">' + esc(f.name) + '</span>' + vipHTML(f) + lvIconsHTML(f) + '</h2><div class="acct">账号 ' + esc(f.acct) + ' · ' + statusText(f) + '</div>' + (f.signature ? '<div class="sig">' + esc(f.signature) + '</div>' : '') + '</div>' +
+    '<button class="hy58-close" id="hy58-fr-close" aria-label="关闭">✕</button></div>' +
+    '<div class="hy58-grid">' +
+    '<div class="hy58-stat" data-lv-acct="' + esc(f.acct) + '" role="button" aria-label="在线等级' + lvPartsOf(f.activeDays).level + '级，点我查看" style="cursor:pointer"><b class="hy58-lv-cell"><span class="hy58-lv-icons">' + lvIconsPlain(f) + '</span><span class="hy58-lv-num">' + lvPartsOf(f.activeDays).level + '级</span></b><span>在线等级</span></div>' +
+    '<div class="hy58-stat"><b>' + fmtOnlineTotal(f.onlineSecs) + '</b><span>累计在线时长</span></div>' +
+    '<div class="hy58-stat"><b>' + (_vlv > 0 ? _vlv : "未开通") + '</b><span>VIP等级</span></div></div>' +
+    '<div class="hy58-sec" style="margin-top:0">勋章（' + f.medals.length + '）</div>' +
+    (f.medals.length ?
+      '<div class="hy58-medals-row" id="hy58-fr-medals" role="button" aria-label="勋章共' + f.medals.length + '枚，点我查看全部" style="cursor:pointer">' + f.medals.map(function(m){
+        var isFounderMedal = (m.id === "m0" || m.name === "创世勋章");
+        var img = medalImgOf(m);
+        return img ? '<img class="hy58-medal-ico' + (isFounderMedal ? " founder" : "") + '" src="' + esc(img) + '" alt="' + esc(m.name) + '" />' : '<span class="hy58-medal-ico" style="font-size:15px;text-align:center;line-height:24px">' + (isFounderMedal ? "★" : "◆") + '</span>';
+      }).join("") + '</div>'
+      : '<div class="hy58-medals"><span class="hy58-fsub">暂无</span></div>') +
+    '<div class="hy58-acts"><button class="hy58-bmsg" id="hy58-fr-msg">' + (_isMe ? "去个人页" : "发消息") + '</button></div>';
+  ov.classList.add("show");
+  window.HY58Back.push(closeFriendCard);
+  $("hy58-fr-close").addEventListener("click", function(){ window.HY58Back.pop(); });
+  var medRow = $("hy58-fr-medals"); if (medRow) medRow.addEventListener("click", function(){ openMedalPop(f); });
+  sheet.querySelectorAll("[data-lv-acct]").forEach(function(s){ s.addEventListener("click", function(){ openLvPop(f); }); });
+  $("hy58-fr-msg").addEventListener("click", function(){
+    if (_isMe){ closeFriendCard(); closeFriends(); var _uc = $("user-chip"); if (_uc) _uc.click(); return; }
+    closeFriendCard(); openChat(f);
+  });
+}
+function closeFriendCard(){ var ov = $("hy58-fr-overlay"); if (ov) ov.classList.remove("show"); window.HY58Back.remove(closeFriendCard); }
+function closeFriends(){ var p = $("hy58-fr-page"); if (p) p.hidden = true; window.HY58Back.remove(closeFriends); syncTopActive(); }
+function openFriends(){
+  var p = $("hy58-fr-page");
+  if (!p){
+    p = document.createElement("div"); p.className = "hy58-page"; p.id = "hy58-fr-page";
+    p.innerHTML = '<div class="hy58-fwrap">' +
+      '<div class="hy58-head" style="padding:4px 0 12px"><button class="hy58-back" id="hy58-fr-back" aria-label="返回">‹</button>' +
+      '<div class="hy58-title" style="font-size:19px;font-weight:800">好友</div></div>' +
+      '<div class="hy58-search"><input id="hy58-fr-q" type="text" placeholder="按账号 / 名字搜索" /></div>' +
+      '<div class="hy58-sec">全部成员 <span id="hy58-friend-cnt" style="color:var(--muted);font-weight:600"></span></div>' +
+      '<div id="hy58-friend-list"></div></div>' +
+      '<div class="hy58-overlay" id="hy58-fr-overlay"><div class="hy58-sheet" id="hy58-fr-sheet"></div></div>';
+    document.body.appendChild(p);
+    $("hy58-fr-back").addEventListener("click", function(){ window.HY58Back.pop(); });
+    $("hy58-fr-q").addEventListener("input", function(e){ renderFriends(e.target.value); });
+    $("hy58-fr-overlay").addEventListener("click", function(e){ if (e.target.id === "hy58-fr-overlay") window.HY58Back.pop(); });
+
+  }
+  p.hidden = false;
+  syncTopActive();
+  window.HY58Back.push(closeFriends);
+  loadMembers(); refreshUnread();
+}
+/* 未读红点 */
+function refreshUnread(){
+  if (!myToken()) return Promise.resolve();
+  return api("/api/messages/unread").then(function(d){
+    unreadByAcct = {}; unreadTotal = 0;
+    if (d){
+      if (d.byAcct && typeof d.byAcct === "object") unreadByAcct = d.byAcct;
+      else if (d.by_acct && typeof d.by_acct === "object") unreadByAcct = d.by_acct;
+      else if (Array.isArray(d.list)) d.list.forEach(function(x){ unreadByAcct[String(x.acct)] = Number(x.count || x.unread) || 0; });
+      else if (Array.isArray(d.unread)) d.unread.forEach(function(x){ var a = String(x.from || x.acct || ""); if (a) unreadByAcct[a] = (unreadByAcct[a] || 0) + 1; });
+      unreadTotal = Number(d.total != null ? d.total : (d.count != null ? d.count : 0)) || 0;
+      if (!unreadTotal) Object.keys(unreadByAcct).forEach(function(k){ unreadTotal += Number(unreadByAcct[k]) || 0; });
+    }
+    if (friendsDot) friendsDot.hidden = !(unreadTotal > 0);
+    var fr = $("hy58-fr-page");
+    if (fr && !fr.hidden) renderFriends(($("hy58-fr-q") || {}).value || "");
+  }).catch(function(){});
+}
+
+/* ================= 聊天（chat-sample5） ================= */
+var chatPeer = null, chatPollTimer = null;
+function msgTs(m){ return Number(m.ts || m.created_at || m.createdAt || m.time || 0) || 0; }
+function msgText(m){ return m.text != null ? m.text : (m.body != null ? m.body : (m.content || "")); }
+function msgFrom(m){ return String(m.from != null ? m.from : (m.from_acct != null ? m.from_acct : (m.sender || ""))); }
+function dayLabel(ts){
+  var d = new Date(ts), now = new Date();
+  var t = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  var same = function(a, b){ return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); };
+  var y = new Date(now.getTime() - 86400000);
+  if (same(d, now)) return "今天 " + t;
+  if (same(d, y)) return "昨天 " + t;
+  return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日 " + t;
+}
+function timeLabel(ts){ var d = new Date(ts); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+function pendingList(){ return lsGet(PENDING_LS, []); }
+function pendingSave(l){ lsSet(PENDING_LS, l); }
+function renderChat(list){
+  var box = $("hy58-msgs"); if (!box || !chatPeer) return;
+  if (Array.isArray(list)) window.__hy58ChatList = list;
+  var me = myAcct();
+  var pend = pendingList().filter(function(x){ return String(x.to) === String(chatPeer.acct); })
+    .map(function(x){ return { from: me, text: x.text, ts: x.ts, pending: true }; });
+  var all = (list || []).concat(pend);
+  all.sort(function(a, b){ return msgTs(a) - msgTs(b); });
+  var html = "", lastDay = "", lastFrom = null, unreadShown = false;
+  all.forEach(function(m){
+    var ts = msgTs(m) || Date.now();
+    var dl = dayLabel(ts).replace(/ \d\d:\d\d$/, "");
+    if (dl !== lastDay){ html += '<div class="hy58-day">' + esc(dayLabel(ts)) + '</div>'; lastDay = dl; lastFrom = null; }
+    var from = msgFrom(m), isMe = from === me;
+    var isUnread = !isMe && (m.read === false || m.is_read === 0 || m.read === 0);
+    if (isUnread && !unreadShown){ html += '<div class="hy58-unreaddiv">以下为未读</div>'; unreadShown = true; lastFrom = null; }
+    var showAv = lastFrom !== from;
+    var pick = avPickOf(isMe ? { acct: me } : chatPeer);
+    var myCh = "";
+    if (isMe){ var _mm = lsGet(MEM_LS, null); myCh = String((_mm && (_mm.displayName || _mm.nickname)) || "我").charAt(0); }
+    var _letter = esc(isMe ? myCh : String(chatPeer.name).charAt(0));
+    var _bg = avBgOf(isMe ? { acct: me } : chatPeer, pick);
+    var avHTML = pick.src
+      ? '<span class="hy58-mavw" style="background:' + esc(_bg) + '"><span class="hy58-mav-ch">' + _letter + '</span><img class="hy58-mav' + (pick.qq ? "" : " ph") + '" src="' + esc(pick.src) + '" alt="" onload="this.parentNode.classList.add(\'hasimg\')" onerror="this.style.display=\'none\'" /></span>'
+      : '<span class="hy58-mavch" style="background:' + esc(_bg) + '">' + _letter + '</span>';
+    html += '<div class="hy58-mrow ' + (isMe ? "me" : "other") + '">' +
+      (showAv ? avHTML : '<span class="hy58-mavsp"></span>') +
+      '<div class="hy58-bub' + (m.pending ? " pending" : "") + '">' + esc(msgText(m)) + (m.pending ? "（待发送）" : "") + '</div>' +
+      '<span class="hy58-tm">' + timeLabel(ts) + '</span></div>';
+    lastFrom = from;
+  });
+  box.innerHTML = html || '<div class="hy58-empty">暂无消息，发一句打个招呼吧</div>';
+  box.scrollTop = box.scrollHeight;
+}
+var chatLastMsgId = {};
+function loadChat(){
+  if (!chatPeer) return;
+  api("/api/messages?with=" + encodeURIComponent(chatPeer.acct)).then(function(d){
+    var list = (d && (d.messages || d.list)) || [];
+    list = Array.isArray(list) ? list : [];
+    renderChat(list);
+    /* 省流量:服务端GET已顺带标已读,不再发不存在的/messages/read;只有新消息才刷未读红点 */
+    var lastId = list.length ? (list[list.length - 1].id || list.length) : 0;
+    var key = String(chatPeer.acct);
+    if (chatLastMsgId[key] !== lastId){ chatLastMsgId[key] = lastId; refreshUnread(); }
+  }).catch(function(){ renderChat([]); });
+}
+function flushPending(){
+  var l = pendingList(); if (!l.length || !myToken()) return;
+  var item = l[0];
+  api("/api/message", { method: "POST", body: { to: item.to, text: item.text } }).then(function(d){
+    if (d && d.ok === false) return;
+    var cur = pendingList(); cur.shift(); pendingSave(cur);
+    if (chatPeer && String(chatPeer.acct) === String(item.to)) loadChat();
+    flushPending();
+  }).catch(function(){});
+}
+function sendChat(){
+  var inp = $("hy58-chat-inp"); if (!inp || !chatPeer) return;
+  var t = inp.value.trim(); if (!t) return;
+  inp.value = ""; $("hy58-chat-send").disabled = true;
+  var l = pendingList(); l.push({ to: String(chatPeer.acct), text: t, ts: Date.now() }); pendingSave(l);
+  renderChat(window.__hy58ChatList || []);
+  api("/api/message", { method: "POST", body: { to: chatPeer.acct, text: t } }).then(function(d){
+    if (d && d.ok === false){ toast((d && d.error) || "发送失败，已存待发送"); return; }
+    var cur = pendingList();
+    var i = cur.findIndex(function(x){ return String(x.to) === String(chatPeer.acct) && x.text === t; });
+    if (i >= 0){ cur.splice(i, 1); pendingSave(cur); }
+    loadChat();
+  }).catch(function(){ toast("网络不通，已存待发送，联网自动补发"); });
+}
+function closeChat(){
+  var p = $("hy58-chat-page"); if (p) p.hidden = true;
+  if (chatPollTimer){ clearInterval(chatPollTimer); chatPollTimer = null; }
+  chatPeer = null; refreshUnread(); window.HY58Back.remove(closeChat); syncTopActive();
+}
+function openChat(peer){
+  if (typeof peer === "string") peer = membersCache.filter(function(x){ return x.acct === String(peer); })[0] || { acct: String(peer), name: "账号" + peer };
+  chatPeer = normMember(peer.raw || peer);
+  var p = $("hy58-chat-page");
+  if (!p){
+    p = document.createElement("div"); p.className = "hy58-chatpage"; p.id = "hy58-chat-page";
+    p.innerHTML = '<div class="hy58-chatwrap">' +
+      '<div class="hy58-chatbar"><button class="hy58-back" id="hy58-chat-back" aria-label="返回">‹</button>' +
+      '<div class="who"><h1 id="hy58-chat-name"></h1><div class="st" id="hy58-chat-st"></div></div></div>' +
+      '<div class="hy58-msgs" id="hy58-msgs"></div>' +
+      '<div class="hy58-composer"><input id="hy58-chat-inp" type="text" placeholder="发消息…" autocomplete="off" />' +
+      '<button class="hy58-send" id="hy58-chat-send" disabled>发送</button></div></div>';
+    document.body.appendChild(p);
+    $("hy58-chat-back").addEventListener("click", function(){ window.HY58Back.pop(); });
+    var inp = $("hy58-chat-inp"), btn = $("hy58-chat-send");
+    inp.addEventListener("input", function(){ btn.disabled = !inp.value.trim(); });
+    inp.addEventListener("keydown", function(e){ if (e.key === "Enter") sendChat(); });
+    btn.addEventListener("click", sendChat);
+  }
+  $("hy58-chat-name").innerHTML = esc(chatPeer.name) + ' ' + vipHTML(chatPeer);
+  var st = $("hy58-chat-st");
+  st.className = "st" + (statusCls(chatPeer) ? " " + statusCls(chatPeer) : "");
+  st.innerHTML = '<span class="dot"></span>' + statusText(chatPeer) + ' · 账号 ' + esc(chatPeer.acct);
+  p.hidden = false;
+  syncTopActive();
+  window.HY58Back.push(closeChat);
+  loadChat(); flushPending();
+  if (chatPollTimer) clearInterval(chatPollTimer);
+  chatPollTimer = setInterval(function(){ if (!document.hidden && chatPeer) loadChat(); }, 15000);
+}
+
+/* ================= 心跳（第72项在线时长） ================= */
+/* 省流量(2026-12-03):心跳 30s→60s（服务端按 secs 累计在线时长） */
+/* C-M11: 额外触发（切前后台）时 secs 按距上次心跳真实秒数报，不恒报60；hidden 报0。首跳无上次记录报0。 */
+/* 在线状态(2026-12-03用户定):随心跳上报 online/background;切后台立即报 background(keepalive),回前台立即报新状态 */
+var lastMyStatus = "";
+var lastHbAt = 0;
+function heartbeat(){
+  if (!myToken()) return;
+  var st = myStatus(); lastMyStatus = st;
+  var now = Date.now();
+  var secs = 0;
+  if (!document.hidden && lastHbAt) secs = Math.max(0, Math.min(300, Math.round((now - lastHbAt) / 1000)));
+  lastHbAt = now;
+  api("/api/heartbeat", { method: "POST", keepalive: document.hidden, body: { secs: secs, status: st } }).catch(function(){});
+}
+setInterval(heartbeat, 60000);
+document.addEventListener("visibilitychange", function(){ heartbeat(); });
+setInterval(function(){ if (myToken() && myStatus() !== lastMyStatus) heartbeat(); }, 5000);
+
+/* ================= 公告（第65项）+ 旧版更新提示（第66项，登录后才查） ================= */
+function showPop(title, body){
+  var pop = $("hy58-pop");
+  if (!pop){
+    pop = document.createElement("div"); pop.className = "hy58-pop"; pop.id = "hy58-pop";
+    pop.innerHTML = '<div class="hy58-popcard"><h3><span id="hy58-pop-title"></span>' +
+      '<button class="hy58-close" id="hy58-pop-x" style="margin-left:auto">✕</button></h3>' +
+      '<div class="body" id="hy58-pop-body"></div>' +
+      '<div class="acts"><button id="hy58-pop-ok">知道了</button></div></div>';
+    document.body.appendChild(pop);
+    var close = function(){ pop.classList.remove("show"); window.HY58Back.remove(closePopFn); };
+    pop._close = close;
+    $("hy58-pop-x").addEventListener("click", close);
+    $("hy58-pop-ok").addEventListener("click", close);
+    pop.addEventListener("click", function(e){ if (e.target === pop) close(); });
+  }
+  $("hy58-pop-title").textContent = title;
+  $("hy58-pop-body").textContent = body;
+  pop.classList.add("show");
+  window.HY58Back.push(closePopFn);
+}
+function closePopFn(){ var pop = $("hy58-pop"); if (pop) pop.classList.remove("show"); }
+function checkAnnouncement(){
+  api("/api/announcement").then(function(d){
+    if (!d) return;
+    var a = d.announcement || (Array.isArray(d.announcements) ? d.announcements[0] : null) || (d.id != null || d.body ? d : null);
+    if (!a || (!a.body && !a.text && !a.content)) return;
+    var id = String(a.id != null ? a.id : (a.title || "") + "|" + (a.body || a.text || a.content || ""));
+    var seen = lsGet(ANN_LS, []);
+    if (seen.indexOf(id) >= 0) return;
+    seen.push(id); if (seen.length > 50) seen = seen.slice(-50); lsSet(ANN_LS, seen);
+    showPop(a.title || "公告", a.body || a.text || a.content || "");
+  }).catch(function(){});
+}
+function checkVersion(){
+  api("/api/version-check?version=" + encodeURIComponent(APP_VERSION)).then(function(d){
+    if (!d || !d.forceUpdate) return;
+    var latest = d.latestVersion || d.latest || "";
+    var msg = d.message || ("当前版本 " + APP_VERSION + " 已过旧" + (latest ? "，最新版本 " + latest : "") + "，请更新到最新版再继续使用。");
+    showPop("请更新新版本", msg);
+  }).catch(function(){});
+}
+
+/* ================= 后台补强（第62/64/65项） ================= */
+var admInjected = false;
+var MEDAL_FALLBACK = [
+  { id: "m0", name: "创世勋章", img: "assets/medal-genesis-v30c.webp" }, { id: "m1", name: "初露锋芒", img: "assets/medal-sword-v30c.webp" }, { id: "m2", name: "防骗达人", img: "assets/medal-shield-v30c.webp" },
+  { id: "m3", name: "火眼金睛", img: "assets/medal-eye-v30c.webp" }, { id: "m4", name: "七日不辍", img: "assets/medal-flame-v30c.webp" }, { id: "q5", name: "百题斩", img: "assets/medal-book-v30c.webp" },
+  { id: "q6", name: "千题王", img: "assets/medal-crown-v30c.webp" }, { id: "m5", name: "初学乍练", img: "assets/medal-sprout-v30c.webp" }, { id: "m6", name: "日积月累", img: "assets/medal-hourglass-v30c.webp" },
+  { id: "m7", name: "百炼成钢", img: "assets/medal-anvil-v30c.webp" }, { id: "m8", name: "常来常往", img: "assets/medal-steps-v30c.webp" }, { id: "t5", name: "老朋友", img: "assets/medal-heart-v30c.webp" },
+  { id: "qq1", name: "时尚达人", img: "assets/medal-hanger-v30c.webp" }, { id: "qq2", name: "衣橱满满", img: "assets/medal-wardrobe-v30c.webp" }, { id: "qq3", name: "百变星君", img: "assets/medal-mask-v30c.webp" },
+  { id: "tool1", name: "慧眼识珠", img: "assets/medal-pearl-v30c.webp" }, { id: "tool2", name: "定投小能手", img: "assets/medal-chart-v30c.webp" }, { id: "tool3", name: "周期观察者", img: "assets/medal-cycle-v30c.webp" },
+  { id: "tool4", name: "精打细算", img: "assets/medal-abacus-v30c.webp" }, { id: "tool5", name: "红鹰守望者", img: "assets/medal-eagle-v30c.webp" }, { id: "tool6", name: "复利先行者", img: "assets/medal-tree-v30c.webp" },
+  { id: "medalGold", name: "金鹰勋章", img: "assets/medal-goldeagle-v30c.webp" }
+];
+function medalImgOf(m){
+  if (m && m.img) return m.img;
+  var id = m && m.id, name = m && m.name;
+  for (var i = 0; i < MEDAL_FALLBACK.length; i++){ if ((id && MEDAL_FALLBACK[i].id === id) || (name && MEDAL_FALLBACK[i].name === name)) return MEDAL_FALLBACK[i].img; }
+  return "";
+}
+/* 勋章最好优先顺序(2026-12-04用户定):创世勋章第一,其后按勋章墙组序、组内高阶在前
+   (答题:千题王>百题斩>火眼金睛满分>防骗达人90分>七日不辍>初露锋芒;时长:老朋友>常来常往>百炼成钢>日积月累>初学乍练;
+    QQ秀:百变星君>衣橱满满>时尚达人;工具按门槛数值高→低同值按墙序;商城金鹰最后)。未知勋章排最后保持原序 */
+var MEDAL_BEST_ORDER = ["m0",
+  "q6","q5","m3","m2","m4","m1",
+  "t5","m8","m7","m6","m5",
+  "qq3","qq2","qq1",
+  "tool5","tool1","tool3","tool4","tool6","tool2",
+  "medalGold"];
+function medalRank(m){
+  var id = m && m.id;
+  if (!id && m && m.name){ for (var i = 0; i < MEDAL_FALLBACK.length; i++){ if (MEDAL_FALLBACK[i].name === m.name){ id = MEDAL_FALLBACK[i].id; break; } } }
+  var r = MEDAL_BEST_ORDER.indexOf(id);
+  return r < 0 ? 999 : r;
+}
+function sortMedalsBest(list){
+  return (list || []).map(function(m, i){ return { m: m, i: i, r: medalRank(m) }; })
+    .sort(function(a, b){ return (a.r - b.r) || (a.i - b.i); })
+    .map(function(x){ return x.m; });
+}
+function closeMedalPop(){ var p = $("hy58-medal-pop"); if (p) p.classList.remove("show"); window.HY58Back.remove(closeMedalPop); }
+function openMedalPop(f){
+  var pop = $("hy58-medal-pop");
+  if (!pop){
+    pop = document.createElement("div"); pop.className = "hy58-medalpop"; pop.id = "hy58-medal-pop";
+    document.body.appendChild(pop);
+    pop.addEventListener("click", function(e){ if (e.target === pop) closeMedalPop(); });
+  }
+  var chips = f.medals.map(function(m){
+    var isFounderMedal = (m.id === "m0" || m.name === "创世勋章");
+    var img = medalImgOf(m);
+    return '<span class="hy58-medal ' + (isFounderMedal ? "founder" : "") + '">' + (img ? '<img class="hy58-medal-ico" src="' + esc(img) + '" alt="" />' : (isFounderMedal ? "★ " : "")) + esc(m.name) + '</span>';
+  }).join("");
+  pop.innerHTML = '<div class="hy58-medalcard"><h3>' + esc(f.name) + ' 的勋章（' + f.medals.length + '）' +
+    '<button class="hy58-close" id="hy58-medal-x" aria-label="关闭">✕</button></h3>' +
+    '<div class="hy58-medals">' + chips + '</div>' +
+    '<div style="margin-top:12px"><button class="hy58-bmsg" id="hy58-medal-ok" style="width:100%">知道了</button></div></div>';
+  pop.classList.add("show");
+  window.HY58Back.push(closeMedalPop);
+  $("hy58-medal-x").addEventListener("click", closeMedalPop);
+  $("hy58-medal-ok").addEventListener("click", closeMedalPop);
+}
+function admMsg(id, txt){ var e = $(id); if (e) e.textContent = txt; }
+function renderInvitesOwn(d){
+  var tb = $("admInvites"); if (!tb) return;
+  tb.innerHTML = "";
+  ((d && d.invites) || []).forEach(function(v){
+    var row = document.createElement("div");
+    row.className = "adm-inv-row"; row.setAttribute("data-hy58", "1");
+    var st = v.active ? (v.used >= v.max_uses ? "已用完" : "可用") : "停用";
+    row.innerHTML = "<b>" + esc(v.code) + "</b><span>" + esc(v.kind || "") + "</span><span>" + v.used + "/" + v.max_uses + "</span><span>" + st + "</span>";
+    var ops = document.createElement("span"); ops.className = "hy58-inv-ops";
+    function mk(txt, fn){
+      var b = document.createElement("button");
+      b.className = "adm-btn-ghost adm-btn-sm"; b.type = "button"; b.textContent = txt;
+      b.addEventListener("click", fn); ops.appendChild(b);
+    }
+    mk("重新激活+10次", function(){
+      api("/admin/invite-reactivate", { admin: true, method: "POST", body: { code: v.code, addUses: 10 } }).then(function(r){
+        admMsg("admInvMsg", (r && r.ok) ? "已重新激活" : ("失败:" + ((r && r.error) || ""))); loadInvitesOwn();
+      }).catch(function(){});
+    });
+    mk(v.active ? "停用" : "开启", function(){
+      api("/admin/invite-update", { admin: true, method: "POST", body: { code: v.code, active: !v.active } }).then(function(r){
+        admMsg("admInvMsg", (r && r.ok) ? (v.active ? "已停用" : "已开启") : ("失败:" + ((r && r.error) || ""))); loadInvitesOwn();
+      }).catch(function(){ admMsg("admInvMsg", "网络不通"); });
+    });
+    mk("设次数", function(){
+      var n = prompt("邀请码 " + v.code + " 的可用次数（当前 " + v.max_uses + "）", String(v.max_uses));
+      if (n == null || n === "") return;
+      api("/admin/invite-update", { admin: true, method: "POST", body: { code: v.code, maxUses: parseInt(n, 10) || 0 } }).then(function(r){
+        admMsg("admInvMsg", (r && r.ok) ? "次数已设置" : ("失败:" + ((r && r.error) || ""))); loadInvitesOwn();
+      }).catch(function(){ admMsg("admInvMsg", "网络不通"); });
+    });
+    mk("删除", function(){
+      if (!confirm("删除邀请码 " + v.code + "？删了不能恢复。")) return;
+      api("/admin/invite-delete", { admin: true, method: "POST", body: { code: v.code } }).then(function(r){
+        admMsg("admInvMsg", (r && r.ok) ? "已删除" : ("失败:" + ((r && r.error) || ""))); loadInvitesOwn();
+      }).catch(function(){ admMsg("admInvMsg", "网络不通"); });
+    });
+    row.appendChild(ops); tb.appendChild(row);
+  });
+}
+function loadInvitesOwn(){
+  api("/admin/invites", { admin: true }).then(function(d){ if (d && d.ok) renderInvitesOwn(d); }).catch(function(){});
+}
+/* 现有后台代码重渲染邀请码后，自动补上新按钮（防被覆盖） */
+function enhanceInvites(){
+  var tb = $("admInvites"); if (!tb) return;
+  tb.querySelectorAll(".adm-inv-row:not([data-hy58])").forEach(function(row){
+    row.setAttribute("data-hy58", "1");
+    var b = row.querySelector("b"); if (!b) return;
+    var code = b.textContent.trim();
+    var spans = row.querySelectorAll("span");
+    var usedMax = spans[1] ? spans[1].textContent : "0/0";
+    var maxUses = parseInt((usedMax.split("/")[1] || "0"), 10) || 0;
+    var active = !(spans[2] && spans[2].textContent === "停用");
+    var ops = document.createElement("span"); ops.className = "hy58-inv-ops";
+    function mk(txt, fn){
+      var btn = document.createElement("button");
+      btn.className = "adm-btn-ghost adm-btn-sm"; btn.type = "button"; btn.textContent = txt;
+      btn.addEventListener("click", fn); ops.appendChild(btn);
+    }
+    mk(active ? "停用" : "开启", function(){
+      api("/admin/invite-update", { admin: true, method: "POST", body: { code: code, active: !active } }).then(function(r){
+        admMsg("admInvMsg", (r && r.ok) ? (active ? "已停用" : "已开启") : ("失败:" + ((r && r.error) || ""))); loadInvitesOwn();
+      }).catch(function(){ admMsg("admInvMsg", "网络不通"); });
+    });
+    mk("设次数", function(){
+      var n = prompt("邀请码 " + code + " 的可用次数（当前 " + maxUses + "）", String(maxUses));
+      if (n == null || n === "") return;
+      api("/admin/invite-update", { admin: true, method: "POST", body: { code: code, maxUses: parseInt(n, 10) || 0 } }).then(function(r){
+        admMsg("admInvMsg", (r && r.ok) ? "次数已设置" : ("失败:" + ((r && r.error) || ""))); loadInvitesOwn();
+      }).catch(function(){ admMsg("admInvMsg", "网络不通"); });
+    });
+    mk("删除", function(){
+      if (!confirm("删除邀请码 " + code + "？删了不能恢复。")) return;
+      api("/admin/invite-delete", { admin: true, method: "POST", body: { code: code } }).then(function(r){
+        admMsg("admInvMsg", (r && r.ok) ? "已删除" : ("失败:" + ((r && r.error) || ""))); loadInvitesOwn();
+      }).catch(function(){ admMsg("admInvMsg", "网络不通"); });
+    });
+    row.appendChild(ops);
+  });
+}
+function fmtTime(ts){
+  if (!ts) return "-";
+  var d = new Date(Number(ts) || ts);
+  if (isNaN(d.getTime())) return String(ts);
+  return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
+function injectAdminCards(){
+  var wrap = document.querySelector("#adminView .adm-wrap");
+  if (!wrap) return;
+  if (!admInjected){
+    admInjected = true;
+    var html = ""
+    + '<div class="adm-card"><div class="adm-sec">赠送勋章</div>'
+    + '<div class="adm-row"><input class="adm-in" id="hy58-medal-acct" type="tel" inputmode="numeric" placeholder="账号号" style="width:96px" />'
+    + '<select class="adm-in" id="hy58-medal-sel" style="flex:1;min-width:120px"></select>'
+    + '<button class="adm-btn" id="hy58-medal-go" type="button">赠送</button></div>'
+    + '<div class="adm-msg" id="hy58-medal-msg"></div></div>'
+    + '<div class="adm-card"><div class="adm-sec">公告发布</div>'
+    + '<div class="adm-row"><input class="adm-in" id="hy58-ann-title" type="text" placeholder="公告标题" style="flex:1" /></div>'
+    + '<textarea class="hy58-adm-ta" id="hy58-ann-body" placeholder="公告内容（App 登录后弹出，每人只弹一次）"></textarea>'
+    + '<div class="adm-row"><button class="adm-btn" id="hy58-ann-go" type="button">发布公告</button></div>'
+    + '<div class="adm-msg" id="hy58-ann-msg"></div></div>'
+    + '<div class="adm-card"><div class="adm-sec">强制更新</div>'
+    + '<div class="adm-row"><input class="adm-in" id="hy58-fu-min" type="text" placeholder="最低版本 如1.0.0.58" style="flex:1 1 170px;min-width:0" />'
+    + '<input class="adm-in" id="hy58-fu-latest" type="text" placeholder="最新版本" style="width:120px" />'
+    + '<button class="adm-btn" id="hy58-fu-go" type="button">保存</button></div>'
+    + '<div class="adm-msg" id="hy58-fu-msg">低于最低版本的旧版，登录成功后会弹更新提示</div></div>'
+    + '<div class="adm-card"><div class="adm-sec">数据库备份 <button class="adm-btn-ghost adm-btn-sm" id="hy58-backup-go" type="button">查看备份计数</button></div>'
+    + '<div class="adm-msg" id="hy58-backup-msg">点按钮查看当前备份计数</div></div>'
+    + '<div class="adm-card"><div class="adm-sec">操作日志 <button class="adm-btn-ghost adm-btn-sm" id="hy58-logs-go" type="button">刷新</button></div>'
+    + '<div class="hy58-adm-log" id="hy58-logs">点刷新查看最近操作</div></div>';
+    var div = document.createElement("div"); div.innerHTML = html;
+    while (div.firstChild) wrap.appendChild(div.firstChild);
+
+    /* 勋章下拉 */
+    var sel = $("hy58-medal-sel");
+    function fillMedals(list){
+      sel.innerHTML = list.map(function(m){ return '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>'; }).join("");
+    }
+    fillMedals(MEDAL_FALLBACK);
+    api("/admin/medals", { admin: true }).then(function(d){
+      var list = (d && (d.medals || d.list)) || null;
+      if (Array.isArray(list) && list.length) fillMedals(list.map(function(m){ return typeof m === "string" ? { id: m, name: m } : m; }));
+    }).catch(function(){});
+    $("hy58-medal-go").addEventListener("click", function(){
+      var acct = $("hy58-medal-acct").value.trim();
+      if (!acct){ admMsg("hy58-medal-msg", "先填账号号"); return; }
+      api("/admin/grant-medal", { admin: true, method: "POST", body: { acct: acct, medalId: sel.value } }).then(function(r){
+        admMsg("hy58-medal-msg", (r && r.ok) ? "勋章已赠送" : ("失败:" + ((r && r.error) || "")));
+      }).catch(function(){ admMsg("hy58-medal-msg", "网络不通"); });
+    });
+    $("hy58-ann-go").addEventListener("click", function(){
+      var title = $("hy58-ann-title").value.trim(), body = $("hy58-ann-body").value.trim();
+      if (!body){ admMsg("hy58-ann-msg", "先写公告内容"); return; }
+      api("/admin/announcement", { admin: true, method: "POST", body: { title: title || "公告", body: body } }).then(function(r){
+        admMsg("hy58-ann-msg", (r && r.ok) ? "公告已发布" : ("失败:" + ((r && r.error) || "")));
+      }).catch(function(){ admMsg("hy58-ann-msg", "网络不通"); });
+    });
+    $("hy58-fu-go").addEventListener("click", function(){
+      api("/admin/force-update", { admin: true, method: "POST", body: { minVersion: $("hy58-fu-min").value.trim(), latestVersion: $("hy58-fu-latest").value.trim() } }).then(function(r){
+        admMsg("hy58-fu-msg", (r && r.ok) ? "已保存" : ("失败:" + ((r && r.error) || "")));
+      }).catch(function(){ admMsg("hy58-fu-msg", "网络不通"); });
+    });
+    $("hy58-backup-go").addEventListener("click", function(){
+      api("/admin/backup", { admin: true }).then(function(d){
+        if (!d){ admMsg("hy58-backup-msg", "无数据"); return; }
+        var parts = [];
+        Object.keys(d).forEach(function(k){ if (k !== "ok" && typeof d[k] !== "object") parts.push(k + ": " + d[k]); });
+        if (d.counts && typeof d.counts === "object") Object.keys(d.counts).forEach(function(k){ parts.push(k + ": " + d.counts[k]); });
+        admMsg("hy58-backup-msg", parts.length ? parts.join(" · ") : JSON.stringify(d));
+      }).catch(function(){ admMsg("hy58-backup-msg", "网络不通"); });
+    });
+    function loadLogs(){
+      api("/admin/logs", { admin: true }).then(function(d){
+        var list = (d && (d.logs || d.list)) || [];
+        $("hy58-logs").innerHTML = list.length ? list.map(function(l){
+          return "<div><b>" + esc(fmtTime(l.ts || l.created_at || l.createdAt)) + "</b> " + esc(l.action || l.type || "") + " " + esc(l.detail || l.msg || l.message || "") + "</div>";
+        }).join("") : "暂无日志";
+      }).catch(function(){ $("hy58-logs").textContent = "加载失败，请稍后再试"; });
+    }
+    $("hy58-logs-go").addEventListener("click", loadLogs);
+    loadLogs();
+    /* 邀请码增强观察 */
+    var inv = $("admInvites");
+    if (inv){
+      var mo2 = new MutationObserver(function(){ enhanceInvites(); });
+      mo2.observe(inv, { childList: true });
+    }
+  }
+  loadInvitesOwn();
+}
+
+/* ================= 登录后触发（公告/版本/心跳/未读） ================= */
+var wasLoggedIn = false;
+function onLogin(){
+  heartbeat(); checkAnnouncement(); checkVersion(); refreshUnread(); flushPending();
+}
+setInterval(function(){
+  var logged = !!myToken();
+  if (logged && !wasLoggedIn){ wasLoggedIn = true; onLogin(); }
+  if (!logged) wasLoggedIn = false;
+}, 2000);
+setInterval(function(){ if (myToken() && !document.hidden) refreshUnread(); }, 60000);
+window.addEventListener("online", flushPending);
+
+/* ================= 启动 ================= */
+function init(){
+  buildTopbar();
+  if (myToken()){ wasLoggedIn = true; onLogin(); }
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+
+/* 改头像后各处同步刷新(2026-12-04):好友页开着重渲列表,卡片开着重渲卡片,聊天开着重渲消息头像 */
+window.__hyRefreshAvatars = function(){
+  try{
+    var fr = $("hy58-fr-page");
+    if (fr && !fr.hidden) renderFriends(($("hy58-fr-q") || {}).value || "");
+    var ov = $("hy58-fr-overlay");
+    if (ov && ov.classList.contains("show") && lastCardAcct) openFriendCard(lastCardAcct);
+    var cp = $("hy58-chat-page");
+    if (cp && !cp.hidden && chatPeer) renderChat(window.__hy58ChatList || []);
+  }catch(e){}
+};
+window.HY58Social = {
+  openFriends: openFriends, openChat: openChat,
+  openNews: function(){ if (typeof window.__hyNewsOpen === "function") window.__hyNewsOpen(); },
+  refreshUnread: refreshUnread, version: APP_VERSION
+};
+})();
+
+</script>
+<script>
+/* 红鹰联盟 比率图 v1（2026-12-04 用户令，参考 QQQ/CRCL 月K+楔形线）
+   A÷B 比率K线：任意两标的互比（美股/ETF/指数/加密/A股，从名单或搜索选），默认 QQQ/CRCL。
+   口径：日线同日对齐（只取两边同日都有K线的日子，缺日跳过不补）；开/开、高/高、低/低、收/收
+   对应项相除，高低再包住开收；周/月K由日线比率聚合（复用 wlAggOhlc）。
+   TradingView 用1分钟线同步算，高低会有小差，收盘口径一致。跨币种按各自价格直接相除不换汇，
+   比率含汇率波动影响（页面注明）。成交量对比率无意义，不显示。
+   实现：比率日线注册进 wlKlineMem["A/B"]，经 window.__wl 复用观察名单全套
+   （fetchDailyBars/drawKline/setKPeriod/openDrawFull/openInd）；本文件自包含，
+   index.html 只加一行 <script> + 一行 __wl 导出，与其它改动合并时勿冲突。 */
+(function(){
+"use strict";
+var RATIO_LS = "hongying-ratio-v1";
+var state = { A: "QQQ", B: "CRCL", period: "month", names: {}, units: {}, busy: false, lastKey: null, common: 0, span: "", srcA: "", srcB: "" };
+try{
+  var _sv = JSON.parse(localStorage.getItem(RATIO_LS) || "null");
+  if (_sv && typeof _sv === "object"){
+    if (_sv.A) state.A = String(_sv.A);
+    if (_sv.B) state.B = String(_sv.B);
+    if (_sv.period === "day" || _sv.period === "week" || _sv.period === "month") state.period = _sv.period;
+    if (_sv.names) state.names = _sv.names;
+    if (_sv.units) state.units = _sv.units;
+  }
+}catch(e){}
+function saveState(){ try{ localStorage.setItem(RATIO_LS, JSON.stringify({ A: state.A, B: state.B, period: state.period, names: state.names, units: state.units })); }catch(e){} }
+function W(){ return window.__wl || null; }
+function rKey(){ return state.A + "/" + state.B; }
+function el(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function r6(v){ return Math.round(v * 1e6) / 1e6; }
+function disp(sym){
+  var w = W();
+  if (w && typeof w.symDisplay === "function"){ try{ return w.symDisplay(sym); }catch(e){} }
+  return sym;
+}
+function findItem(sym){
+  var w = W();
+  if (w && typeof w.find === "function"){ try{ var f = w.find(sym); return f ? f.item : null; }catch(e){} }
+  return null;
+}
+function nameOf(sym){
+  if (state.names[sym]) return state.names[sym];
+  var it = findItem(sym);
+  if (it && it.name) return it.name;
+  return "";
+}
+function unitOf(sym){
+  if (state.units[sym]) return state.units[sym];
+  var it = findItem(sym);
+  if (it && it.unit) return it.unit;
+  var w = W();
+  if (w && w.indexKey && sym === w.indexKey) return "元";
+  if (/\.SS$|\.SZ$/.test(sym)) return "元";
+  if (/\.HK$/.test(sym) || /^\^HS/.test(sym)) return "港元";
+  if (/^\^N225/.test(sym) || /\.T$/.test(sym)) return "日元";
+  return "美元";
+}
+
+/* ---------- 样式（跟随主题变量） ---------- */
+var CSS = "" +
+".ratio-head{display:flex;align-items:stretch;gap:8px;padding:10px;margin:10px 0}" +
+".ratio-pick{flex:1 1 0;min-width:0;background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;text-align:left;cursor:pointer}" +
+".ratio-pick .lab{display:block;font-size:11px;color:var(--muted)}" +
+".ratio-pick b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+".ratio-pick small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+".ratio-div{align-self:center;font-size:20px;color:var(--muted);font-weight:700}" +
+".ratio-swap{align-self:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:17px;cursor:pointer}" +
+".ratio-status{min-height:18px;font-size:12px;color:var(--muted);margin:2px 2px 6px}" +
+".ratio-now{font-size:13px;font-weight:600;color:var(--ink);margin:0 2px 6px}" +
+".ratio-now .up{color:var(--up,#e5484d)}" +
+".ratio-now .dn{color:var(--down,#2ea86b)}" +
+".ratio-picker{position:fixed;inset:0;z-index:96;background:var(--bg);display:none;flex-direction:column}" +
+".ratio-picker.open{display:flex}" +
+".ratio-picker-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}" +
+".ratio-picker-body{flex:1 1 auto;overflow:auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}" +
+".ratio-search{display:flex;gap:8px;margin-bottom:10px}" +
+".ratio-search input{flex:1 1 auto;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:9px 10px;font-size:14px}" +
+".ratio-sec{font-size:12px;color:var(--muted);margin:12px 2px 6px}" +
+".ratio-row{display:flex;align-items:center;gap:8px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:9px 10px;margin-bottom:6px;text-align:left;cursor:pointer}" +
+".ratio-row b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+".ratio-row small{color:var(--muted);font-size:11px;margin-left:auto;white-space:nowrap}" +
+".ratio-row .cur{color:var(--accent,#2ea6d6);font-size:11px;margin-left:auto;white-space:nowrap}";
+function injectCSS(){
+  if (el("ratio-v1-css")) return;
+  var st = document.createElement("style");
+  st.id = "ratio-v1-css";
+  st.textContent = CSS;
+  document.head.appendChild(st);
+}
+
+/* ---------- 页面 ---------- */
+var PENCIL = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z'/><path d='M14.5 6.5l3 3'/></svg>";
+var GEAR = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3.2'/><path d='M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06A1.7 1.7 0 0015 19.4a1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09A1.7 1.7 0 009 19.4a1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09A1.7 1.7 0 009 8.6a1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 0015 4.6a1.7 1.7 0 001-1.55V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.51 1.7 1.7 0 001.55 1H23a2 2 0 110 4h-.09a1.7 1.7 0 00-1.51 1z' transform='scale(0.92) translate(1,1)'/></svg>";
+var DIVICON = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'><path d='M5 12h14'/><circle cx='12' cy='6.4' r='1.5' fill='currentColor' stroke='none'/><circle cx='12' cy='17.6' r='1.5' fill='currentColor' stroke='none'/></svg>";
+var BACK = "<svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'><path d='M15 5l-7 7 7 7'/></svg>";
+
+function pageHTML(){
+  return "<div class='ratio-head card'>" +
+    "<button class='ratio-pick' id='ratio-pick-a' type='button'><span class='lab'>分子 A（点这里换）</span><b id='ratio-a-name'></b><small id='ratio-a-code'></small></button>" +
+    "<span class='ratio-div'>÷</span>" +
+    "<button class='ratio-pick' id='ratio-pick-b' type='button'><span class='lab'>分母 B（点这里换）</span><b id='ratio-b-name'></b><small id='ratio-b-code'></small></button>" +
+    "<button class='ratio-swap' id='ratio-swap' type='button' aria-label='互换分子分母'>⇄</button>" +
+    "</div>" +
+    "<div class='ratio-now' id='ratio-now'></div>" +
+    "<div class='wl-kbar-one'><div class='wl-ptabs'>" +
+    "<button class='wl-ptab' type='button' data-ratio-period='day'>日K</button>" +
+    "<button class='wl-ptab' type='button' data-ratio-period='week'>周K</button>" +
+    "<button class='wl-ptab' type='button' data-ratio-period='month'>月K</button>" +
+    "</div><div class='wl-ptools'>" +
+    "<button class='wl-iconbtn' type='button' id='ratio-draw' aria-label='画线'>" + PENCIL + "</button>" +
+    "<button class='wl-iconbtn' type='button' id='ratio-ind' aria-label='指标设置'>" + GEAR + "</button>" +
+    "</div></div>" +
+    "<div class='ratio-status' id='ratio-status'></div>" +
+    "<div id='ratio-wl-kline-box'></div>" +
+    "<div class='wl-note' id='ratio-koujing' style='margin-top:8px'></div>";
+}
+
+function setStatus(t){ var s = el("ratio-status"); if (s) s.textContent = t || ""; }
+/* 本周期分组键，与 wlAggOhlc 同口径（月=YYYY-MM，周=ISO周） */
+function periodKeyOf(dateStr, period){
+  if (period === "month") return dateStr.slice(0, 7);
+  if (period === "week"){
+    var d = new Date(dateStr + "T00:00:00Z");
+    var day = (d.getUTCDay() + 6) % 7;
+    var th = new Date(d.getTime() + (3 - day) * 86400000);
+    var ys = Date.UTC(th.getUTCFullYear(), 0, 1);
+    var wk = Math.ceil(((th.getTime() - ys) / 86400000 + 1) / 7);
+    return th.getUTCFullYear() + "-W" + wk;
+  }
+  return dateStr;
+}
+/* 目前谁走强：本周期首根收盘→最新收盘（日K为今日开盘→最新收盘） */
+function renderNow(){
+  var t = el("ratio-now");
+  if (!t) return;
+  var m = mem();
+  var d = m ? m[rKey()] : null;
+  var bars = d ? d.bars : null;
+  if (!bars || bars.length < 1){ t.textContent = ""; return; }
+  var last = bars[bars.length - 1];
+  var lastClose = last[4];
+  var firstClose, caliber, label;
+  if (state.period === "day"){
+    firstClose = last[1];
+    caliber = "今日开盘→最新收盘";
+    label = "今日";
+  } else {
+    var key = periodKeyOf(last[0], state.period);
+    var first = last;
+    for (var i = bars.length - 1; i >= 0; i--){
+      if (periodKeyOf(bars[i][0], state.period) !== key) break;
+      first = bars[i];
+    }
+    firstClose = first[4];
+    caliber = "本周期首根收盘→最新收盘";
+    label = state.period === "month" ? "本月" : "本周";
+  }
+  if (!(firstClose > 0) || !(lastClose > 0)){ t.textContent = ""; return; }
+  var pct = (lastClose / firstClose - 1) * 100;
+  var pctTxt = (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%";
+  var a = disp(state.A), b = disp(state.B);
+  var who, cls;
+  if (pct > 0){ who = a + " 比 " + b + " 强"; cls = "up"; }
+  else if (pct < 0){ who = b + " 比 " + a + " 强"; cls = "dn"; }
+  else { who = a + " 与 " + b + " 打平"; cls = ""; }
+  t.innerHTML = "目前：" + esc(who) + "（" + label + "比率 <span class='" + cls + "'>" + pctTxt + "</span>，按" + caliber + "算）";
+}
+function renderPair(){
+  renderNow();
+  renderKoujing();
+  var an = el("ratio-a-name"), ac = el("ratio-a-code"), bn = el("ratio-b-name"), bc = el("ratio-b-code");
+  if (an) an.textContent = nameOf(state.A) || state.A;
+  if (ac) ac.textContent = state.A + " · " + unitOf(state.A);
+  if (bn) bn.textContent = nameOf(state.B) || state.B;
+  if (bc) bc.textContent = state.B + " · " + unitOf(state.B);
+  syncPeriodTabs();
+}
+function syncPeriodTabs(){
+  document.querySelectorAll("[data-ratio-period]").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-ratio-period") === state.period);
+  });
+}
+function renderKoujing(){
+  var k = el("ratio-koujing");
+  if (!k) return;
+  var ua = unitOf(state.A), ub = unitOf(state.B);
+  var srcs = [];
+  if (state.srcA) srcs.push(state.srcA);
+  if (state.srcB && state.srcB !== state.srcA) srcs.push(state.srcB);
+  var txt = disp(state.A) + "÷" + disp(state.B) + " · 日线同日对齐";
+  if (srcs.length) txt += " · 数据" + srcs.join("/");
+  if (ua !== ub) txt += " · 不换汇";
+  k.textContent = txt;
+}
+
+/* ---------- 数据 ---------- */
+function mem(){ var w = W(); return (w && typeof w.klineMem === "function") ? w.klineMem() : null; }
+async function fetchLeg(sym){
+  var w = W();
+  var data = null;
+  try{ if (w && typeof w.fetchDailyBars === "function") data = await w.fetchDailyBars(sym); }catch(e){}
+  var m = mem();
+  if (data && data.bars && data.bars.length >= 2){
+    try{ if (m) m[sym] = data; if (w && typeof w.klineSaveCache === "function") w.klineSaveCache(); }catch(e){}
+    return data;
+  }
+  var cached = m ? m[sym] : null;
+  return (cached && cached.bars && cached.bars.length >= 2) ? cached : null;
+}
+function buildRatio(aBars, bBars){
+  var bmap = {};
+  bBars.forEach(function(b){ bmap[b[0]] = b; });
+  var out = [];
+  aBars.forEach(function(a){
+    var b = bmap[a[0]];
+    if (!b) return;
+    if (!(a[1] > 0) || !(a[2] > 0) || !(a[3] > 0) || !(a[4] > 0)) return;
+    if (!(b[1] > 0) || !(b[2] > 0) || !(b[3] > 0) || !(b[4] > 0)) return;
+    var o = a[1] / b[1], c = a[4] / b[4];
+    var rh = a[2] / b[2], rl = a[3] / b[3];
+    out.push([a[0], r6(o), r6(Math.max(o, c, rh)), r6(Math.min(o, c, rl)), r6(c), null, null, null]);
+  });
+  return out;
+}
+async function loadRatio(){
+  if (state.busy) return;
+  var w = W();
+  if (!w || typeof w.fetchDailyBars !== "function"){ setStatus("暂缺（行情模块未就绪）"); return; }
+  state.busy = true;
+  setStatus("正在拉两边日线…");
+  var legs = await Promise.all([fetchLeg(state.A), fetchLeg(state.B)]); /* 省流量/提速:两腿并行拉,不再串行等两轮 */
+  var da = legs[0], db = legs[1];
+  state.busy = false;
+  if (!da || !db){ setStatus("暂缺（" + (!da ? state.A : state.B) + " 没拉到日线，不编数）"); return; }
+  var bars = buildRatio(da.bars, db.bars);
+  if (bars.length < 2){ setStatus("暂缺（两边同日K线不足2根，算不了比率）"); return; }
+  var m = mem();
+  if (m) m[rKey()] = { src: "比率计算", ts: Date.now(), bars: bars, enrichTs: Date.now() };
+  state.common = bars.length;
+  state.span = bars[0][0] + " ~ " + bars[bars.length - 1][0];
+  state.srcA = da.src || ""; state.srcB = db.src || "";
+  state.lastKey = rKey();
+  setStatus("");
+  renderKoujing();
+  drawRatio();
+}
+function drawRatio(){
+  var w = W();
+  var box = el("ratio-wl-kline-box");
+  if (!w || !box || typeof w.drawKline !== "function") return;
+  if (typeof w.setKPeriod === "function"){ try{ w.setKPeriod(state.period, rKey(), "ratio-"); }catch(e){} }
+  var h = Math.max(320, (window.innerHeight || 640) - 330);
+  w.drawKline(rKey(), "ratio-", { boxEl: box, canvasId: "ratio-wl-kline-canvas", height: h, showAll: true });
+  syncPeriodTabs();
+  renderNow();
+}
+function setPeriod(p){
+  if (p !== "day" && p !== "week" && p !== "month") return;
+  state.period = p;
+  saveState();
+  var m = mem();
+  if (m && m[rKey()]) drawRatio(); else { syncPeriodTabs(); renderNow(); }
+}
+function ratioVisible(){
+  var pg = el("page-ratio");
+  return !!(pg && !pg.classList.contains("hidden"));
+}
+function ratioOnShow(){
+  try{ if (window.__wlBoot) window.__wlBoot(); }catch(e){}
+  renderPair();
+  var m = mem();
+  if (state.lastKey !== rKey() || !m || !m[rKey()]) loadRatio();
+  else drawRatio();
+}
+
+/* ---------- 选标的 ---------- */
+var pickSide = "A";
+function pickerEl(){
+  var p = el("ratio-picker");
+  if (p) return p;
+  p = document.createElement("div");
+  p.className = "ratio-picker"; p.id = "ratio-picker";
+  p.innerHTML = "<div class='ratio-picker-head'>" +
+    "<button class='wl-namebar-back wl-modal-x' type='button' id='ratio-picker-close' aria-label='返回'>" + BACK + "</button>" +
+    "<b id='ratio-picker-title'>选标的</b></div>" +
+    "<div class='ratio-picker-body'>" +
+    "<div class='ratio-search'><input id='ratio-search-inp' type='text' placeholder='输代码搜索：美股/ETF/指数/加密/A股，如 NVDA、600519、BTC' />" +
+    "<button class='btn primary' type='button' id='ratio-search-btn'>查</button></div>" +
+    "<div id='ratio-search-res'></div>" +
+    "<div id='ratio-pick-list'></div></div>";
+  document.body.appendChild(p);
+  /* 返回箭头走返回栈（与边缘滑动/返回键同一层），无栈时直关（同新闻详情口径） */
+  el("ratio-picker-close").addEventListener("click", function(){
+    if (window.HY58Back && window.HY58Back.size() > 0) window.HY58Back.pop(); else closePicker();
+  });
+  el("ratio-search-btn").addEventListener("click", doSearch);
+  el("ratio-search-inp").addEventListener("keydown", function(e){ if (e.key === "Enter") doSearch(); });
+  return p;
+}
+function openPicker(side){
+  pickSide = side;
+  try{ if (window.__wlBoot) window.__wlBoot(); }catch(e){}
+  var p = pickerEl();
+  el("ratio-picker-title").textContent = side === "A" ? "选分子 A" : "选分母 B";
+  el("ratio-search-res").innerHTML = "";
+  renderPickList();
+  p.classList.add("open");
+  /* 入返回栈：边缘右滑/返回键只退这一层回比率图页，不回桌面（全App规则） */
+  if (window.HY58Back) window.HY58Back.push(closePicker);
+}
+function closePicker(){
+  var p = el("ratio-picker"); if (p) p.classList.remove("open");
+  if (window.HY58Back) window.HY58Back.remove(closePicker);
+}
+function rowHTML(sym, name, unit){
+  var cur = (pickSide === "A" ? state.A : state.B) === sym;
+  return "<button class='ratio-row' type='button' data-ratio-pick='" + esc(sym) + "' data-ratio-name='" + esc(name || "") + "' data-ratio-unit='" + esc(unit || "") + "'>" +
+    "<b>" + esc(name || sym) + "</b><span style='color:var(--muted);font-size:12px'>" + esc(sym) + "</span>" +
+    (cur ? "<span class='cur'>当前</span>" : "<small>" + esc(unit || "") + "</small>") + "</button>";
+}
+function renderPickList(){
+  var box = el("ratio-pick-list");
+  if (!box) return;
+  var w = W();
+  var html = "";
+  if (w && w.indexKey) html += "<div class='ratio-sec'>大盘</div>" + rowHTML(w.indexKey, "A股平均股价", "元");
+  var secs = [];
+  try{ secs = (w && typeof w.sections === "function") ? w.sections() : []; }catch(e){}
+  (secs || []).forEach(function(s){
+    var items = (s && s.items) || [];
+    if (!items.length) return;
+    html += "<div class='ratio-sec'>" + esc(s.name || s.id) + "（名单）</div>";
+    items.forEach(function(it){ if (it && it.sym) html += rowHTML(it.sym, it.name, it.unit); });
+  });
+  if (!html) html = "<div class='wl-muted'>名单还没加载好，先用上面搜索选。</div>";
+  box.innerHTML = html;
+  box.querySelectorAll("[data-ratio-pick]").forEach(function(b){
+    b.addEventListener("click", function(){ chooseSym(b.getAttribute("data-ratio-pick"), b.getAttribute("data-ratio-name"), b.getAttribute("data-ratio-unit")); });
+  });
+}
+async function doSearch(){
+  var inp = el("ratio-search-inp");
+  var res = el("ratio-search-res");
+  var raw = inp ? inp.value.trim() : "";
+  if (!raw || !res) return;
+  res.innerHTML = "<div class='wl-muted'>正在查…</div>";
+  var w = W();
+  var found = null;
+  try{ if (w && typeof w.resolveSymbol === "function") found = await w.resolveSymbol(raw); }catch(e){}
+  if (!found || !found.symbol){ res.innerHTML = "<div class='wl-muted'>没找到（拉不到数据不编数），换个代码试试。</div>"; return; }
+  res.innerHTML = "<div class='ratio-sec'>搜索结果</div>" + rowHTML(found.symbol, found.name, found.unit);
+  var b = res.querySelector("[data-ratio-pick]");
+  if (b) b.addEventListener("click", function(){ chooseSym(found.symbol, found.name, found.unit); });
+}
+function chooseSym(sym, name, unit){
+  if (!sym) return;
+  if (pickSide === "A") state.A = sym; else state.B = sym;
+  if (name) state.names[sym] = name;
+  if (unit) state.units[sym] = unit;
+  saveState();
+  closePicker();
+  renderPair();
+  loadRatio();
+}
+
+/* ---------- 接线 ---------- */
+function wirePage(){
+  var pa = el("ratio-pick-a"), pb = el("ratio-pick-b"), sw = el("ratio-swap");
+  if (pa) pa.addEventListener("click", function(){ openPicker("A"); });
+  if (pb) pb.addEventListener("click", function(){ openPicker("B"); });
+  if (sw) sw.addEventListener("click", function(){
+    var t = state.A; state.A = state.B; state.B = t;
+    saveState(); renderPair(); loadRatio();
+  });
+  document.querySelectorAll("[data-ratio-period]").forEach(function(b){
+    b.addEventListener("click", function(){ setPeriod(b.getAttribute("data-ratio-period")); });
+  });
+  var dr = el("ratio-draw");
+  if (dr) dr.addEventListener("click", function(){ var w = W(); if (w && typeof w.openDrawFull === "function") w.openDrawFull(rKey(), "ratio-"); });
+  var ind = el("ratio-ind");
+  if (ind) ind.addEventListener("click", function(){ var w = W(); if (w && typeof w.openInd === "function") w.openInd(rKey(), "ratio-"); });
+  renderPair();
+}
+function registerModule(){
+  if (typeof MODULES === "undefined" || typeof renderModuleList !== "function") return false;
+  if (MODULES.some(function(m){ return m.id === "ratio"; })) return true;
+  injectCSS();
+  var sec = document.createElement("section");
+  sec.id = "page-ratio"; sec.className = "hidden";
+  sec.innerHTML = pageHTML();
+  var anchor = el("page-watch");
+  if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(sec, anchor.nextSibling);
+  else document.body.appendChild(sec);
+  MODULES.push({ id: "ratio", name: "比率图", desc: "两只标的相除，看谁相对更强", page: "page-ratio", onShow: function(){ ratioOnShow(); } });
+  renderModuleList();
+  wirePage();
+  return true;
+}
+
+/* ---------- 个股详情入口：K线工具栏加「÷」钮 ---------- */
+var _injBusy = false;
+function injectDetailBtn(){
+  if (_injBusy) return;
+  _injBusy = true;
+  try{
+    var tools = document.querySelector("#wl-modal-body .wl-ptools");
+    if (!tools || tools.querySelector("[data-ratio-open]")) return;
+    var btn = document.createElement("button");
+    btn.className = "wl-iconbtn";
+    btn.type = "button";
+    btn.setAttribute("data-ratio-open", "1");
+    btn.setAttribute("aria-label", "比率图");
+    btn.title = "比率图";
+    btn.innerHTML = DIVICON;
+    btn.addEventListener("click", function(){
+      var w = W();
+      var sym = (w && typeof w.modalSym === "function") ? w.modalSym() : null;
+      if (sym){
+        if (sym === state.B) state.B = (state.A !== sym ? state.A : "QQQ"); /* 避免 A/B 同一只画出平线 */
+        state.A = sym; saveState();
+      }
+      if (w && typeof w.closeModal === "function") w.closeModal();
+      if (typeof showTab === "function") showTab("ratio");
+      renderPair();
+      loadRatio();
+    });
+    tools.insertBefore(btn, tools.firstChild);
+  }catch(e){}
+  finally{ _injBusy = false; }
+}
+
+/* ---------- 启动 ---------- */
+var _tries = 0;
+var _iv = setInterval(function(){ if (registerModule() || ++_tries > 60) clearInterval(_iv); }, 250);
+try{
+  var _mo = new MutationObserver(function(){ injectDetailBtn(); });
+  _mo.observe(document.body, { childList: true, subtree: true });
+}catch(e){}
+if (typeof window.__hyWlRedrawKline === "function"){
+  var _oldRedraw = window.__hyWlRedrawKline;
+  window.__hyWlRedrawKline = function(){
+    _oldRedraw();
+    var m = mem();
+    if (ratioVisible() && m && m[rKey()]) drawRatio();
+  };
+}
+window.__ratio = {
+  state: function(){ return state; },
+  key: rKey,
+  load: loadRatio,
+  draw: drawRatio,
+  bars: function(){ var m = mem(); var d = m ? m[rKey()] : null; return d ? d.bars : null; },
+  setPa
