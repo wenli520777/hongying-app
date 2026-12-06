@@ -1,7 +1,7 @@
 /* 红鹰联盟网页版 service worker
    策略：页面与素材同源请求走 cache-first（运行时缓存，首次访问后离线能开壳）；
    跨域数据请求（行情接口等）一律直通网络，不缓存。 */
-var CACHE = "hongying-web-v85";
+var CACHE = "hongying-web-v75";
 var CORE = ["./", "./index.html", "./manifest.json", "./icon.png", "./icon-192.png", "./icon-512.png", "./icon-v50.png", "./eagle-logo-v50.webp"];
 
 self.addEventListener("install", function (e) {
