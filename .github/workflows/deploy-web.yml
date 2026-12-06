@@ -2,7 +2,6 @@ name: deploy-web
 on:
   push:
     paths:
-      - 'web/**'
       - 'web-assets/**'
       - '.github/workflows/deploy-web.yml'
   workflow_dispatch:
@@ -13,27 +12,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install ImageMagick
-        run: sudo apt-get update && sudo apt-get install -y imagemagick
-      - name: Assemble site
+      - name: Decode assets only (do not touch index.html/sw.js on gh-pages)
         run: |
           set -e
           mkdir -p site/assets/sounds
-          # New/changed binary assets live in web-assets/ as base64 text
-          # (taken directly from the current project assets/; the 708
-          # versioned asset files already on gh-pages are kept as-is via
-          # keep_files below -- same filename means same content).
           cat web-assets/ad-genius-v40c.webp.b64.* | base64 -d > site/assets/ad-genius-v40c.webp
           cat web-assets/eagle-logo-v50.webp.b64.* | base64 -d > site/eagle-logo-v50.webp
           cat web-assets/icon-v50.png.b64.* | base64 -d > site/icon-v50.png
           cat web-assets/ai-alert.mp3.b64.* | base64 -d > site/assets/sounds/ai-alert.mp3
-          cp site/icon-v50.png site/icon.png
-          convert site/icon.png -resize 192x192 site/icon-192.png
-          convert site/icon.png -resize 512x512 site/icon-512.png
-          cat web/index.part* > site/index.html
-          cp web/manifest.json web/sw.js site/
+          find web-assets -name '*.b64.*' | sed 's/\.b64\.[^.]*$//' | sort -u | while read base; do
+            case "$base" in
+              web-assets/ad-genius-v40c.webp|web-assets/eagle-logo-v50.webp|web-assets/icon-v50.png|web-assets/ai-alert.mp3) continue;;
+            esac
+            out="site/${base#web-assets/}"
+            mkdir -p "$(dirname "$out")"
+            cat "$base".b64.* | base64 -d > "$out"
+          done
           touch site/.nojekyll
-          ls site | head -20
           find site -type f | wc -l
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v4
