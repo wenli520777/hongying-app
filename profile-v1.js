@@ -725,13 +725,13 @@ function bindPersonRows(root, st){
   });
 }
 
-/* ---------- 动态栏：只列他一个人的帖子（/api/posts 分页拉取后按作者过滤；付费帖不显示） ---------- */
+/* ---------- 动态栏：只列他一个人的帖子（2026-12-18改服务端acct过滤分页,历史帖2.8万条后客户端过滤拉不到;付费帖不显示） ---------- */
 function isPaidPost(p){
   return !!(p && (p.paid || p.isPaid || p.paywall || p.locked || (Number(p.price) || 0) > 0 || (Number(p.priceCents) || 0) > 0));
 }
 function loadAuthorPosts(st){
   /* 先显缓存、后台刷新（2026-12-07）：新数据攒进 fresh，整轮成功才替换旧帖子；失败就留着缓存、不清空 */
-  var pages = 0, fresh = [], before = 0, anyOk = false, capped = false;
+  var pages = 0, fresh = [], before = "", anyOk = false, capped = false;
   function finish(ok){
     st.postsDone = true;
     if (anyOk && ok){
@@ -747,16 +747,17 @@ function loadAuthorPosts(st){
   }
   function next(){
     if (st.postsDone){ if (curState() === st) renderFeedPanel(st); return; }
-    if (pages >= 15){ capped = true; finish(true); return; }
+    if (pages >= 3){ capped = true; finish(true); return; } /* 初始最多3页90条即停(服务端已按作者过滤) */
     pages++;
-    var url = "/api/posts?limit=30" + (before ? "&before=" + before : "");
+    var url = "/api/posts?limit=30&acct=" + encodeURIComponent(st.acct) + (before ? "&before=" + before : "");
     api(url).then(function(r){
       if (!r || !r.ok){ finish(false); return; }
       anyOk = true;
       var list = r.list || [];
-      list.forEach(function(p){ if (String(p.acct) === String(st.acct) && !isPaidPost(p)) fresh.push(p); });
+      list.forEach(function(p){ if (!isPaidPost(p)) fresh.push(p); });
       if (!list.length){ finish(true); return; }
-      before = list[list.length - 1].id;
+      var last = list[list.length - 1];
+      before = (last.createdAt || 0) + "_" + last.id; /* 复合游标:createdAt_id */
       if (list.length < 30){ finish(true); return; }
       /* 没缓存时分页逐步显示（与旧口径一致）；有缓存时等整轮成功再换，避免新旧来回闪 */
       if (!st.postsFromCache && curState() === st){ st.posts = fresh.slice(); renderFeedPanel(st); }

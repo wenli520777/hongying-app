@@ -376,7 +376,13 @@ function byAcct(a){
   if (ME.acct && a === ME.acct) return ME;
   if (FULL[a]) return FULL[a];
   var s = SUMMARY[a];
-  if (s) return { acct:a, name:s.name || ("账号" + a), pub:!!s.public, last: s.last ? { daysAgo:s.daysAgo, sym:s.last.sym, side:s.last.side, px:s.last.px, qty:s.last.qty, date:s.last.date } : null };
+  if (s){
+    var p = { acct:a, name:s.name || ("账号" + a), pub:!!s.public, last: s.last ? { daysAgo:s.daysAgo, sym:s.last.sym, side:s.last.side, px:s.last.px, qty:s.last.qty, date:s.last.date } : null };
+    /* 头像名称统一(2026-12-15):summary带author时展开头像字段(照personOf),换仓提醒卡等处走统一头像口径 */
+    var au = s.author;
+    if (au){ p.avatar = au.avatar || ""; p.avatarMode = au.avatarMode || ""; p.avatarImg = au.avatarImg || ""; p.avatarImgAdmin = au.avatarImgAdmin || ""; p.qqImg = au.qqImg || ""; p.avatarPreset = (typeof au.avatarPreset === "number" ? au.avatarPreset : -1); }
+    return p;
+  }
   return null;
 }
 function wareView(p, ware){
@@ -1677,16 +1683,19 @@ function patchDongtai(){
     var p = byAcct(x.acct); if (!p) return "";
     var pr = regSym(x.last.sym);
     var px = priceOf(x.last.sym);
-    var chg = px > 0 ? (px / x.last.px - 1) * 100 : null;
-    var cls = chg != null && chg >= 0 ? "dt-up" : "dt-dn";
+    /* 头像照帖子卡片(dongtai avHTML)标记:dt-av圆+首字+图,有图显图无图显显示名首字,底色走统一口径mcAvBg */
+    var pick = mcAvPick(p);
+    var avImg = pick.src ? '<img class="' + (pick.qq ? "qq" : "ph") + '" src="' + esc(pick.src) + '" alt="" onerror="this.style.display=\'none\'">' : "";
+    var avHTML = '<div class="dt-av" style="background:' + mcAvBg(p, pick) + '">' + esc(String(p.name || "鹰").slice(0, 1)) + avImg + '</div>';
     return '<div class="dt-post" data-mcdt="' + esc(x.acct) + '">'
-      + '<div class="dt-ph"><span class="dt-av" style="background:#22345c">' + esc(String(p.name).charAt(0)) + '</span>'
+      + '<div class="dt-ph">' + avHTML
       + '<div><span class="dt-nm">' + esc(p.name) + '</span><span class="dt-vip">模拟仓</span>'
       + '<div class="dt-tm">' + x.daysAgo + '天前 · 调仓提醒</div></div>'
       + '<span class="dt-rd">' + (isFollowed(x.acct) ? "已关注" : "未关注") + '</span></div>'
-      + '<div class="dt-tx">' + esc(p.name) + ' ' + esc(x.last.side) + '了 ' + esc(pr.name) + '（' + x.last.px + ' × ' + x.last.qty + '）</div>'
-      + '<button class="dt-card" data-mcdtcard="' + esc(x.acct) + '"><div class="r1"><span class="dt-mkt">' + esc(pr.mkt) + '</span><span class="dt-sn">' + esc(pr.name) + '</span><span class="dt-code">' + esc(x.last.sym) + '</span>' + (chg != null ? '<span class="dt-chg ' + cls + '">' + (chg >= 0 ? "+" : "") + chg.toFixed(1) + '%</span>' : '') + '</div>'
-      + '<div class="dt-pr"><span>调仓价 <b>' + x.last.px + '</b></span><span>目前 <b>' + (px > 0 ? px : "暂缺") + '</b></span>' + (chg != null ? '<span>调仓以来 <b class="' + cls + '">' + (chg >= 0 ? "+" : "") + chg.toFixed(1) + '%</b></span>' : '') + '</div></button>'
+      /* 价格数量隐藏(2026-12-15用户令):正文不带价×量,卡上不显调仓价/调仓以来%/涨跌徽标(涨幅能反推调仓价),只留公开市价 */
+      + '<div class="dt-tx">' + esc(p.name) + ' ' + esc(x.last.side) + '了 ' + esc(pr.name) + '</div>'
+      + '<button class="dt-card" data-mcdtcard="' + esc(x.acct) + '"><div class="r1"><span class="dt-mkt">' + esc(pr.mkt) + '</span><span class="dt-sn">' + esc(pr.name) + '</span><span class="dt-code">' + esc(x.last.sym) + '</span></div>'
+      + '<div class="dt-pr"><span>目前 <b>' + (px > 0 ? px : "暂缺") + '</b></span></div></button>'
       + '<div class="mc-lbl" style="margin-top:8px">点开看他的模拟仓战绩</div>'
       + '</div>';
   }).join("");

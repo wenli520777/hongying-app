@@ -9,7 +9,7 @@
 if (window.__HY58_SOCIAL__) return; window.__HY58_SOCIAL__ = true;
 
 var API = "https://api.wenzi520777.dpdns.org";
-var APP_VERSION = "1.0.0.91";
+var APP_VERSION = "1.0.0.97";
 var ONL_LS = "hongying-online-v1", ADM_LS = "hongying-admin-v1", MEM_LS = "hongying-member-v1", MEMBERS_LS = "hongying-profile-members-v1"; /* MEMBERS_LS 与 profile-v1.js 同一个 key：上次成功拉取的成员名单 */
 var QQ_LS = "wo-de-yang-ban-v4";
 var PENDING_LS = "hy58-msg-pending", ANN_LS = "hy58-ann-seen";
@@ -551,6 +551,8 @@ function buildTopbar(){
 
 /* ================= 好友（friends-sample + 第81项全员好友） ================= */
 var membersCache = [], unreadByAcct = {}, unreadTotal = 0, frOffline = false; /* 2026-12-04:连不上显示真实空状态,不编造名单 */
+var membersLoading = false; /* 2026-12-08 缓存优先②: /api/members 拉取中, 此时空名单显"加载中…"而非"暂无成员"(防 refreshUnread 先回盖掉占位) */
+var frStatusTimer = null; /* 2026-12-08 缓存优先②: 好友页打开期间每30秒就地更新状态位, 关页即停 */
 function normMember(u){
   /* C-M07: 缓存只存原始数据（rawStatus/rawOnline/lastSeen + raw），online/status 仅为拉取时刻快照，render 时由 freshStatusOf 现算 */
   var _st = statusOf(u);
@@ -591,7 +593,8 @@ function renderFriends(filter){
     return (parseInt(an, 10) || 0) - (parseInt(bn, 10) || 0);
   });
   var cnt = $("hy58-friend-cnt");
-  if (cnt) cnt.textContent = "（" + membersCache.length + "人 · 在线" + membersCache.filter(function(f){ return freshStatusOf(f) !== "offline"; }).length + "）";
+  /* 2026-12-08 缓存优先②: 冷启动拉取中且无缓存时不写"0人", 等名单回来再写数 */
+  if (cnt && !(membersLoading && !membersCache.length)) cnt.textContent = "（" + membersCache.length + "人 · 在线" + membersCache.filter(function(f){ return freshStatusOf(f) !== "offline"; }).length + "）";
   box.innerHTML = list.length ? list.map(function(f){
     var un = unreadByAcct[f.acct] || 0;
     return '<div class="hy58-friend" role="button" tabindex="0" data-acct="' + esc(f.acct) + '">' + frAvHTML(f) +
@@ -599,7 +602,7 @@ function renderFriends(filter){
       '<span class="hy58-fsub" style="display:block">账号 ' + esc(f.acct) + '</span></span>' +
       (un ? '<span class="hy58-unreadn">' + un + '</span>' : "") +
       '<span class="hy58-onl ' + statusCls(f) + '">' + statusText(f) + '</span></div>';
-  }).join("") : '<div class="hy58-empty">' + (filter ? "没找到这个成员" : (frOffline ? "连不上服务器，稍后再试" : "暂无成员")) + '</div>';
+  }).join("") : '<div class="hy58-empty">' + (filter ? "没找到这个成员" : (frOffline ? "连不上服务器，稍后再试" : (membersLoading ? "加载中…" : "暂无成员"))) + '</div>';
   box.querySelectorAll(".hy58-friend").forEach(function(b){
     b.addEventListener("click", function(){ openFriendCard(b.dataset.acct); });
     b.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openFriendCard(b.dataset.acct); } });
@@ -622,7 +625,9 @@ function loadMembers(force){
     membersLastOk = true;
     return Promise.resolve(true);
   }
+  membersLoading = true; /* 2026-12-08: 拉取中标记, 期间 renderFriends 空名单显"加载中…" */
   return api("/api/members").then(function(d){
+    membersLoading = false;
     var list = (d && (d.members || d.list || d.users)) || null;
     if (Array.isArray(list)){
       frOffline = false;
@@ -638,6 +643,7 @@ function loadMembers(force){
     renderFriends(($("hy58-fr-q") || {}).value || "");
     return membersLastOk;
   }).catch(function(){
+    membersLoading = false;
     membersLastOk = false;
     if (!membersCache.length) frOffline = true;
     renderFriends(($("hy58-fr-q") || {}).value || "");
@@ -687,7 +693,7 @@ function openFriendCard(acct){
   });
 }
 function closeFriendCard(){ var ov = $("hy58-fr-overlay"); if (ov) ov.classList.remove("show"); window.HY58Back.remove(closeFriendCard); }
-function closeFriends(){ var p = $("hy58-fr-page"); if (p) p.hidden = true; window.HY58Back.remove(closeFriends); syncTopActive(); }
+function closeFriends(){ var p = $("hy58-fr-page"); if (p) p.hidden = true; if (frStatusTimer){ clearInterval(frStatusTimer); frStatusTimer = null; } window.HY58Back.remove(closeFriends); syncTopActive(); }
 function openFriends(){
   var p = $("hy58-fr-page");
   if (!p){
@@ -715,6 +721,28 @@ function openFriends(){
     renderFriends(($("hy58-fr-q") || {}).value || "");
     if (ok === false) toast(membersCache.length ? "刷新失败，显示的是上次的数据" : "刷新失败，请稍后再试");
   });
+  /* 2026-12-08 缓存优先②: 好友页打开期间每30秒就地更新状态位(头像点/状态文字/头上在线数),
+     不重建列表、不动排序; 关页即停, 不留后台定时器。 */
+  if (frStatusTimer) clearInterval(frStatusTimer);
+  frStatusTimer = setInterval(function(){
+    var fr = $("hy58-fr-page");
+    if (!fr || fr.hidden || document.hidden) return;
+    if (!membersCache.length) return;
+    var online = 0;
+    membersCache.forEach(function(m){ if (freshStatusOf(m) !== "offline") online++; });
+    var cnt = $("hy58-friend-cnt");
+    if (cnt) cnt.textContent = "（" + membersCache.length + "人 · 在线" + online + "）";
+    document.querySelectorAll("#hy58-friend-list .hy58-friend").forEach(function(row){
+      var m = null;
+      for (var i = 0; i < membersCache.length; i++){ if (String(membersCache[i].acct) === row.dataset.acct){ m = membersCache[i]; break; } }
+      if (!m) return;
+      var st = freshStatusOf(m);
+      var dot = row.querySelector(".hy58-fav .dot");
+      if (dot) dot.className = "dot " + (st === "background" ? "bg" : (st === "online" ? "on" : "off"));
+      var onl = row.querySelector(".hy58-onl");
+      if (onl){ onl.textContent = statusText(m); onl.className = "hy58-onl " + statusCls(m); }
+    });
+  }, 30000);
   refreshUnread();
 }
 /* 未读红点 */

@@ -4,13 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="icon.png" />
-<link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#070d18" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="icon" href="data:," />
 <script>
 /* Theme (白天/黑夜): read the saved choice before first paint so there is
    no flash of the wrong mode. Modes: auto （跟随系统， default) / light / dark. */
@@ -22,7 +16,7 @@ try{
   }
 }catch(e){}
 </script>
-<title>红鹰联盟</title>
+<title>公开合并页</title>
 <style>
 :root{
   --bg:#eef1f7; --panel:#ffffff; --panel2:#f4f6fb; --ink:#131a29; --muted:#5b6a84;
@@ -550,6 +544,13 @@ html[data-theme="dark"] #page-crcl .ds-hero-night{display:block}
 .wl-ind-note b{color:var(--ink)}
 .wl-ind-hide{display:none!important}
 .wl-alert-opts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.wl-alert-notify-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.wl-alert-notify-opts label{display:inline-flex;align-items:center;gap:8px;color:var(--ink);margin:0;font-size:14px;min-width:0}
+#wl-alert-modal .wl-alert-notify-opts input.hy-sw-cb::after{content:""}
+#wl-alert-modal .wl-alert-notify-opts input.hy-sw-cb:checked::after{content:""}
+.al-email-note{margin-top:6px;color:#e8402f}
+.al-judge-toggle{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 0 2px;font-size:13px;color:var(--muted);cursor:pointer}
+.al-judge-body{margin-top:2px}
 .wl-alert-opts label{display:inline-flex;align-items:center;gap:5px;color:var(--ink);margin:0;font-size:14px}
 .wl-alert-opts input{width:18px;height:18px;flex:0 0 auto}
 .wl-alert-off{opacity:.45}
@@ -3719,16 +3720,17 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
           <div class="wl-alert-field"><label>预警频率</label>
             <div class="wl-alert-opts">
               <label><input type="radio" name="al-freq" value="once" checked /> 单次（触发后自动删除）</label>
-              <label><input type="radio" name="al-freq" value="minute" /> 长期（到了就提醒，每1分钟重复，直到手动删）</label>
+              <label><input type="radio" name="al-freq" value="minute" /> 长期（每1分钟重复，手动删才停）</label>
             </div>
           </div>
-          <div class="wl-alert-field"><label>通知方式（可多选）</label>
-            <div class="wl-alert-opts">
+          <div class="wl-alert-field"><label>通知方式</label>
+            <div class="wl-alert-notify-opts">
               <label><input type="checkbox" class="hy-sw-cb" data-hysw-pill="0" id="al-n-app" checked /> APP通知</label>
               <label><input type="checkbox" class="hy-sw-cb" data-hysw-pill="0" id="al-n-vib" checked /> 震动</label>
-              <label><input type="checkbox" class="hy-sw-cb" data-hysw-pill="0" id="al-n-music" checked /> 音乐（没选音乐文件时用系统默认提示音）</label>
-              <label class="wl-alert-off"><input type="checkbox" class="hy-sw-cb" data-hysw-pill="0" id="al-n-email" disabled /> 邮箱（暂未开通）</label>
+              <label><input type="checkbox" class="hy-sw-cb" data-hysw-pill="0" id="al-n-music" checked /> 音乐</label>
+              <label><input type="checkbox" class="hy-sw-cb" data-hysw-pill="0" id="al-n-email" /> 邮箱</label>
             </div>
+            <div class="wl-note al-email-note" id="al-email-note" hidden>还没绑定邮箱，先去「我的」页绑定邮箱，再回来勾选。</div>
             <div class="wl-alert-sec" style="margin-top:8px">
               <span class="wl-note">预警铃声：</span>
               <select class="al-sound-sel">
@@ -3744,15 +3746,16 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
               <input type="file" id="al-music-file" accept="audio/*" class="hidden" />
             </div>
           </div>
-          <div class="wl-alert-field"><label>备注（限30字）</label>
-            <input type="text" id="al-remark" maxlength="30" placeholder="可选" />
+          <div class="wl-alert-field"><label>备注</label>
+            <input type="text" id="al-remark" maxlength="30" />
             <div class="wl-note" id="al-remark-count">0/30</div>
           </div>
           <button class="btn primary" id="al-create-btn" style="width:100%;min-height:48px">创建预警</button>
           <div class="wl-note" id="al-msg"></div>
           <h4>当前预警</h4>
           <div id="al-cur-list"></div>
-          <div class="wl-note">判定说明：App在前台或悬浮窗开着、价格刷新到新数据时判定；App被系统杀掉后不保证提醒。指标预警：悬浮窗后台每轮拉最新价判，指标线按所选周期用最新价重算当前根（周线EMA=本周收盘用最新价算，线随价动）；历史K线用缓存（4小时），到期才拉新。</div>
+          <button type="button" class="al-judge-toggle" id="al-judge-toggle" aria-expanded="false">判定说明 ›</button>
+          <div class="wl-note al-judge-body" id="al-judge-body" hidden>App在前台或悬浮窗开着、价格刷新到新数据时判定；App被系统杀掉后不保证提醒。指标预警：悬浮窗后台每轮拉最新价判，指标线按所选周期用最新价重算当前根（周线EMA=本周收盘用最新价算，线随价动）。</div>
         </div>
       </div>
     </div>
@@ -3798,7 +3801,7 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
           </div>
           <h4>全部预警</h4>
           <div id="al-mine-list"></div>
-          <div class="wl-note">判定说明：App在前台或悬浮窗开着、价格刷新到新数据时判定；App被系统杀掉后不保证提醒。邮箱通知暂未开通。</div>
+          <div class="wl-note">判定说明：App在前台或悬浮窗开着、价格刷新到新数据时判定；App被系统杀掉后不保证提醒。</div>
         </div>
       </div>
     </div>
@@ -4542,7 +4545,7 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
                   &lt;div class=&quot;entry vercard&quot; id=&quot;verCard&quot;&gt;
             &lt;span class=&quot;entry-main&quot;&gt;
               &lt;span class=&quot;entry-title&quot;&gt;🔄 版本更新 &lt;span class=&quot;ver-badge&quot; id=&quot;verBadge&quot; hidden&gt;有新版&lt;/span&gt;&lt;/span&gt;
-              &lt;span class=&quot;entry-sub&quot; id=&quot;verCur&quot;&gt;当前版本 v1.0.0.91&lt;/span&gt;
+              &lt;span class=&quot;entry-sub&quot; id=&quot;verCur&quot;&gt;当前版本 v1.0.0.97&lt;/span&gt;
               &lt;span class=&quot;entry-sub&quot; id=&quot;verLatest&quot;&gt;已是最新版&lt;/span&gt;
               &lt;span class=&quot;entry-sub&quot; id=&quot;verNotes&quot; hidden&gt;&lt;/span&gt;
             &lt;/span&gt;
@@ -6811,7 +6814,7 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
 &lt;/script&gt;
 &lt;script&gt;
 (function(){
-  var CUR_CODE=91;
+  var CUR_CODE=97;
   var VER_URL=&quot;https://wenzi520777.dpdns.org/hongying/version.json&quot;;
   var APK_URL=&quot;https://wenzi520777.dpdns.org/hongying/hongying.apk&quot;;
   var LS_LAST=&quot;hongying-ver-lastcheck&quot;;
@@ -13389,7 +13392,17 @@ async function wlFetchDailyBars(symbol){
   if (!isIndex) bars = await wlYahooOhlcFull(symbol);
   if (!bars){
     var secid2 = isIndex ? WL_INDEX_SECID : await wlEmSecidResolve(symbol);
-    if (secid2){ bars = await wlEmOhlcRange(secid2, "0", 30); fsrc = "东方财富"; }
+    if (secid2 && isIndex){ /* 2026-12-19修大盘K线暂缺：全历史beg=0分段多易超时，先拉近5年（与wlFetchIndex同口径）画上，失败再试全历史 */
+      var beg5 = emDayStr(new Date(Date.now() - 5 * 365.25 * 86400000));
+      bars = await wlEmOhlcRange(secid2, beg5, 4);
+      if (!bars) bars = await wlEmOhlcRange(secid2, "0", 30);
+      fsrc = "东方财富";
+    } else if (secid2){ /* 个股东财兜底同理：先近5年画上，失败再全历史，避免无缓存首拉超时暂缺 */
+      var beg5b = emDayStr(new Date(Date.now() - 5 * 365.25 * 86400000));
+      bars = await wlEmOhlcRange(secid2, beg5b, 4);
+      if (!bars) bars = await wlEmOhlcRange(secid2, "0", 30);
+      fsrc = "东方财富";
+    }
   }
   if (!bars && /-USD$/.test(symbol)){ /* v1.0.0.55 第49项：杠杆代币全量走币安K线 */
     bars = await wlBinanceKlines(symbol, 1000); fsrc = "币安";
@@ -15729,6 +15742,31 @@ function wlDrawNoData(box, cvId, msg){
   var dd = box.querySelector("[data-draw-done]");
   if (dd) dd.addEventListener("click", function(){ if (wlDrawFullState) wlCloseDrawFull(); });
 }
+/* 2026-12-08 缓存优先①: 分时/分钟线没拉到时, 有旧日K就先画日K兜底, 不留空白画布。
+   递归进的是日线分支(周期临时换成 day), 不会死循环; 分钟线回来后 wlEnsureIntraday
+   按原周期重画, 提示行随重绘消失。无旧日K返回 false, 调用方走原有加载/暂缺文案。 */
+function wlDrawKlineDailyFallback(sym, prefix, opts, noteHtml, retryKey){
+  var data = wlKlineMem[sym];
+  if (!data || !data.bars || data.bars.length < 2) return false;
+  var saved = wlKlinePeriod;
+  wlKlinePeriod = "day";
+  try{ wlDrawKline(sym, prefix, opts); }finally{ wlKlinePeriod = saved; }
+  var box = (opts && opts.boxEl) ? opts.boxEl : wlEl(prefix + "wl-kline-box");
+  if (!box) return true;
+  var note = document.createElement("div");
+  note.className = "wl-muted wl-kline-fallback-note";
+  note.innerHTML = noteHtml || "";
+  if (retryKey){
+    var rb = document.createElement("button");
+    rb.className = "btn"; rb.setAttribute("data-wl-intra-retry", "1"); rb.textContent = "重试";
+    rb.addEventListener("click", function(){ delete wlIntraErr[retryKey]; wlDrawKline(sym, prefix, opts); });
+    note.appendChild(document.createTextNode(" "));
+    note.appendChild(rb);
+  }
+  /* 提示行放盒子最前(周期按钮下方、K线图上方), 360px 弹窗里不用滚到底也能看到 */
+  box.insertBefore(note, box.firstChild);
+  return true;
+}
 function wlDrawKline(sym, prefix, opts){
   prefix = prefix || "";
   opts = opts || {};
@@ -15743,6 +15781,8 @@ function wlDrawKline(sym, prefix, opts){
     if (!idata || !idata.bars || idata.bars.length < 2){
       var _ik = sym + "|" + kpDef.base;
       if (wlIntraErr[_ik]){ /* 2026-12-07 缓存补齐:拉失败显暂缺+重试,不再无限重拉 */
+        /* 2026-12-08 缓存优先①: 有旧日K先画日K兜底, 提示行里挂重试 */
+        if (wlDrawKlineDailyFallback(sym, prefix, opts, "暂缺（没拉到" + kpDef.label + "数据），先看日K", _ik)) return;
         var _msg = "暂缺（没拉到" + kpDef.label + "数据）";
         if (cvId === "wl-kline-canvas-draw"){ wlDrawNoData(box, cvId, _msg); box.insertAdjacentHTML("beforeend", "<button class='btn' data-wl-intra-retry='1'>重试</button>"); }
         else box.innerHTML = "<div class='wl-muted'>" + _msg + " <button class='btn' data-wl-intra-retry='1'>重试</button></div>";
@@ -15750,13 +15790,17 @@ function wlDrawKline(sym, prefix, opts){
         if (_rb) _rb.addEventListener("click", function(){ delete wlIntraErr[_ik]; wlDrawKline(sym, prefix, opts); });
         return;
       }
+      /* 2026-12-08 缓存优先①: 分钟线加载中, 有旧日K先画日K兜底, 再后台拉分钟线 */
+      if (wlDrawKlineDailyFallback(sym, prefix, opts, "分时加载中，先看日K")){ wlEnsureIntraday(sym, kpDef, prefix, opts); return; }
       if (cvId === "wl-kline-canvas-draw") wlDrawNoData(box, cvId, "分钟线加载中…（" + kpDef.label + "，点开才拉，拉不到显示暂缺）");
       else box.innerHTML = "<div class='wl-muted'>分钟线加载中…（" + kpDef.label + "，点开才拉，拉不到显示暂缺）</div>";
       wlEnsureIntraday(sym, kpDef, prefix, opts);
       return;
     }
     bars = wlAggIntra(idata.bars, kpDef.mins);
-    if (!bars || bars.length < 2){ if (cvId === "wl-kline-canvas-draw") wlDrawNoData(box, cvId, "暂缺（没拉到分钟线数据）"); else box.innerHTML = "<div class='wl-muted'>暂缺（没拉到分钟线数据）</div>"; return; }
+    if (!bars || bars.length < 2){ /* 2026-12-08 缓存优先①: 分钟线聚合不足, 有旧日K先画日K兜底 */
+      if (wlDrawKlineDailyFallback(sym, prefix, opts, "暂缺（没拉到分钟线数据），先看日K")) return;
+      if (cvId === "wl-kline-canvas-draw") wlDrawNoData(box, cvId, "暂缺（没拉到分钟线数据）"); else box.innerHTML = "<div class='wl-muted'>暂缺（没拉到分钟线数据）</div>"; return; }
     if (kpDef.line && bars.length >= 2){ /* v1.0.0.45 分时：只画最近一个交易日 */
       var _ld = bars[bars.length - 1][0].slice(0, 10);
       var _db = bars.filter(function(b){ return b[0].slice(0, 10) === _ld; });
@@ -18113,6 +18157,7 @@ function wlFloatBuildConfig(){
           enabled: !!a.enabled, remark: a.remark || "",
           notifyApp: !!(a.notify && a.notify.app), notifyVib: !!(a.notify && a.notify.vibrate),
           notifyMusic: !!(a.notify && a.notify.music),
+          notifyEmail: !!(a.notify && a.notify.email),
           yahoo: spec.yahoo || "", yahooExt: spec.yahooExt || "", em: spec.em || "",
           sina: spec.sina || "", bn: spec.bn || "" };
       });
@@ -18136,7 +18181,12 @@ function wlFloatPushIfRunning(){
   if (!WL_FLOAT) return;
   var b = wlFloatBridge();
   if (!b) return;
-  try{ if (b.floatIsRunning()) b.floatStart(JSON.stringify(wlFloatBuildConfig())); }catch(e){}
+  /* 2026-12-19修手动关后又冒回：服务因推流/预警常驻时isRunning仍true，
+     回前台重推配置会把窗口重新打开。只在窗口真显示时才重推。 */
+  try{
+    var showing = (typeof b.floatIsWindowShowing === "function") ? b.floatIsWindowShowing() : b.floatIsRunning();
+    if (showing) b.floatStart(JSON.stringify(wlFloatBuildConfig()));
+  }catch(e){}
 }
 /* 在线时长心跳(2026-12-04):回前台时重推一次配置,让原生服务拿到最新登录态(hbToken),
    之后锁屏/后台时段靠原生心跳累计;配置没变时重推无副作用(与预警保存同一路径)。 */
@@ -18182,7 +18232,7 @@ function wlFloatRender(){
   if (!b) status = "当前是浏览器预览，没有原生桥，悬浮窗只能在 App 里开启（设置可以先存好）。";
   else {
     var can = false, running = false;
-    try{ can = b.floatCanOverlay(); running = b.floatIsRunning(); }catch(e){}
+    try{ can = b.floatCanOverlay(); running = (typeof b.floatIsWindowShowing === "function") ? b.floatIsWindowShowing() : b.floatIsRunning(); }catch(e){}
     status = running ? "悬浮窗正在运行。改设置会马上同步过去。"
       : can ? "悬浮窗权限已允许，点「开启悬浮窗」就能用。"
       : "没权限：点「开启悬浮窗」去系统设置允许后回来再点";
@@ -18299,7 +18349,9 @@ function wlFloatRender(){
         return;
       }
       try{ if (typeof br.floatSetAutoStart === "function") br.floatSetAutoStart(!!WL_FLOAT.autostart); }catch(e){}
-      var r = br.floatStart(JSON.stringify(wlFloatBuildConfig()));
+      var r = (typeof br.floatStartUser === "function")
+        ? br.floatStartUser(JSON.stringify(wlFloatBuildConfig()))
+        : br.floatStart(JSON.stringify(wlFloatBuildConfig()));
       /* v1.0.0.46 点「开启」成功后设置弹窗自动关闭，悬浮窗缩到边上（原生侧已收起） */
       if (r === "OK"){ wlFloatClose(); return; }
       if (st) st.textContent = "开启失败：" + r + "，再试一次或检查悬浮窗权限。";
@@ -18335,8 +18387,9 @@ function wlFloatClose(){
    该单；minute=长期，价格到了持续提醒、同条60秒内不重复（弹窗没关
    或单子没删时每1分钟再提醒一次），直到手动停/删。判定只在页面拿到新价格时跑（wlRefresh 完成后调用
    wlAlertCheckAll，悬浮窗在跑时页面侧刷新同样走这条路）；App被系统
-   杀掉后页面没了，不保证提醒，文案如实标注。邮箱本App无发送通道，
-   只置灰标注「暂未开通」，不假装能发。 */
+   杀掉后页面没了，不保证提醒，文案如实标注。邮箱(2026-12-15开通):
+   预警勾了邮箱且已绑邮箱时,前台触发走页面调 /api/alert/email-notify,
+   悬浮窗后台触发由 FloatService 调同一接口,服务端冷却防重复。 */
 var WL_ALERT_LS = "hongying-alerts-v1";
 var WL_ALERT_SET_LS = "hongying-alert-set-v1";
 var WL_ALERT_LOG_LS = "hongying-alert-log-v1";
@@ -18488,6 +18541,7 @@ function wlAlertOpenCreate(sym){
   var rem = wlEl("al-remark"); if (rem) rem.value = "";
   var rc = wlEl("al-remark-count"); if (rc) rc.textContent = "0/30";
   wlAlertSyncMusicLabels();
+  wlAlertSyncEmailPill();
   wlAlertUpdateCreateHints();
   wlAlertRenderCur();
   var modal = wlEl("wl-alert-modal");
@@ -18519,9 +18573,9 @@ function wlAlertCreate(){
     app: !!(wlEl("al-n-app") && wlEl("al-n-app").checked),
     vibrate: !!(wlEl("al-n-vib") && wlEl("al-n-vib").checked),
     music: !!(wlEl("al-n-music") && wlEl("al-n-music").checked),
-    email: false
+    email: !!(wlEl("al-n-email") && wlEl("al-n-email").checked)
   };
-  if (!notify.app && !notify.vibrate && !notify.music){ fail("至少选一种通知方式。"); return; }
+  if (!notify.app && !notify.vibrate && !notify.music && !notify.email){ fail("至少选一种通知方式。"); return; }
   var remark = (wlEl("al-remark").value || "").slice(0, 30);
   var a = {
     id: "al" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36),
@@ -18561,9 +18615,9 @@ function wlIndAlertCreate(){
     app: !!(wlEl("al-n-app") && wlEl("al-n-app").checked),
     vibrate: !!(wlEl("al-n-vib") && wlEl("al-n-vib").checked),
     music: !!(wlEl("al-n-music") && wlEl("al-n-music").checked),
-    email: false
+    email: !!(wlEl("al-n-email") && wlEl("al-n-email").checked)
   };
-  if (!notify.app && !notify.vibrate && !notify.music){ fail("至少选一种通知方式。"); return; }
+  if (!notify.app && !notify.vibrate && !notify.music && !notify.email){ fail("至少选一种通知方式。"); return; }
   var remark = (wlEl("al-remark").value || "").slice(0, 30);
   var a = {
     id: "al" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36),
@@ -18601,6 +18655,7 @@ function wlAlertRenderMine(){
     if (a.notify && a.notify.app) ways.push("APP通知");
     if (a.notify && a.notify.vibrate) ways.push("震动");
     if (a.notify && a.notify.music) ways.push("音乐");
+    if (a.notify && a.notify.email) ways.push("邮箱");
     return "<div class='wl-alert-row'>" +
       "<label class='wl-alert-switch' style='padding:0'><input type='checkbox' class='hy-sw-cb' data-hysw-pill='0' data-al-toggle='" + a.id + "'" + (a.enabled ? " checked" : "") + " /></label>" +
       "<span class='wl-alert-grow'><b>" + wlAlertEsc(a.name) + "</b> " + wlAlertDesc(a) + (a.kind === "ind" ? "（线 " + wlFmtPrice(a.target) + "）" : "") +
@@ -18692,6 +18747,32 @@ function wlAlertBanner(text){
   if (b._alTimer) clearTimeout(b._alTimer);
   b._alTimer = setTimeout(function(){ b.classList.remove("show"); }, 8000);
 }
+function wlAlertEmailBound(){
+  try{
+    var m = JSON.parse(localStorage.getItem("hongying-member-v1") || "null");
+    return !!(m && m.email && m.emailVerified);
+  }catch(e){ return false; }
+}
+function wlAlertSyncEmailPill(){
+  var cb = wlEl("al-n-email"), note = wlEl("al-email-note");
+  if (!cb) return;
+  if (!wlAlertEmailBound()) cb.checked = false;
+  if (note) note.hidden = true;
+}
+function wlAlertSendEmail(a, price, body){
+  try{
+    var onl = JSON.parse(localStorage.getItem("hongying-online-v1") || "null");
+    if (!onl || !onl.token) return;
+    var dir = "涨到";
+    if (a.kind === "ind") dir = (a.trigger === "crossUp" || a.trigger === "gold" || a.trigger === "touchUp") ? "涨到" : "跌到";
+    else dir = a.dir === "up" ? "涨到" : "跌到";
+    fetch("https://api.wenzi520777.dpdns.org/api/alert/email-notify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + onl.token },
+      body: JSON.stringify({ sym: a.code || a.sym, name: a.name, dir: dir, price: price, cond: body || "" })
+    }).catch(function(){});
+  }catch(e){}
+}
 function wlAlertFire(a, price, indRes){
   var title = (a.kind === "ind" ? "指标预警：" : "价格预警：") + a.name;
   var body = a.kind === "ind" ? wlIndAlertFireText(a, price, indRes) : (a.name + " " + wlAlertDirText(a) + " " + wlFmtPrice(a.target) + "，现价 " + wlFmtPrice(price) + (a.remark ? "。" + a.remark : ""));
@@ -18704,7 +18785,8 @@ function wlAlertFire(a, price, indRes){
   }catch(e){}
   var floatOn = false;
   try{ floatOn = !!(window.AndroidHttp && typeof window.AndroidHttp.floatIsRunning === "function" && window.AndroidHttp.floatIsRunning()); }catch(e){}
-  if (floatOn) return; /* 悬浮窗服务侧会弹窗+震动+音乐，页面这边不重复发 */
+  if (floatOn) return; /* 悬浮窗服务侧会弹窗+震动+音乐+邮件，页面这边不重复发 */
+  if (a.notify && a.notify.email) wlAlertSendEmail(a, price, body);
   if (a.notify && a.notify.app){
     wlAlertPopup(title, body);
     try{ if(window.AndroidHttp && typeof window.AndroidHttp.alertNotify==="function") window.AndroidHttp.alertNotify(title, body); }catch(e){}
@@ -18720,7 +18802,7 @@ function wlAlertFire(a, price, indRes){
     wlAlertPlaySound();
   }
 }
-var WL_SOUND_FILES = { ai: "sounds/ai-alert.mp3", gugu: "sounds/gugu-song.mp3" }; /* 网页版路径:铃声在 web/sounds/,不用 App 的 assets/sounds/ 前缀 */ /* 内置铃声：AI预警 + 咕咕歌（2026-12-04用户定可选，默认仍AI预警） */
+var WL_SOUND_FILES = { ai: "assets/sounds/ai-alert.mp3", gugu: "assets/sounds/gugu-song.mp3" }; /* 内置铃声：AI预警 + 咕咕歌（2026-12-04用户定可选，默认仍AI预警） */
 function wlAlertSyncSoundSel(){
   document.querySelectorAll(".al-sound-sel").forEach(function(sel){ sel.value = WL_ALERT_SET.sound || "default"; });
   document.querySelectorAll(".al-music-row").forEach(function(r){ r.style.display = (WL_ALERT_SET.sound === "custom") ? "" : "none"; });
@@ -19060,7 +19142,7 @@ function wlIndAlertSyncUI(){
   if (note){
     var f = WL_IND_ALERT_FREQ[period];
     note.innerHTML = "<b>怎么判（刷新频率按周期）：</b>" + (f ? f.label : "") +
-      "。悬浮窗后台每轮拉最新价判定，指标线按所选周期用最新价重算当前根（线随价动）；历史K线用缓存（4小时），到期才拉新，不每轮全量重算。";
+      "。悬浮窗后台每轮拉最新价判定，指标线按所选周期用最新价重算当前根（线随价动）。";
   }
 }
 function wlIndAlertWire(){
@@ -19085,6 +19167,23 @@ function wlAlertWire(){
   if (rem) rem.addEventListener("input", function(){
     var c = wlEl("al-remark-count");
     if (c) c.textContent = rem.value.length + "/30";
+  });
+  var _alEmailCb = wlEl("al-n-email");
+  if (_alEmailCb) _alEmailCb.addEventListener("click", function(e){
+    if (!wlAlertEmailBound()){
+      e.preventDefault();
+      _alEmailCb.checked = false;
+      var note = wlEl("al-email-note");
+      if (note) note.hidden = false;
+    }
+  });
+  var _alJudgeT = wlEl("al-judge-toggle");
+  if (_alJudgeT) _alJudgeT.addEventListener("click", function(){
+    var b = wlEl("al-judge-body");
+    if (!b) return;
+    b.hidden = !b.hidden;
+    _alJudgeT.textContent = b.hidden ? "判定说明 ›" : "判定说明 ⌄";
+    _alJudgeT.setAttribute("aria-expanded", b.hidden ? "false" : "true");
   });
   var cb = wlEl("al-create-btn");
   if (cb) cb.addEventListener("click", wlAlertCreate);
@@ -19300,7 +19399,7 @@ window.__hyOpenStock = function(sym){
   })();
 };
 window.__wlVix = { open: wlOpenVix, close: wlCloseVix, data: function(){ return WL_VIX; }, fetch: wlVixFetch, check: wlVixCheckAlert, alertGet: wlVixAlertGet, alertSet: wlVixAlertSet, episodes: wlVixEpisodes, indexOpen: wlOpenIndexFull, indexClose: wlCloseIndexFull, usExtLabel: wlUsExtLabel };
-window.__wlAlert = { check: wlAlertCheckAll, list: function(){ return WL_ALERTS; }, set: function(){ return WL_ALERT_SET; }, openCreate: wlAlertOpenCreate, openMine: wlAlertOpenMine, closeAll: wlAlertCloseAll };
+window.__wlAlert = { check: wlAlertCheckAll, list: function(){ return WL_ALERTS; }, set: function(){ return WL_ALERT_SET; }, openCreate: wlAlertOpenCreate, openMine: wlAlertOpenMine, closeAll: wlAlertCloseAll, fire: wlAlertFire, syncEmailPill: wlAlertSyncEmailPill };
 })();
 </script>
 
@@ -19435,6 +19534,7 @@ window.__wlAlert = { check: wlAlertCheckAll, list: function(){ return WL_ALERTS;
     if (typeof brandCur !== "undefined") brandCur.textContent = "个人设置";
     if (typeof setTabsOpen === "function") setTabsOpen(false);
     syncToMine();
+    ensureEmailCard();
     try{ frameMine.contentWindow.postMessage({type:"hy-show-app"}, "*"); }catch(e){}
     if (typeof window.__hyBroadcastTheme === "function" && typeof effectiveDark === "function") window.__hyBroadcastTheme(effectiveDark());
     if (typeof window.__hySyncTopActive === "function") window.__hySyncTopActive();
@@ -19446,6 +19546,137 @@ window.__wlAlert = { check: wlAlertCheckAll, list: function(){ return WL_ALERTS;
     if (typeof window.__hyBroadcastTheme === "function" && typeof effectiveDark === "function") window.__hyBroadcastTheme(effectiveDark());
     if (typeof window.__hySyncTopActive === "function") window.__hySyncTopActive();
   }
+
+  /* ---- 邮箱通知卡(2026-12-15样板正式化):注入「我的」iframe 功能入口下方,
+     状态读 member(/api/me 同步),绑定/解绑/开关走服务端接口 ---- */
+  var EM_CSS = ".em-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}"
+    + ".em-row:first-of-type{border-top:0}"
+    + ".em-label{font-size:15px;font-weight:600;flex:none}"
+    + ".em-desc{font-size:12.5px;color:var(--faint);flex:1;min-width:0}"
+    + ".em-val{flex:1;min-width:0;text-align:right;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+    + ".em-val.bound{color:var(--ink);font-weight:600}"
+    + ".em-form{padding:4px 0 8px;display:flex;flex-direction:column;gap:8px}"
+    + ".em-form[hidden]{display:none}"
+    + ".em-form-row{display:flex;gap:8px}"
+    + ".em-form-row input{flex:1;min-width:0;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font-size:14px;outline:none}"
+    + ".em-form-row input:focus{border-color:var(--red)}"
+    + ".em-form-row .btn{flex:none}"
+    + ".em-note{font-size:12.5px;color:var(--faint)}"
+    + ".em-sw{flex:none;width:48px;height:28px;border-radius:999px;background:var(--line);position:relative;transition:background .18s;padding:0;border:0;cursor:pointer}"
+    + ".em-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .18s;box-shadow:0 1px 3px rgba(0,0,0,.35)}"
+    + ".em-sw.on{background:var(--green)}"
+    + ".em-sw.on i{left:23px}";
+  var EM_HTML = '<section class="card" id="hy-email-card" aria-label="邮箱通知">'
+    + '<div class="sec-head"><h2 class="sec-title">邮箱通知</h2><span class="sec-sub">价格预警 · 调仓通知</span></div>'
+    + '<div class="em-row"><span class="em-label">绑定邮箱</span><span class="em-val" id="em-val">未绑定</span>'
+    + '<button class="btn btn-sm btn-red" id="em-bind-btn" type="button">绑定</button></div>'
+    + '<div class="em-form" id="em-form" hidden>'
+    + '<div class="em-form-row"><input id="em-input" type="email" placeholder="输入邮箱，如 123456@qq.com" autocomplete="off" />'
+    + '<button class="btn btn-sm" id="em-send" type="button">发送验证码</button></div>'
+    + '<div class="em-form-row"><input id="em-code" inputmode="numeric" maxlength="6" placeholder="6位验证码" autocomplete="off" />'
+    + '<button class="btn btn-sm btn-red" id="em-confirm" type="button">确认绑定</button></div>'
+    + '<div class="em-note" id="em-note">验证码会发到这个邮箱，10分钟内有效。</div></div>'
+    + '<div class="em-row"><span class="em-label">价格预警邮件</span><span class="em-desc">预警触发时发邮件提醒</span>'
+    + '<button class="em-sw on" id="em-sw-alert" type="button" role="switch" aria-checked="true" aria-label="价格预警邮件"><i></i></button></div>'
+    + '<div class="em-row"><span class="em-label">调仓通知邮件</span><span class="em-desc">关注的人调仓时发邮件</span>'
+    + '<button class="em-sw on" id="em-sw-trade" type="button" role="switch" aria-checked="true" aria-label="调仓通知邮件"><i></i></button></div>'
+    + '</section>';
+  function emDoc(){ try{ return frameMine.contentDocument; }catch(e){ return null; } }
+  function emRender(){
+    var d = emDoc(); if (!d) return;
+    var val = d.getElementById("em-val"), btn = d.getElementById("em-bind-btn");
+    if (!val || !btn) return;
+    var bound = !!(member.email && member.emailVerified);
+    val.textContent = bound ? member.email : "未绑定";
+    val.classList.toggle("bound", bound);
+    btn.textContent = bound ? "解绑" : "绑定";
+    btn.classList.toggle("btn-red", !bound);
+    var prefs = member.emailPrefs || { alert: true, trade: true };
+    [["em-sw-alert", prefs.alert !== false], ["em-sw-trade", prefs.trade !== false]].forEach(function(p){
+      var el = d.getElementById(p[0]);
+      if (el){ el.classList.toggle("on", p[1]); el.setAttribute("aria-checked", p[1] ? "true" : "false"); }
+    });
+  }
+  function emNote(t){ var d = emDoc(); var n = d && d.getElementById("em-note"); if (n) n.textContent = t; }
+  function emApplyState(d){
+    if (!d || !d.ok) return false;
+    member.email = d.email || ""; member.emailVerified = !!d.emailVerified;
+    if (d.emailPrefs) member.emailPrefs = d.emailPrefs;
+    saveMember(); emRender();
+    return true;
+  }
+  function ensureEmailCard(){
+    var d = emDoc();
+    if (!d || !d.querySelector(".entries")) return;
+    if (!d.getElementById("hy-email-card")){
+      var st = d.createElement("style"); st.textContent = EM_CSS; d.head.appendChild(st);
+      d.querySelector(".entries").insertAdjacentHTML("afterend", EM_HTML);
+      var $i = function(id){ return d.getElementById(id); };
+      $i("em-bind-btn").addEventListener("click", function(){
+        if (member.email && member.emailVerified){
+          api("/api/email/unbind", { method: "POST", body: {} }).then(function(r){
+            if (emApplyState(r)){ $i("em-form").hidden = true; hyToast("邮箱已解绑"); }
+            else hyToast((r && r.error) || "解绑失败，稍后再试");
+          }).catch(function(){ hyToast("网络不通，解绑失败"); });
+        } else {
+          $i("em-form").hidden = !$i("em-form").hidden;
+        }
+      });
+      $i("em-send").addEventListener("click", function(){
+        var v = $i("em-input").value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ emNote("邮箱格式不对，检查一下再发。"); return; }
+        var btn = $i("em-send"); btn.disabled = true;
+        api("/api/email/bind-code", { method: "POST", body: { email: v } }).then(function(r){
+          if (r && r.ok && r.sent){
+            emNote("验证码已发送，去邮箱看看（没收到先翻垃圾箱）。");
+            var sec = 60; btn.textContent = sec + "秒后重发";
+            var t = setInterval(function(){
+              sec--;
+              if (sec <= 0){ clearInterval(t); btn.disabled = false; btn.textContent = "发送验证码"; }
+              else btn.textContent = sec + "秒后重发";
+            }, 1000);
+          } else if (r && r.ok && !r.sent){
+            btn.disabled = false;
+            emNote("验证码发送失败，稍后再试。");
+          } else {
+            btn.disabled = false;
+            emNote((r && r.error) || "发送失败，稍后再试。");
+          }
+        }).catch(function(){ btn.disabled = false; emNote("网络不通，验证码发送失败，稍后再试。"); });
+      });
+      $i("em-confirm").addEventListener("click", function(){
+        var v = $i("em-input").value.trim().toLowerCase();
+        var code = $i("em-code").value.trim();
+        if (!/^\d{6}$/.test(code)){ emNote("验证码是6位数字，填对了再确认。"); return; }
+        api("/api/email/bind-verify", { method: "POST", body: { email: v, code: code } }).then(function(r){
+          if (emApplyState(r)){ $i("em-form").hidden = true; hyToast("邮箱绑定成功"); }
+          else emNote((r && r.error) || "绑定失败，稍后再试。");
+        }).catch(function(){ emNote("网络不通，绑定失败，稍后再试。"); });
+      });
+      [["em-sw-alert", "alert"], ["em-sw-trade", "trade"]].forEach(function(p){
+        $i(p[0]).addEventListener("click", function(){
+          var el = $i(p[0]);
+          var next = !el.classList.contains("on");
+          el.classList.toggle("on", next);
+          el.setAttribute("aria-checked", next ? "true" : "false");
+          var body = {}; body[p[1]] = next;
+          api("/api/email/prefs", { method: "POST", body: body }).then(function(r){
+            if (!emApplyState(r)){
+              el.classList.toggle("on", !next);
+              el.setAttribute("aria-checked", !next ? "true" : "false");
+              hyToast((r && r.error) || "设置失败，稍后再试");
+            }
+          }).catch(function(){
+            el.classList.toggle("on", !next);
+            el.setAttribute("aria-checked", !next ? "true" : "false");
+            hyToast("网络不通，设置失败");
+          });
+        });
+      });
+    }
+    emRender();
+  }
+  try{ frameMine.addEventListener("load", function(){ ensureEmailCard(); }); }catch(e){}
   document.getElementById("user-chip").addEventListener("click", showMine);
   document.getElementById("icon-medal").addEventListener("click", function(){ /* 2026-12-07:顶栏图标换成红色个股折线图,点开进观察名单(个股);勋章入口暂留个人主页勋章墙 */
     if (typeof showTab === "function"){ showTab("watch"); if (typeof setTabsOpen === "function") setTabsOpen(false); window.scrollTo(0, 0); }
@@ -19543,6 +19774,8 @@ window.__wlAlert = { check: wlAlertCheckAll, list: function(){ return WL_ALERTS;
     member.activeDays = u.activeDays || 0; member.todayOnlineSecs = u.todayOnlineSecs || 0; member.onlineSecs = u.onlineSecs || 0;
     member.vipUntil = u.vipUntil || 0; member.redUntil = u.redUntil || 0;
     member.founder = !!u.founder;
+    member.email = u.email || ""; member.emailVerified = !!u.emailVerified;
+    member.emailPrefs = (u.emailPrefs && typeof u.emailPrefs === "object") ? u.emailPrefs : { alert: true, trade: true };
     /* 头像同步(2026-12-06):后台自定义图/池头像随/api/me下发存本地,顶栏/登山图与好友页同源同优先级 */
     member.avatarImgAdmin = u.avatarImgAdmin || "";
     member.avatarPool = u.avatar || "";
@@ -20798,10 +21031,6 @@ window.__wlAlert = { check: wlAlertCheckAll, list: function(){ return WL_ALERTS;
   }catch(e){}
   window.__hySwitchify = scan;
 })();
-</script>
-<script>
-/* PWA: register service worker for offline shell + add-to-homescreen */
-if ("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
 </body>
 </html>
