@@ -30,7 +30,10 @@ function fmtWan(v){ if (MC_MASK) return "****"; return Math.abs(v) >= 10000 ? (v
 function fmtPx(v){ return Math.abs(v) >= 10000 ? Math.round(v) : (Math.round(v * 100) / 100); }
 function sgn(n){ if (MC_MASK) return "****"; return (n >= 0 ? "+" : "") + fmt(n); }
 function qtyTxt(q){ return MC_MASK ? "****" : q; } /* fix83:隐藏态数量也藏(价格×数量能推出金额) */
-function startTxt(p){ if (MC_MASK) return "****"; return (p && p.ware === "U") ? "10 万美元" : "100 万人民币"; } /* fix83:本金字样隐藏态也藏(本金×收益率能推出盈亏金额) */
+function pctOrDash(v,d){ return v == null || !isFinite(v) ? "—" : v.toFixed(d == null ? 1 : d) + "%"; }
+function sgnOrDash(v){ return v == null || !isFinite(v) ? "—" : sgn(v); }
+function fmtOrMiss(v){ return v == null || !isFinite(v) ? "暂缺" : fmt(v); }
+function startTxt(p){ if (MC_MASK) return "****"; var U = p && p.ware === "U"; var st = (p && p.start > 0) ? p.start : (U ? 100000 : 1000000); var ccy = U ? "美元" : "人民币"; return st % 10000 === 0 ? (st / 10000) + " 万" + ccy : fmt(st) + " " + ccy; } /* 本金用服务端principal(p.start),无才回落默认;隐藏态也藏 */
 function fmt2(n){ if (MC_MASK) return "****"; return (n < 0 ? "-" : "") + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}); }
 function sgn2(n){ if (MC_MASK) return "****"; return (n >= 0 ? "+" : "-") + fmt2(Math.abs(n)); }
 function toast(t){ var e = $("mc-toast"); if (!e) return; e.textContent = t; e.style.display = "block"; setTimeout(function(){ e.style.display = "none"; }, 1800); }
@@ -52,7 +55,7 @@ function fullSym(base){ base = String(base || ""); if (/^\d{6}$/.test(base)) ret
 function mcMktBadge(sym){ var f = fullSym(mcKey(sym)), cls, txt; if (/^(5\d{5})\.SS$/.test(f) || /^(15\d{4}|16\d{4})\.SZ$/.test(f)){ cls = "ji"; txt = "基"; } else if (/\.SS$/.test(f)){ cls = "sh"; txt = "沪"; } else if (/\.SZ$/.test(f)){ cls = "sz"; txt = "深"; } else if (/\.HK$/.test(f)){ cls = "hk"; txt = "港"; } else if (/^\^/.test(f)){ cls = "zhi"; txt = "指"; } else if (/=F$/.test(f)){ cls = "qi"; txt = "期"; } else if (/-USD$/.test(f)){ cls = "bi"; txt = "币"; } else { cls = "us"; txt = "US"; } return "<span class='wl-mkt wl-mkt-" + cls + "'>" + txt + "</span>"; } /* 照名单页 wlMktBadge 口径,样式复用 wl-mkt */
 function regSym(base, name, mkt){
   base = String(base || "").toUpperCase();
-  if (!PRICES[base]) PRICES[base] = { name: name || base, mkt: mkt || (/^\d{6}$/.test(base) ? "A股" : "美股"), px: 0, ind: "其它", dchg: 0, prev: 0 };
+  if (!PRICES[base]) PRICES[base] = { name: name || base, mkt: mkt || (/^\d{6}$/.test(base) ? "A股" : "美股"), px: 0, ind: "未分类", dchg: 0, prev: 0 };
   if (name) PRICES[base].name = name;
   return PRICES[base];
 }
@@ -81,15 +84,15 @@ function symsOfView(v){
   return Object.keys(set);
 }
 var START = 1000000; /* A股仓默认本金100万人民币 */
-var START_A = 1000000, START_U = 100000, FX = 0; /* 美股仓默认本金10万美元;FX=实时汇率(1美元兑人民币),拉不到为0合成卡只分仓显示 */
-function loadFx(){ var c = lsGet("hongying-fx-v1", null); if (c && c.rate > 3 && c.rate < 15) FX = c.rate; return FX; }
+var START_A = 1000000, START_U = 100000, FX = 0, FX_FRESH = false, FX_AT = 0; /* FX=1美元兑人民币;FX_FRESH=本次拉到,缓存来的标上次不写实时 */
+function loadFx(){ var c = lsGet("hongying-fx-v1", null); if (c && c.rate > 3 && c.rate < 15){ FX = c.rate; FX_AT = Number(c.time) || 0; FX_FRESH = false; } return FX; }
 function fetchFx(){
   loadFx();
   return fetch("https://query1.finance.yahoo.com/v8/finance/chart/CNY=X?range=5d&interval=1d")
     .then(function(r){ return r.json(); }).then(function(j){
       var res = j && j.chart && j.chart.result && j.chart.result[0];
       var closes = res && res.indicators && res.indicators.quote && res.indicators.quote[0] && res.indicators.quote[0].close;
-      if (closes) for (var i = closes.length - 1; i >= 0; i--) if (closes[i] > 3 && closes[i] < 15){ FX = closes[i]; break; }
+      if (closes) for (var i = closes.length - 1; i >= 0; i--) if (closes[i] > 3 && closes[i] < 15){ FX = closes[i]; FX_FRESH = true; FX_AT = Date.now(); break; }
       return FX;
     }).catch(function(){ return FX; });
 }
@@ -117,7 +120,7 @@ function mcKey(sym){
   var name = base;
   try { var f = (window.__wl && window.__wl.find) ? window.__wl.find(sym) : null; if (f && f.item && f.item.name) name = f.item.name; } catch(e){}
   var mkt = /^\d{6}$/.test(base) ? "A股" : "美股";
-  PRICES[base] = { name:name, mkt:mkt, px:px, ind:"其它", dchg:0, prev:0 };
+  PRICES[base] = { name:name, mkt:mkt, px:px, ind:"未分类", dchg:0, prev:0 };
   if (snap && snap.prevClose > 0) PRICES[base].prev = snap.prevClose;
   return base;
 }
@@ -393,27 +396,34 @@ function wareView(p, ware){
 
 function statsOf(p, st){
   var S = st || p.start || START;
-  var hv = 0; p.holds.forEach(function(h){ hv += h.qty * priceOf(h.sym); });
-  var total = p.cash + hv, pnl = total - S;
+  var hv = 0, pxMissing = 0; p.holds.forEach(function(h){ var px = priceOf(h.sym); if (px > 0) hv += h.qty * px; else pxMissing++; }); /* 现价缺失不按0估值:total/pnl/rate置null显暂缺 */
+  var total = pxMissing ? null : p.cash + hv, pnl = pxMissing ? null : total - S;
   var wins = p.closed.filter(function(c){ return c.pnl > 0; }).length;
   var sum = p.closed.reduce(function(a,c){ return a + c.pnl; }, 0);
   var days = p.closed.reduce(function(a,c){ return a + c.days; }, 0);
   var mk = {}; p.closed.forEach(function(c){ mk[c.mkt] = mk[c.mkt] || {n:0,w:0,p:0}; mk[c.mkt].n++; if (c.pnl > 0) mk[c.mkt].w++; mk[c.mkt].p += c.pnl; });
-  return { total:total, pnl:pnl, rate:pnl / S * 100, wins:wins, n:p.closed.length,
-    winRate: p.closed.length ? wins / p.closed.length * 100 : 0, sum:sum,
-    avg: p.closed.length ? sum / p.closed.length : 0,
-    maxWin: p.closed.length ? Math.max(0, Math.max.apply(null, p.closed.map(function(c){return c.pnl;}))) : 0,
-    maxLoss: p.closed.length ? Math.min(0, Math.min.apply(null, p.closed.map(function(c){return c.pnl;}))) : 0,
-    avgDays: p.closed.length ? days / p.closed.length : 0, mk:mk };
+  return { total:total, pnl:pnl, rate: pxMissing ? null : pnl / S * 100, hv: pxMissing ? null : hv, pxMissing:pxMissing, wins:wins, n:p.closed.length,
+    winRate: p.closed.length ? wins / p.closed.length * 100 : null, sum:sum,
+    avg: p.closed.length ? sum / p.closed.length : null,
+    maxWin: p.closed.length ? Math.max.apply(null, p.closed.map(function(c){return c.pnl;})) : null,
+    maxLoss: p.closed.length ? Math.min.apply(null, p.closed.map(function(c){return c.pnl;})) : null,
+    avgDays: p.closed.length ? days / p.closed.length : null, mk:mk }; /* 无平仓胜率/均值/极值/天数=null显—,不编0;maxWin/maxLoss按真实极值不钳0 */
 }
 /* ---------- 好友状态栏最近调仓（2026-12-07）：最新一次不限天数，点进个人主页模拟仓栏看完整记录 ----------
    数据口径：服务端 members-summary 的 last（各号自己的真实流水）。看谁的显示谁自己的，没流水不显示，
    不许拿 1 号仓顶替（2026-12-07 用户定：两处都删，状态栏这处 1 号仓兜底已删，和模拟仓栏空仓一致）。 */
 var MC_MIRROR_ACCTS = ["81", "82", "83", "88"];
 function mirrorAccts(){ var m = (window.MIRROR_ACCOUNTS && Object.keys(window.MIRROR_ACCOUNTS)) || MC_MIRROR_ACCTS; return m.map(String); }
+function daysAgoOf(dateStr, fallback){
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dateStr || ""));
+  if (!m) return fallback != null ? fallback : null;
+  var d = new Date(+m[1], +m[2] - 1, +m[3]), now = new Date();
+  var t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(0, Math.round((t - d) / 86400000)); /* 按日期现算,不用服务端旧daysAgo(缓存会过期成0天前) */
+}
 function lastTradeOf(p){
   if (!p) return null;
-  if (p.last) return { last: p.last, daysAgo: (p.last.daysAgo != null ? p.last.daysAgo : p.daysAgo) };
+  if (p.last) return { last: p.last, daysAgo: daysAgoOf(p.last.date, p.last.daysAgo != null ? p.last.daysAgo : p.daysAgo) };
   return null;
 }
 function tradeTimeWord(daysAgo){
@@ -639,7 +649,7 @@ function loadSeries(p, benchId){
     var pos180 = posArr.slice(-180); /* 平均仓位=近180个交易日均值,与曲线图例口径一致 */
     var avgPos = pos180.length ? pos180.reduce(function(a, b){ return a + b; }, 0) / pos180.length : 0;
     var s = statsOf(p, p.start);
-    var curPos = s.total ? (s.total - p.cash) / s.total * 100 : 0;
+    var curPos = (s.total != null && s.total) ? (s.total - p.cash) / s.total * 100 : (p.holds.length ? null : 0);
     /* fix83 基准锚点:净值起点=首笔交易日,基准须同日收盘归一(此前按基准历史首日归一,跑赢数虚高) */
     var firstD = null;
     trades.forEach(function(r){ if (!firstD || r.date < firstD) firstD = r.date; });
@@ -655,13 +665,13 @@ function seriesOf(p, st, benchDef){
   var BD = benchDef || benchListOf(p)[0];
   var cached = SERIES_CACHE[seriesKey(p, BD.id)];
   var s = statsOf(p, st || p.start);
-  var curPos = s.total ? (s.total - p.cash) / s.total * 100 : 0;
+  var curPos = (s.total != null && s.total) ? (s.total - p.cash) / s.total * 100 : (p.holds.length ? null : 0);
   /* fix83 缓存防毒:有成交但缓存序列全程零仓位(空流水时算的假序列),作废重拉,不显示假0.0% */
   if (cached && (p.recs || []).length && cached.pos && cached.pos.length && !cached.pos.some(function(v){ return v > 0; })){
     delete SERIES_CACHE[seriesKey(p, BD.id)]; cached = null;
   }
   if (cached) return cached;
-  return { nav: [], bench: [], pos: [], dd: 0, avgPos: null, curPos: curPos, missing: true };
+  return { nav: [], bench: [], pos: [], dd: null, avgPos: null, curPos: curPos, missing: true }; /* 回撤暂缺=null,不显0 */
 }
 /* 投资动态:成交+分红合并按时间倒序,已隐藏不显示;默认5条,点展开看全部 */
 function dynListOf(p){
@@ -758,7 +768,7 @@ function monthlyNavOf(p){
   while (y < ey || (y === ey && mo <= em)){
     var ym = y + "-" + (mo < 10 ? "0" : "") + mo;
     var begin = (ym === firstYM) ? (p.start || START) : navAtOrBefore(prevMonthEnd(ym));
-    var end = (ym === curYM) ? s.total : navAtOrBefore(ym + "-31");
+    var end = (ym === curYM) ? s.total : navAtOrBefore(ym + "-31"); /* s.total现价缺失时=null,下面isFinite挡掉当月格显— */
     if (begin > 0 && end != null && isFinite(end)) out[ym] = { rate: (end - begin) / begin * 100, pnl: end - begin };
     mo++; if (mo > 12){ mo = 1; y++; }
   }
@@ -800,27 +810,34 @@ function updateMonthlyUI(root, p){
     root.querySelectorAll("[data-mcyear]").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-mcyear") === year); });
   }
 }
-function dayPnlOf(p){
-  var t = 0; p.holds.forEach(function(h){ var pr = PRICES[h.sym]; if (pr && pr.prev > 0 && pr.px > 0) t += h.qty * (pr.px - pr.prev); });
-  return t;
+function dayPnlInfo(p){
+  var t = 0, missing = 0, anyOpen = false;
+  p.holds.forEach(function(h){ var pr = PRICES[h.sym]; priceOf(h.sym); pr = PRICES[mcKey(h.sym)];
+    if (marketOpenFor(h.sym)) anyOpen = true;
+    if (pr && pr.prev > 0 && pr.px > 0) t += h.qty * (pr.px - pr.prev); else missing++; });
+  return { pnl: missing ? null : t, missing: missing, nonTrade: p.holds.length > 0 && !anyOpen }; /* 缺现价/昨收不按0算;非交易时段标注按最近收盘 */
 }
+function dayPnlOf(p){ return dayPnlInfo(p).pnl; }
 function scoreOf(p, st){
   var S = st || p.start || START;
   var s = statsOf(p, S), ser = seriesOf(p, S), m = monthlyOf(p);
+  var empty = !p.holds.length && !p.closed.length && !(p.recs || []).length && !(p.divs || []).length;
+  if (empty) return { profit:null, pick:null, timing:null, risk:null, stable:null, total:null, dd:null }; /* 空仓综合分/回撤暂缺,不编分 */
   var months = Object.keys(m), posM = months.filter(function(k){ return m[k] > 0; }).length;
   function cl(x){ return Math.max(5, Math.min(98, Math.round(x))); }
-  var profit = cl(50 + s.rate * 1.8);
-  var pick = cl(s.winRate);
-  var timing = cl(100 - Math.abs(s.avgDays - 35) * 1.2);
-  var risk = cl(100 - ser.dd * 2.5 - Math.abs(Math.min(0, s.maxLoss)) / S * 100 * 2);
-  var stable = cl(months.length ? (posM / months.length * 70 + 15) : 50);
-  var total = Math.round((profit + pick + timing + risk + stable) / 5);
-  return { profit:profit, pick:pick, timing:timing, risk:risk, stable:stable, total:total, dd:ser.dd };
+  var profit = s.rate == null ? null : cl(50 + s.rate * 1.8);
+  var pick = s.winRate == null ? null : cl(s.winRate);
+  var timing = s.avgDays == null ? null : cl(100 - Math.abs(s.avgDays - 35) * 1.2);
+  var risk = (ser.dd == null || ser.missing) ? null : cl(100 - ser.dd * 2.5 - Math.abs(Math.min(0, s.maxLoss || 0)) / S * 100 * 2);
+  var stable = months.length ? cl(posM / months.length * 70 + 15) : null;
+  var dims = [profit, pick, timing, risk, stable].filter(function(v){ return v != null; });
+  var total = dims.length ? Math.round(dims.reduce(function(a, b){ return a + b; }, 0) / dims.length) : null; /* 缺项不计入平均,不按0/保底编 */
+  return { profit:profit, pick:pick, timing:timing, risk:risk, stable:stable, total:total, dd: ser.missing ? null : ser.dd };
 }
 function symPnlOf(p){
   var m = {};
   p.closed.forEach(function(c){ m[c.sym] = (m[c.sym] || 0) + c.pnl; });
-  p.holds.forEach(function(h){ m[h.sym] = (m[h.sym] || 0) + (PRICES[h.sym].px - h.cost) * h.qty; });
+  p.holds.forEach(function(h){ var px = priceOf(h.sym); if (px > 0) m[h.sym] = (m[h.sym] || 0) + (px - h.cost) * h.qty; }); /* 现价缺失不按0算浮盈 */
   return m;
 }
 var PIE_COLORS = ["#b8544a","#4a7fb5","#c9a24a","#4a9e7a","#7a6fb5","#b56a8a","#4aa3a2","#c07a4a"];
@@ -941,7 +958,7 @@ function drawRadar(cv, sc){
   }
   x.beginPath();
   dims.forEach(function(d, i){
-    var a = -Math.PI / 2 + i * Math.PI * 2 / 5, r = R * d[1] / 100;
+    var a = -Math.PI / 2 + i * Math.PI * 2 / 5, r = R * (d[1] == null ? 0 : d[1]) / 100;
     var px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
     i ? x.lineTo(px, py) : x.moveTo(px, py);
   });
@@ -952,7 +969,7 @@ function drawRadar(cv, sc){
   dims.forEach(function(d, i){
     var a = -Math.PI / 2 + i * Math.PI * 2 / 5;
     var px = cx + Math.cos(a) * (R + 22), py = cy + Math.sin(a) * (R + 22);
-    x.fillText(d[0] + " " + d[1], px, py + 7);
+    x.fillText(d[0] + " " + (d[1] == null ? "—" : d[1]), px, py + 7);
   });
 }
 function drawPie(cv, items){
@@ -1041,11 +1058,11 @@ function drawAllCharts(root, p){
   loadSeries(p, cur.bench).then(function(ser){
     renderNav(); drawPosChart(root.querySelector(".mc-pos"), p);
     if (ser){
-      root.querySelectorAll("[data-mcdd]").forEach(function(el){ el.textContent = "-" + ser.dd.toFixed(1) + "%"; });
-      root.querySelectorAll("[data-mcdd2]").forEach(function(el){ el.textContent = ser.dd.toFixed(1); });
-      root.querySelectorAll("[data-mcavg]").forEach(function(el){ el.textContent = ser.avgPos.toFixed(1) + "%"; });
+      root.querySelectorAll("[data-mcdd]").forEach(function(el){ el.textContent = ser.dd == null ? "暂缺" : "-" + ser.dd.toFixed(1) + "%"; });
+      root.querySelectorAll("[data-mcdd2]").forEach(function(el){ el.textContent = ser.dd == null ? "暂缺" : ser.dd.toFixed(1); });
+      root.querySelectorAll("[data-mcavg]").forEach(function(el){ el.textContent = ser.avgPos == null ? "暂缺" : ser.avgPos.toFixed(1) + "%"; });
       var sc2 = scoreOf(p, p.start);
-      root.querySelectorAll("[data-mcscore]").forEach(function(el){ el.textContent = sc2.total; });
+      root.querySelectorAll("[data-mcscore]").forEach(function(el){ el.textContent = sc2.total == null ? "暂缺" : sc2.total; });
       drawRadar(root.querySelector(".mc-radar"), sc2);
       updateMonthlyUI(root, p);
     }
@@ -1058,7 +1075,7 @@ function drawAllCharts(root, p){
     .map(function(k){ return { label:PRICES[k].name, val:Math.round(sp[k]) }; });
   drawPie(root.querySelector(".mc-pie-stock"), stockItems);
   var srcMap = {};
-  p.holds.forEach(function(h){ var pr = PRICES[h.sym]; srcMap[pr.ind] = (srcMap[pr.ind] || 0) + h.qty * pr.px; });
+  p.holds.forEach(function(h){ var pr = PRICES[h.sym]; if (pr && pr.px > 0) srcMap[pr.ind || "未分类"] = (srcMap[pr.ind || "未分类"] || 0) + h.qty * pr.px; });
   var srcItems = Object.keys(srcMap).sort(function(a, b){ return srcMap[b] - srcMap[a]; })
     .map(function(k){ return { label:k, val:Math.round(srcMap[k]) }; });
   drawPie(root.querySelector(".mc-pie-src"), srcItems);
@@ -1073,40 +1090,40 @@ function benchRowHTML(p){
 /* ---------- 战绩页内容（自己/好友共用，好友只读） ---------- */
 function statsHTML(p, withForm){
   var s = statsOf(p), ser = seriesOf(p), sc = scoreOf(p), m = monthlyOf(p);
-  var hv = s.total - p.cash;
+  var hv = s.hv;
   var curYM = todayStr().slice(0, 7);
   var _navM = monthlyNavOf(p), _navCell = _navM[curYM];
-  var decPnl = _navCell ? _navCell.pnl : (m[curYM] || 0), decRate = _navCell ? _navCell.rate : decPnl / (p.start || START) * 100;
-  var dPnl = dayPnlOf(p), dRate = (s.total - dPnl) ? dPnl / (s.total - dPnl) * 100 : 0;
-  function rcls(v){ return v >= 0 ? "mc-up" : "mc-dn"; }
-  function rpct(v){ return (v >= 0 ? "+" : "") + v.toFixed(2) + "%"; }
+  var decPnl = _navCell ? _navCell.pnl : null, decRate = _navCell ? _navCell.rate : null; /* 月收益净值口径没拉到显—,不拿已平仓口径顶替 */
+  var _dInfo = dayPnlInfo(p), dPnl = _dInfo.pnl, dRate = (dPnl != null && s.total != null && (s.total - dPnl)) ? dPnl / (s.total - dPnl) * 100 : null, dLbl = _dInfo.nonTrade ? "当日盈亏（非交易时段）" : "当日盈亏";
+  function rcls(v){ return v == null ? "" : (v >= 0 ? "mc-up" : "mc-dn"); }
+  function rpct(v){ return v == null || !isFinite(v) ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%"; }
   /* 1. 收益战绩头 */
-  var h = (withForm && p.ware === "U" ? '<div class="mc-assetcard"><div class="mc-ac-top"><div><div class="mc-ac-lbl">总资产（美元） <button type="button" class="mc-eye" data-mceye="1" aria-label="隐藏金额">' + (MC_HIDEAMT ? "🙈" : "👁") + '</button></div><div class="mc-ac-big">' + fmt(s.total) + '</div></div><div class="mc-ac-right"><div class="mc-ac-lbl">可用资金</div><div class="v">' + fmt(p.cash) + '</div></div></div>'
-    + '<div class="mc-ac-row3"><div><div class="mc-ac-lbl">总市值</div><div class="v">' + fmt(hv) + '</div></div><div><div class="mc-ac-lbl">总盈亏</div><div class="v">' + sgn(s.pnl) + '</div></div><div><div class="mc-ac-lbl">当日盈亏</div><div class="v">' + sgn(dPnl) + '</div></div></div>'
-    + '<div class="mc-ac-note">美股仓默认本金 ' + startTxt(p) + ' · 收益率 ' + rpct(s.rate) + ' · 美股暂不计费</div></div>'
-    + '<div class="mc-sec">收益战绩</div><div class="mc-card">' : withForm ? '<div class="mc-assetcard"><div class="mc-ac-top"><div><div class="mc-ac-lbl">总资产（元） <button type="button" class="mc-eye" data-mceye="1" aria-label="隐藏金额">' + (MC_HIDEAMT ? "🙈" : "👁") + '</button></div><div class="mc-ac-big">' + fmt2(s.total) + '</div></div><div class="mc-ac-right"><div class="mc-ac-lbl">可用资金</div><div class="v">' + fmt2(p.cash) + '</div></div></div>'
-    + '<div class="mc-ac-row3"><div><div class="mc-ac-lbl">总市值</div><div class="v">' + fmt2(hv) + '</div></div><div><div class="mc-ac-lbl">总盈亏</div><div class="v">' + sgn2(s.pnl) + '</div></div><div><div class="mc-ac-lbl">当日盈亏</div><div class="v">' + sgn2(dPnl) + '</div></div></div>'
-    + '<div class="mc-ac-note">默认本金 ' + startTxt(p) + ' · 收益率 ' + rpct(s.rate) + '</div></div>'
+  var h = (withForm && p.ware === "U" ? '<div class="mc-assetcard"><div class="mc-ac-top"><div><div class="mc-ac-lbl">总资产（美元） <button type="button" class="mc-eye" data-mceye="1" aria-label="隐藏金额">' + (MC_HIDEAMT ? "🙈" : "👁") + '</button></div><div class="mc-ac-big">' + fmtOrMiss(s.total) + '</div></div><div class="mc-ac-right"><div class="mc-ac-lbl">可用资金</div><div class="v">' + fmt(p.cash) + '</div></div></div>'
+    + '<div class="mc-ac-row3"><div><div class="mc-ac-lbl">总市值</div><div class="v">' + fmtOrMiss(hv) + '</div></div><div><div class="mc-ac-lbl">总盈亏</div><div class="v">' + (s.pnl == null ? "暂缺" : sgn(s.pnl)) + '</div></div><div><div class="mc-ac-lbl">' + dLbl + '</div><div class="v">' + (dPnl == null ? "暂缺" : sgn(dPnl)) + '</div></div></div>'
+    + '<div class="mc-ac-note">美股仓本金 ' + startTxt(p) + ' · 收益率 ' + rpct(s.rate) + ' · 美股暂不计费</div></div>'
+    + '<div class="mc-sec">收益战绩</div><div class="mc-card">' : withForm ? '<div class="mc-assetcard"><div class="mc-ac-top"><div><div class="mc-ac-lbl">总资产（元） <button type="button" class="mc-eye" data-mceye="1" aria-label="隐藏金额">' + (MC_HIDEAMT ? "🙈" : "👁") + '</button></div><div class="mc-ac-big">' + (s.total == null ? "暂缺" : fmt2(s.total)) + '</div></div><div class="mc-ac-right"><div class="mc-ac-lbl">可用资金</div><div class="v">' + fmt2(p.cash) + '</div></div></div>'
+    + '<div class="mc-ac-row3"><div><div class="mc-ac-lbl">总市值</div><div class="v">' + (hv == null ? "暂缺" : fmt2(hv)) + '</div></div><div><div class="mc-ac-lbl">总盈亏</div><div class="v">' + (s.pnl == null ? "暂缺" : sgn2(s.pnl)) + '</div></div><div><div class="mc-ac-lbl">' + dLbl + '</div><div class="v">' + (dPnl == null ? "暂缺" : sgn2(dPnl)) + '</div></div></div>'
+    + '<div class="mc-ac-note">本金 ' + startTxt(p) + ' · 收益率 ' + rpct(s.rate) + '</div></div>'
     + '<div class="mc-sec">收益战绩</div><div class="mc-card">' : '<div class="mc-sec" style="margin-top:2px">收益战绩</div><div class="mc-card">')
     + '<div class="mc-rate3">'
-    + '<div class="mc-hero"><div class="mc-lbl">总收益率</div><div class="rv ' + rcls(s.rate) + '">' + rpct(s.rate) + '</div><div class="ra">' + sgn(s.pnl) + ' ' + (p.ccy || "元") + '</div></div>'
-    + '<div><div class="mc-lbl">月收益率</div><div class="rv ' + rcls(decRate) + '" data-mcmonrate>' + rpct(decRate) + '</div><div class="ra" data-mcmonpnl>' + sgn(decPnl) + ' ' + (p.ccy || "元") + '</div></div>'
-    + '<div><div class="mc-lbl">日收益率</div><div class="rv ' + rcls(dRate) + '">' + rpct(dRate) + '</div><div class="ra">' + sgn(dPnl) + ' ' + (p.ccy || "元") + '</div></div></div>'
-    + '<div class="mc-smalline">净资产 ' + fmt(s.total) + ' ' + (p.ccy || "元") + ' · 总资产 ' + fmt(s.total) + ' ' + (p.ccy || "元") + ' · 现金 ' + fmt(p.cash) + ' ' + (p.ccy || "元") + ' · 持仓市值 ' + fmt(hv) + ' ' + (p.ccy || "元") + ' · 仓位 ' + ser.curPos.toFixed(1) + '% · ' + (p.ware === "U" ? "美股仓默认本金 " : "A股仓默认本金 ") + startTxt(p) + '</div>'
+    + '<div class="mc-hero"><div class="mc-lbl">总收益率</div><div class="rv ' + rcls(s.rate) + '">' + rpct(s.rate) + '</div><div class="ra">' + (s.pnl == null ? "暂缺" : sgn(s.pnl) + ' ' + (p.ccy || "元")) + '</div></div>'
+    + '<div><div class="mc-lbl">月收益率</div><div class="rv ' + rcls(decRate) + '" data-mcmonrate>' + rpct(decRate) + '</div><div class="ra" data-mcmonpnl>' + (decPnl == null ? "—" : sgn(decPnl) + ' ' + (p.ccy || "元")) + '</div></div>'
+    + '<div><div class="mc-lbl">日收益率' + (_dInfo.nonTrade ? "（非交易时段）" : "") + '</div><div class="rv ' + rcls(dRate) + '">' + rpct(dRate) + '</div><div class="ra">' + (dPnl == null ? "暂缺" : sgn(dPnl) + ' ' + (p.ccy || "元")) + '</div></div></div>'
+    + '<div class="mc-smalline">净资产 ' + fmtOrMiss(s.total) + ' ' + (p.ccy || "元") + ' · 总资产 ' + fmtOrMiss(s.total) + ' ' + (p.ccy || "元") + ' · 现金 ' + fmt(p.cash) + ' ' + (p.ccy || "元") + ' · 持仓市值 ' + fmtOrMiss(hv) + ' ' + (p.ccy || "元") + ' · 仓位 ' + pctOrDash(ser.curPos) + ' · ' + (p.ware === "U" ? "美股仓本金 " : "A股仓本金 ") + startTxt(p) + '</div>'
     + '<div class="mc-grid" style="margin-top:10px">'
-    + '<div class="mc-cell"><div class="mc-lbl">胜率（已平仓）</div><div class="v">' + s.winRate.toFixed(1) + '%</div></div>'
-    + '<div class="mc-cell"><div class="mc-lbl">平均每笔收益</div><div class="v">' + sgn(s.avg) + '</div></div>'
-    + '<div class="mc-cell"><div class="mc-lbl">最大单笔赚</div><div class="v mc-up">' + sgn(s.maxWin) + '</div></div>'
-    + '<div class="mc-cell"><div class="mc-lbl">最大单笔亏</div><div class="v mc-dn">' + sgn(s.maxLoss) + '</div></div>'
-    + '<div class="mc-cell"><div class="mc-lbl">平均持有天数</div><div class="v">' + s.avgDays.toFixed(1) + ' 天</div></div>'
+    + '<div class="mc-cell"><div class="mc-lbl">胜率（已平仓）</div><div class="v">' + pctOrDash(s.winRate) + '</div></div>'
+    + '<div class="mc-cell"><div class="mc-lbl">平均每笔收益</div><div class="v">' + sgnOrDash(s.avg) + '</div></div>'
+    + '<div class="mc-cell"><div class="mc-lbl">最大单笔赚</div><div class="v mc-up">' + sgnOrDash(s.maxWin) + '</div></div>'
+    + '<div class="mc-cell"><div class="mc-lbl">最大单笔亏</div><div class="v mc-dn">' + sgnOrDash(s.maxLoss) + '</div></div>'
+    + '<div class="mc-cell"><div class="mc-lbl">平均持有天数</div><div class="v">' + (s.avgDays == null ? "—" : s.avgDays.toFixed(1) + ' 天') + '</div></div>'
     + '<div class="mc-cell"><div class="mc-lbl">已平仓笔数</div><div class="v">' + s.n + ' 笔</div></div></div>'
-    + '<div style="margin-top:10px">' + ["美股","A股"].map(function(mm){ var d = s.mk[mm] || {n:0,w:0,p:0}; return '<div class="mc-mkt"><span>' + mm + '</span><span>胜率 ' + (d.n ? (d.w / d.n * 100).toFixed(0) : "—") + '% · ' + d.n + ' 笔</span><span class="' + rcls(d.p) + '">' + sgn(d.p) + '</span></div>'; }).join("") + '</div>'
+    + '<div style="margin-top:10px">' + ["美股","A股"].map(function(mm){ var d = s.mk[mm] || {n:0,w:0,p:0}; return '<div class="mc-mkt"><span>' + mm + '</span><span>胜率 ' + (d.n ? (d.w / d.n * 100).toFixed(0) + "%" : "—") + ' · ' + d.n + ' 笔</span><span class="' + rcls(d.p) + '">' + sgn(d.p) + '</span></div>'; }).join("") + '</div>'
     + '</div>';
   /* 2. 持仓 */
   h += '<div class="mc-sec">持仓</div><div class="mc-card">'
     + '<div class="mc-hold3-head"><span>股票/市值</span><span>持仓/可用</span><span>现价/成本</span><span>总盈亏</span></div>'
-    + (p.holds.length ? p.holds.map(function(hd){ var pr = PRICES[hd.sym], f = (pr.px - hd.cost) * hd.qty, pc = (pr.px / hd.cost - 1) * 100;
-        return '<div class="mc-hold3' + (withForm ? ' mc-hold3-tog' : '') + '"' + (withForm ? ' data-mcholdtog="' + esc(hd.sym) + '" aria-expanded="false"' : '') + '><div class="mc-hold3-row"><div class="mc-h3c mc-h3name"><span class="mc-h3t">' + mcMktBadge(hd.sym) + '<b>' + esc(pr.name) + '</b>' + (withForm ? '<span class="mc-holdarr">›</span>' : '') + '</span><span class="mc-h3b">' + fmtWan(hd.qty * pr.px) + '</span></div><div class="mc-h3c"><span class="mc-h3t">' + qtyTxt(hd.qty) + '</span><span class="mc-h3b">' + qtyTxt(hd.qty) + '</span></div><div class="mc-h3c"><span class="mc-h3t">' + fmtPx(pr.px) + '</span><span class="mc-h3b">' + (Math.round(hd.cost * 100) / 100) + '</span></div><div class="mc-h3c ' + rcls(f) + '"><span class="mc-h3t"><b>' + sgn(f) + '</b></span><span class="mc-h3b">' + (pc >= 0 ? "+" : "") + pc.toFixed(1) + '%</span></div></div>' + (withForm ? '<div class="mc-hold3-acts" hidden><button type="button" data-mcdetail="' + esc(hd.sym) + '">明细</button><button type="button" data-mcbuy="' + esc(hd.sym) + '">买入</button><button type="button" data-mcsell="' + esc(hd.sym) + '">卖出</button><button type="button" data-mcquote="' + esc(hd.sym) + '">看行情</button></div>' : '') + '</div>'; }).join("")
+    + (p.holds.length ? p.holds.map(function(hd){ var pr = PRICES[hd.sym], _px = priceOf(hd.sym), f = _px > 0 ? (_px - hd.cost) * hd.qty : null, pc = (_px > 0 && hd.cost > 0) ? (_px / hd.cost - 1) * 100 : null;
+        return '<div class="mc-hold3' + (withForm ? ' mc-hold3-tog' : '') + '"' + (withForm ? ' data-mcholdtog="' + esc(hd.sym) + '" aria-expanded="false"' : '') + '><div class="mc-hold3-row"><div class="mc-h3c mc-h3name"><span class="mc-h3t">' + mcMktBadge(hd.sym) + '<b>' + esc(pr.name) + '</b>' + (withForm ? '<span class="mc-holdarr">›</span>' : '') + '</span><span class="mc-h3b">' + (_px > 0 ? fmtWan(hd.qty * _px) : "暂缺") + '</span></div><div class="mc-h3c"><span class="mc-h3t">' + qtyTxt(hd.qty) + '</span><span class="mc-h3b">' + qtyTxt(hd.qty) + '</span></div><div class="mc-h3c"><span class="mc-h3t">' + (_px > 0 ? fmtPx(_px) : "暂缺") + '</span><span class="mc-h3b">' + (Math.round(hd.cost * 100) / 100) + '</span></div><div class="mc-h3c ' + rcls(f) + '"><span class="mc-h3t"><b>' + (f == null ? "暂缺" : sgn(f)) + '</b></span><span class="mc-h3b">' + (pc == null ? "—" : (pc >= 0 ? "+" : "") + pc.toFixed(1) + "%") + '</span></div></div>' + (withForm ? '<div class="mc-hold3-acts" hidden><button type="button" data-mcdetail="' + esc(hd.sym) + '">明细</button><button type="button" data-mcbuy="' + esc(hd.sym) + '">买入</button><button type="button" data-mcsell="' + esc(hd.sym) + '">卖出</button><button type="button" data-mcquote="' + esc(hd.sym) + '">看行情</button></div>' : '') + '</div>'; }).join("")
       : '<div class="mc-lbl" style="padding:10px 2px">暂无持仓</div>')
     + '</div>';
   /* 3. 最近调仓 */
@@ -1119,7 +1136,7 @@ function statsHTML(p, withForm){
     var feeSum = (p.recs || []).reduce(function(a, r){ return a + (r.fee || 0); }, 0);
     var divLines = p.divs.map(function(dv){ return '<div class="mc-note">分红：' + esc(dv.date) + ' ' + esc((PRICES[dv.sym] || {}).name || dv.sym) + ' +' + fmt2(dv.gross) + ' 元（税后 ' + fmt2(dv.net) + ' 元计入现金，不算买卖笔数）</div>'; }).join("");
     h += '<div class="mc-sec">分红与对账</div><div class="mc-card">' + divLines
-      + '<div class="mc-note">对账：买卖费用合计 ' + fmt2(feeSum) + ' 元（佣金万3/过户费万0.2/印花税卖出千1，买入成本含费摊入、卖出到账扣费）；总盈亏 ' + sgn2(s.pnl) + ' 元 = 现金 ' + fmt2(p.cash) + ' + 持仓市值 ' + fmt2(hv) + ' − 本金 ' + fmt(p.start || START) + '。</div></div>';
+      + '<div class="mc-note">对账：买卖费用合计 ' + fmt2(feeSum) + ' 元（佣金万3/过户费万0.2/印花税卖出千1，买入成本含费摊入、卖出到账扣费）；总盈亏 ' + (s.pnl == null ? "暂缺" : sgn2(s.pnl)) + ' 元 = 现金 ' + fmt2(p.cash) + ' + 持仓市值 ' + (hv == null ? "暂缺" : fmt2(hv)) + ' − 本金 ' + fmt(p.start || START) + '。</div></div>';
   }
   /* 4. 收益走势 */
   h += '<div class="mc-sec">收益走势</div><div class="mc-card">'
@@ -1136,16 +1153,16 @@ function statsHTML(p, withForm){
     + '<div class="mc-note">基准=所选指数同期涨跌，净值=总资产走势。</div></div>';
   /* 5. 仓位分析 */
   h += '<div class="mc-sec">仓位分析</div><div class="mc-card">'
-    + '<div class="mc-row"><div><div class="mc-lbl">当前仓位</div><div style="font-size:20px;font-weight:900">' + ser.curPos.toFixed(1) + '%</div></div>'
+    + '<div class="mc-row"><div><div class="mc-lbl">当前仓位</div><div style="font-size:20px;font-weight:900">' + pctOrDash(ser.curPos) + '</div></div>'
     + '<div><div class="mc-lbl">平均仓位</div><div style="font-size:20px;font-weight:900" data-mcavg>' + (ser.avgPos == null ? "暂缺" : ser.avgPos.toFixed(1) + "%") + '</div></div>'
-    + '<div><div class="mc-lbl">最大回撤</div><div style="font-size:20px;font-weight:900" class="mc-dn" data-mcdd>' + (ser.missing ? "暂缺" : "-" + ser.dd.toFixed(1) + "%") + '</div></div></div>'
+    + '<div><div class="mc-lbl">最大回撤</div><div style="font-size:20px;font-weight:900" class="mc-dn" data-mcdd>' + (ser.missing || ser.dd == null ? "暂缺" : "-" + ser.dd.toFixed(1) + "%") + '</div></div></div>'
     + '<canvas class="mc-pos" width="700" height="300" style="margin-top:8px"></canvas>'
     + '<div class="mc-legend"><span><i style="background:#c9a24a"></i>我的仓位（近180天）</span></div></div>';
   /* 6. 能力分析 */
   h += '<div class="mc-sec">能力分析</div><div class="mc-card">'
-    + '<div class="mc-score"><div><div class="mc-lbl">综合得分</div><div class="num" data-mcscore>' + sc.total + '</div><div class="mc-lbl" style="margin-top:2px">满分 100</div></div>'
+    + '<div class="mc-score"><div><div class="mc-lbl">综合得分</div><div class="num" data-mcscore>' + (sc.total == null ? "暂缺" : sc.total) + '</div><div class="mc-lbl" style="margin-top:2px">满分 100</div></div>'
     + '<div class="mc-radar-wrap" style="flex:1"><canvas class="mc-radar" width="460" height="420"></canvas></div></div>'
-    + '<div class="mc-note">得分口径（按战绩数据算）：收益能力=50+总收益率×1.8；选股能力=胜率；择时能力=平均持有越接近35天越高；风控能力=最大回撤（<span data-mcdd2>' + sc.dd.toFixed(1) + '</span>%）与最大单笔亏越小越高；稳定性=盈利月份占比。各维封顶98、保底5，综合=五项平均。</div></div>';
+    + '<div class="mc-note">得分口径（按战绩数据算）：收益能力=50+总收益率×1.8；选股能力=胜率；择时能力=平均持有越接近35天越高；风控能力=最大回撤（<span data-mcdd2>' + (sc.dd == null ? "暂缺" : sc.dd.toFixed(1)) + '</span>%）与最大单笔亏越小越高；稳定性=盈利月份占比。各维封顶98、保底5，综合=有数据项平均，缺项不计。</div></div>';
   /* 7. 月收益率格子(82净值口径:含浮盈,年份可切换) */
   var _mYears = monthYearsOf(p), _mYear = (MC_MONTH_YEAR && _mYears.indexOf(MC_MONTH_YEAR) >= 0) ? MC_MONTH_YEAR : todayStr().slice(0, 4);
   h += '<div class="mc-sec">月收益率</div><div class="mc-card">'
@@ -1160,12 +1177,12 @@ function statsHTML(p, withForm){
   var stockNeg = Object.keys(sp).filter(function(k){ return sp[k] < 0; }).sort(function(a, b){ return sp[a] - sp[b]; });
   if (stockNeg.length) stockList += stockNeg.map(function(k){ return '<div><i style="background:#888"></i>' + esc(PRICES[k].name) + ' <b class="mc-dn">' + sgn(sp[k]) + '</b></div>'; }).join("");
   var srcMap = {};
-  p.holds.forEach(function(hd){ var pr = PRICES[hd.sym]; srcMap[pr.ind] = (srcMap[pr.ind] || 0) + hd.qty * pr.px; });
+  p.holds.forEach(function(hd){ var pr = PRICES[hd.sym]; if (pr && pr.px > 0) srcMap[pr.ind || "未分类"] = (srcMap[pr.ind || "未分类"] || 0) + hd.qty * pr.px; });
   var srcKeys = Object.keys(srcMap).sort(function(a, b){ return srcMap[b] - srcMap[a]; });
   var srcTot = srcKeys.reduce(function(a, k){ return a + srcMap[k]; }, 0);
   var srcList = srcKeys.map(function(k, i){ return '<div><i style="background:' + PIE_COLORS[i % PIE_COLORS.length] + '"></i>' + esc(k) + ' · ' + (srcTot ? (srcMap[k] / srcTot * 100).toFixed(1) : "0") + '%</div>'; }).join("");
   var mktMap = {};
-  p.holds.forEach(function(hd){ var pr = PRICES[hd.sym]; mktMap[pr.mkt] = (mktMap[pr.mkt] || 0) + hd.qty * pr.px; });
+  p.holds.forEach(function(hd){ var pr = PRICES[hd.sym]; if (pr && pr.px > 0) mktMap[pr.mkt] = (mktMap[pr.mkt] || 0) + hd.qty * pr.px; });
   var mktList = Object.keys(mktMap).map(function(k){ return k + ' ' + (srcTot ? (mktMap[k] / srcTot * 100).toFixed(1) : "0") + '%'; }).join(" · ");
   h += '<div class="mc-sec">个股盈亏</div><div class="mc-card"><div class="mc-pierow"><canvas class="mc-pie mc-pie-stock" width="300" height="300"></canvas><div class="mc-pielist">' + (stockList || "暂无盈利股") + '</div></div>'
     + '<div class="mc-note">口径：每只股已平仓盈亏+持仓浮盈亏合计，饼图只分盈利部分，亏损股列在下方。</div></div>'
@@ -1192,9 +1209,11 @@ function statsHTML(p, withForm){
 /* 投资风格档位（样板按股本/风格映射，正式版按真实市值与估值算）：[市值档 0大盘/1中盘/2小盘, 风格档 0价值/1平衡/2成长] */
 var STYLE_MAP = { "CRCL":[1,2], "NVDA":[0,2], "600519":[0,0], "000651":[1,0], "002242":[2,0], "600993":[2,0] };
 function styleOf(p){
-  var grid = [[0,0,0],[0,0,0],[0,0,0]], tot = 0;
+  var grid = [[0,0,0],[0,0,0],[0,0,0]], tot = 0, unclass = 0, pxMissing = 0;
   p.holds.forEach(function(hd){
-    var pr = PRICES[hd.sym], v = hd.qty * pr.px, st = STYLE_MAP[hd.sym] || [1,1];
+    var px = priceOf(hd.sym); if (!(px > 0)){ pxMissing++; return; }
+    var v = hd.qty * px, st = STYLE_MAP[hd.sym];
+    if (!st){ unclass += v; return; } /* 表外不默认中盘平衡,记未分类不编 */
     grid[st[0]][st[1]] += v; tot += v;
   });
   var caps = ["大盘","中盘","小盘"], styles = ["价值","平衡","成长"], best = [1,1], bv = -1;
@@ -1202,29 +1221,30 @@ function styleOf(p){
     var sh = tot ? grid[i][j] / tot : 0;
     if (sh > bv){ bv = sh; best = [i, j]; }
   }
-  return { grid:grid, tot:tot, caps:caps, styles:styles, best:best, label: tot ? (caps[best[0]] + styles[best[1]]) : "暂无持仓" };
+  var label = !p.holds.length ? "暂无持仓" : (tot ? (caps[best[0]] + styles[best[1]]) : (unclass ? "未分类" : "暂缺"));
+  return { grid:grid, tot:tot, unclass:unclass, pxMissing:pxMissing, caps:caps, styles:styles, best:best, label:label };
 }
 function statsHTMLFriend(p){
   var s = statsOf(p), ser = seriesOf(p), sc = scoreOf(p), m = monthlyOf(p);
   var curYM = todayStr().slice(0, 7);
   var _navM = monthlyNavOf(p), _navCell = _navM[curYM];
-  var decPnl = _navCell ? _navCell.pnl : (m[curYM] || 0), decRate = _navCell ? _navCell.rate : decPnl / (p.start || START) * 100;
-  var dPnl = dayPnlOf(p), dRate = (s.total - dPnl) ? dPnl / (s.total - dPnl) * 100 : 0;
-  function rcls(v){ return v >= 0 ? "mc-up" : "mc-dn"; }
-  function rpct(v){ return (v >= 0 ? "+" : "") + v.toFixed(2) + "%"; }
+  var decPnl = _navCell ? _navCell.pnl : null, decRate = _navCell ? _navCell.rate : null; /* 月收益净值口径没拉到显—,不拿已平仓口径顶替 */
+  var _dInfo = dayPnlInfo(p), dPnl = _dInfo.pnl, dRate = (dPnl != null && s.total != null && (s.total - dPnl)) ? dPnl / (s.total - dPnl) * 100 : null, dLbl = _dInfo.nonTrade ? "当日盈亏（非交易时段）" : "当日盈亏";
+  function rcls(v){ return v == null ? "" : (v >= 0 ? "mc-up" : "mc-dn"); }
+  function rpct(v){ return v == null || !isFinite(v) ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%"; }
   /* 1. 收益战绩摘要（不带现金明细） */
   var h = '<div class="mc-sec" style="margin-top:2px">收益战绩</div><div class="mc-card">'
     + '<div class="mc-rate3">'
-    + '<div class="mc-hero"><div class="mc-lbl">总收益率</div><div class="rv ' + rcls(s.rate) + '">' + rpct(s.rate) + '</div><div class="ra">' + sgn(s.pnl) + ' ' + (p.ccy || "元") + '</div></div>'
-    + '<div><div class="mc-lbl">月收益率</div><div class="rv ' + rcls(decRate) + '" data-mcmonrate>' + rpct(decRate) + '</div><div class="ra" data-mcmonpnl>' + sgn(decPnl) + ' ' + (p.ccy || "元") + '</div></div>'
-    + '<div><div class="mc-lbl">日收益率</div><div class="rv ' + rcls(dRate) + '">' + rpct(dRate) + '</div><div class="ra">' + sgn(dPnl) + ' ' + (p.ccy || "元") + '</div></div></div>'
-    + '<div class="mc-smalline">净资产 ' + fmt(s.total) + ' ' + (p.ccy || "元") + ' · 仓位 ' + ser.curPos.toFixed(1) + '% · 胜率 ' + s.winRate.toFixed(1) + '% · 已平仓 ' + s.n + ' 笔 · 最大回撤 <span data-mcdd>' + (ser.missing ? "暂缺" : "-" + ser.dd.toFixed(1) + "%") + '</span> · ' + (p.ware === "U" ? "美股仓默认本金 " : "A股仓默认本金 ") + startTxt(p) + '</div>'
+    + '<div class="mc-hero"><div class="mc-lbl">总收益率</div><div class="rv ' + rcls(s.rate) + '">' + rpct(s.rate) + '</div><div class="ra">' + (s.pnl == null ? "暂缺" : sgn(s.pnl) + ' ' + (p.ccy || "元")) + '</div></div>'
+    + '<div><div class="mc-lbl">月收益率</div><div class="rv ' + rcls(decRate) + '" data-mcmonrate>' + rpct(decRate) + '</div><div class="ra" data-mcmonpnl>' + (decPnl == null ? "—" : sgn(decPnl) + ' ' + (p.ccy || "元")) + '</div></div>'
+    + '<div><div class="mc-lbl">日收益率' + (_dInfo.nonTrade ? "（非交易时段）" : "") + '</div><div class="rv ' + rcls(dRate) + '">' + rpct(dRate) + '</div><div class="ra">' + (dPnl == null ? "暂缺" : sgn(dPnl) + ' ' + (p.ccy || "元")) + '</div></div></div>'
+    + '<div class="mc-smalline">净资产 ' + fmtOrMiss(s.total) + ' ' + (p.ccy || "元") + ' · 仓位 ' + pctOrDash(ser.curPos) + ' · 胜率 ' + pctOrDash(s.winRate) + ' · 已平仓 ' + s.n + ' 笔 · 最大回撤 <span data-mcdd>' + (ser.missing || ser.dd == null ? "暂缺" : "-" + ser.dd.toFixed(1) + "%") + '</span> · ' + (p.ware === "U" ? "美股仓本金 " : "A股仓本金 ") + startTxt(p) + '</div>'
     + '</div>';
   /* 2. 持仓 */
   h += '<div class="mc-sec">持仓</div><div class="mc-card">'
     + '<div class="mc-hold3-head"><span>股票/市值</span><span>持仓/可用</span><span>现价/成本</span><span>总盈亏</span></div>'
-    + (p.holds.length ? p.holds.map(function(hd){ var pr = PRICES[hd.sym], f = (pr.px - hd.cost) * hd.qty, pc = (pr.px / hd.cost - 1) * 100;
-        return '<div class="mc-hold3 mc-hold3-ro"><div class="mc-hold3-row"><div class="mc-h3c mc-h3name"><span class="mc-h3t">' + mcMktBadge(hd.sym) + '<b>' + esc(pr.name) + '</b></span><span class="mc-h3b">' + fmtWan(hd.qty * pr.px) + '</span></div><div class="mc-h3c"><span class="mc-h3t">' + qtyTxt(hd.qty) + '</span><span class="mc-h3b">' + qtyTxt(hd.qty) + '</span></div><div class="mc-h3c"><span class="mc-h3t">' + fmtPx(pr.px) + '</span><span class="mc-h3b">' + (Math.round(hd.cost * 100) / 100) + '</span></div><div class="mc-h3c ' + rcls(f) + '"><span class="mc-h3t"><b>' + sgn(f) + '</b></span><span class="mc-h3b">' + (pc >= 0 ? "+" : "") + pc.toFixed(1) + '%</span></div></div></div>'; }).join("")
+    + (p.holds.length ? p.holds.map(function(hd){ var pr = PRICES[hd.sym], _px = priceOf(hd.sym), f = _px > 0 ? (_px - hd.cost) * hd.qty : null, pc = (_px > 0 && hd.cost > 0) ? (_px / hd.cost - 1) * 100 : null;
+        return '<div class="mc-hold3 mc-hold3-ro"><div class="mc-hold3-row"><div class="mc-h3c mc-h3name"><span class="mc-h3t">' + mcMktBadge(hd.sym) + '<b>' + esc(pr.name) + '</b></span><span class="mc-h3b">' + (_px > 0 ? fmtWan(hd.qty * _px) : "暂缺") + '</span></div><div class="mc-h3c"><span class="mc-h3t">' + qtyTxt(hd.qty) + '</span><span class="mc-h3b">' + qtyTxt(hd.qty) + '</span></div><div class="mc-h3c"><span class="mc-h3t">' + (_px > 0 ? fmtPx(_px) : "暂缺") + '</span><span class="mc-h3b">' + (Math.round(hd.cost * 100) / 100) + '</span></div><div class="mc-h3c ' + rcls(f) + '"><span class="mc-h3t"><b>' + (f == null ? "暂缺" : sgn(f)) + '</b></span><span class="mc-h3b">' + (pc == null ? "—" : (pc >= 0 ? "+" : "") + pc.toFixed(1) + "%") + '</span></div></div></div>'; }).join("")
       : '<div class="mc-lbl" style="padding:10px 2px">暂无持仓</div>')
     + '</div>';
   /* 3. 最近调仓（调仓通知只留页头关注钮，不再重复蓝钮） */
@@ -1262,17 +1282,17 @@ function statsHTMLFriend(p){
     }
     styleHtml = '<div class="mc-stylegrid">' + gridHtml + '</div>'
       + '<div class="mc-stylecols"><span>价值</span><span>平衡</span><span>成长</span><span></span></div>';
-    styleNote = '<div class="mc-note">口径：按持仓市值加权落到市值档×风格档九格，数字为该格占比。</div>';
+    styleNote = '<div class="mc-note">口径：按已分类持仓市值加权落到市值档×风格档九格，数字为该格占比' + (sty.unclass ? "；未分类持仓市值 " + fmt(sty.unclass) + " 未计入九格" : "") + (sty.pxMissing ? "；现价暂缺的持仓未计入" : "") + '。</div>';
   }
   h += '<div class="mc-sec">能力分析</div><div class="mc-card">'
     + '<div style="font-weight:800;font-size:14.5px">投资风格：' + esc(sty.label) + '</div>'
     + styleHtml + styleNote
-    + '<div class="mc-score" style="margin-top:12px"><div><div class="mc-lbl">综合得分</div><div class="num" data-mcscore>' + sc.total + '</div><div class="mc-lbl" style="margin-top:2px">满分 100</div></div>'
+    + '<div class="mc-score" style="margin-top:12px"><div><div class="mc-lbl">综合得分</div><div class="num" data-mcscore>' + (sc.total == null ? "暂缺" : sc.total) + '</div><div class="mc-lbl" style="margin-top:2px">满分 100</div></div>'
     + '<div class="mc-radar-wrap" style="flex:1"><canvas class="mc-radar" width="460" height="420"></canvas></div></div>'
-    + '<div class="mc-note">得分口径（按战绩数据算）：收益能力=50+总收益率×1.8；选股能力=胜率；择时能力=平均持有越接近35天越高；风控能力=最大回撤（<span data-mcdd2>' + sc.dd.toFixed(1) + '</span>%）与最大单笔亏越小越高；稳定性=盈利月份占比。各维封顶98、保底5，综合=五项平均。</div></div>';
+    + '<div class="mc-note">得分口径（按战绩数据算）：收益能力=50+总收益率×1.8；选股能力=胜率；择时能力=平均持有越接近35天越高；风控能力=最大回撤（<span data-mcdd2>' + (sc.dd == null ? "暂缺" : sc.dd.toFixed(1)) + '</span>%）与最大单笔亏越小越高；稳定性=盈利月份占比。各维封顶98、保底5，综合=有数据项平均，缺项不计。</div></div>';
   /* 6. 选股分布（一张饼，不堆叠） */
   var srcMap = {};
-  p.holds.forEach(function(hd){ var pr = PRICES[hd.sym]; srcMap[pr.ind] = (srcMap[pr.ind] || 0) + hd.qty * pr.px; });
+  p.holds.forEach(function(hd){ var pr = PRICES[hd.sym]; if (pr && pr.px > 0) srcMap[pr.ind || "未分类"] = (srcMap[pr.ind || "未分类"] || 0) + hd.qty * pr.px; });
   var srcKeys = Object.keys(srcMap).sort(function(a, b){ return srcMap[b] - srcMap[a]; });
   var srcTot = srcKeys.reduce(function(a, k){ return a + srcMap[k]; }, 0);
   var srcList = srcKeys.map(function(k, i2){ return '<div><i style="background:' + PIE_COLORS[i2 % PIE_COLORS.length] + '"></i>' + esc(k) + ' · ' + (srcTot ? (srcMap[k] / srcTot * 100).toFixed(1) : "0") + '%</div>'; }).join("");
@@ -1287,13 +1307,18 @@ function statsHTMLFriend(p){
         + '<div><div style="font-weight:800;font-size:14.5px">' + esc(p.name) + '</div><div class="mc-lbl">' + esc(dv.date) + ' · 模拟仓分红</div></div></div>'
         + '<div class="mc-feedtx">' + mcMktBadge(dv.sym) + esc(prd.name) + ' 分红到账 +' + fmt(dv.gross) + '（税后 ' + fmt(dv.net) + '） #模拟仓#</div></div>';
     }
-    var r = d.r, pr = PRICES[r.sym], chg = (pr.px / r.px - 1) * 100;
-    var just = (r.date === todayStr()) ? "刚刚" : "";
+    var r = d.r, pr = PRICES[r.sym], _px2 = priceOf(r.sym), chg = (_px2 > 0 && r.px > 0) ? (_px2 / r.px - 1) * 100 : null;
+    var just = "";
+    if (r.date === todayStr()){
+      var _tm = /^(\d{1,2}):(\d{2})/.exec(r.time || "");
+      if (_tm){ var _mins = (new Date().getHours() * 60 + new Date().getMinutes()) - (+_tm[1] * 60 + +_tm[2]); just = (_mins >= 0 && _mins < 60) ? "刚刚" : "今天"; }
+      else just = "今天"; /* 没时刻不冒充刚刚 */
+    } else if (daysAgoOf(r.date, null) === 1) just = "昨天";
     var txPre = (r.side === "买入" ? (just + "买入了 ") : (just + "卖出了 ")), txPost = pr.name + "（" + r.px + " × " + r.qty + "）" + (r.pnl != null ? "，这笔盈亏 " + sgn(r.pnl) : "") + " #模拟仓#";
     return '<div class="mc-feedcard"><div class="mc-fhead">' + mcAvHTML(p, 38)
       + '<div><div style="font-weight:800;font-size:14.5px">' + esc(p.name) + '</div><div class="mc-lbl">' + esc(r.date) + ' · 模拟仓调仓</div></div></div>'
       + '<div class="mc-feedtx">' + esc(txPre) + mcMktBadge(r.sym) + esc(txPost) + '</div>'
-      + '<div class="mc-feedstock" data-mctidx="' + d.idx + '">' + mcMktBadge(r.sym) + '<b>' + esc(pr.name) + '</b> ' + esc(r.sym) + ' · ' + esc(pr.mkt) + '<br>调仓价 ' + r.px + ' · 目前 ' + pr.px + ' · 调仓以来 <span class="' + rcls(chg) + '">' + (chg >= 0 ? "+" : "") + chg.toFixed(1) + '%</span></div></div>';
+      + '<div class="mc-feedstock" data-mctidx="' + d.idx + '">' + mcMktBadge(r.sym) + '<b>' + esc(pr.name) + '</b> ' + esc(r.sym) + ' · ' + esc(pr.mkt) + '<br>调仓价 ' + r.px + ' · 目前 ' + (_px2 > 0 ? _px2 : "暂缺") + ' · 调仓以来 <span class="' + rcls(chg) + '">' + (chg == null ? "—" : (chg >= 0 ? "+" : "") + chg.toFixed(1) + "%") + '</span></div></div>';
   });
   h += '<div class="mc-sec">投资动态</div>' + dynWrapHTML(feedCards);
   h += '</div>';
@@ -1355,12 +1380,14 @@ function bindTradeRows(box, p){
 /* ---------- 双仓切换 + 合成总资产 ---------- */
 var MC_WARE_MINE = "A", MC_WARE_FRIEND = "A";
 function combinedHTML(){
-  var a = statsOf(wareView(ME, "A")), u = statsOf(wareView(ME, "U"));
-  if (!(FX > 0)) return '<div class="mc-card"><div class="mc-lbl">总资产（分仓） <button type="button" class="mc-eye" data-mceye="1" aria-label="隐藏金额">' + (MC_HIDEAMT ? "🙈" : "👁") + '</button></div><div style="font-size:24px;font-weight:900">A股仓 ' + fmt(a.total) + ' 元 · 美股仓 ' + fmt(u.total) + ' 美元</div>'
-    + '<div class="mc-smalline" style="border:0;margin-top:6px;padding-top:0">汇率暂缺，拉到后自动折合人民币</div></div>';
-  var tot = a.total + u.total * FX, base = START_A + START_U * FX;
+  var av = wareView(ME, "A"), uv = wareView(ME, "U");
+  var a = statsOf(av), u = statsOf(uv);
+  if (!(FX > 0) || a.total == null || u.total == null) return '<div class="mc-card"><div class="mc-lbl">总资产（分仓） <button type="button" class="mc-eye" data-mceye="1" aria-label="隐藏金额">' + (MC_HIDEAMT ? "🙈" : "👁") + '</button></div><div style="font-size:24px;font-weight:900">A股仓 ' + fmtOrMiss(a.total) + ' 元 · 美股仓 ' + fmtOrMiss(u.total) + ' 美元</div>'
+    + '<div class="mc-smalline" style="border:0;margin-top:6px;padding-top:0">' + ((a.total == null || u.total == null) ? "有持仓现价暂缺，折合总资产暂缺" : "汇率暂缺，拉到后自动折合人民币") + '</div></div>';
+  var tot = a.total + u.total * FX, base = av.start + uv.start * FX; /* 总本金用服务端principal,不写死默认 */
+  var fxLbl = FX_FRESH ? "（本次拉取）" : ("（上次缓存" + (FX_AT ? " " + new Date(FX_AT).getFullYear() + "-" + (new Date(FX_AT).getMonth() + 1) + "-" + new Date(FX_AT).getDate() : "") + "，非实时）");
   return '<div class="mc-card"><div class="mc-lbl">总资产（折合人民币） <button type="button" class="mc-eye" data-mceye="1" aria-label="隐藏金额">' + (MC_HIDEAMT ? "🙈" : "👁") + '</button></div><div style="font-size:24px;font-weight:900">' + fmt(tot) + ' 元</div>'
-    + '<div class="mc-smalline" style="border:0;margin-top:6px;padding-top:0">A股仓 ' + fmt(a.total) + ' 元 + 美股仓 ' + fmt(u.total) + ' 美元 × ' + FX.toFixed(2) + ' = ' + fmt(u.total * FX) + ' 元 · 总本金（折合） ' + fmt(base) + ' 元 · 总收益率 ' + ((tot / base - 1) * 100).toFixed(2) + '%<br>汇率：1 美元 = ' + FX.toFixed(2) + ' 元人民币（实时）</div></div>';
+    + '<div class="mc-smalline" style="border:0;margin-top:6px;padding-top:0">A股仓 ' + fmt(a.total) + ' 元 + 美股仓 ' + fmt(u.total) + ' 美元 × ' + FX.toFixed(2) + ' = ' + fmt(u.total * FX) + ' 元 · 总本金（折合） ' + fmt(base) + ' 元 · 总收益率 ' + ((tot / base - 1) * 100).toFixed(2) + '%<br>汇率：1 美元 = ' + FX.toFixed(2) + ' 元人民币' + fxLbl + '</div></div>';
 }
 function wareSwitchHTML(cur){
   return '<div class="mc-tabs" style="margin:2px 0 10px"><button type="button" class="mc-tab' + (cur === "A" ? " on" : "") + '" data-mcware="A">A股仓</button><button type="button" class="mc-tab' + (cur === "U" ? " on" : "") + '" data-mcware="U">美股仓</button></div>';
@@ -1532,7 +1559,7 @@ function mcAvBg(p, pick){
 function mcAvHTML(p, size){
   var pick = mcAvPick(p);
   var st = "background:" + mcAvBg(p, pick) + (size ? ";width:" + size + "px;height:" + size + "px;font-size:" + Math.round(size * 0.4) + "px" : "");
-  return '<div class="mc-av" style="' + st + '">' + (pick.src ? '<img src="' + esc(pick.src) + '" alt="" onerror="this.remove()" />' : esc(String(p.name).charAt(0))) + '</div>';
+  return '<div class="mc-av"' + ' style="' + st + '">' + (pick.src ? '<img src="' + esc(pick.src) + '" alt="" onerror="this.remove()" />' : esc(String(p.name).charAt(0))) + '</div>';
 }
 var MC_FRIEND_P = null;
 function renderFriend(p){
@@ -1542,7 +1569,7 @@ function renderFriend(p){
   $("mc-friend-title").textContent = p.name + " 的模拟仓";
   var view = wareView(p, MC_WARE_FRIEND);
   box.innerHTML = '<div class="mc-card"><div class="mc-fhead">' + mcAvHTML(p)
-    + '<div><div style="font-weight:800;font-size:16px">' + esc(p.name) + '</div><div class="mc-lbl">账号 ' + esc(p.acct) + (p.last ? ' · ' + p.last.daysAgo + '天前调仓' : '') + '</div></div>'
+    + '<div><div style="font-weight:800;font-size:16px">' + esc(p.name) + '</div><div class="mc-lbl">账号 ' + esc(p.acct) + (p.last ? ' · ' + tradeTimeWord(daysAgoOf(p.last.date, p.last.daysAgo)) : '') + '</div></div>'
     + followBtnHTML(p) + '</div>'
     + (isSelfAcct(p.acct) ? '' : '<div class="mc-lbl" style="margin-top:8px" data-mcfolnote="' + esc(p.acct) + '">' + folNoteText(p.acct) + '</div>') + '</div>'
     + wareSwitchHTML(MC_WARE_FRIEND)
@@ -1671,42 +1698,15 @@ function patchCard(){
     }
   }
 }
-/* ---------- 联盟动态：换仓提醒帖（照动态样式，带股票卡；数据走 members-summary） ---------- */
+/* ---------- 联盟动态：换仓卡取消展示(2026-12-20用户令) ----------
+   原patchDongtai用members-summary的last在动态流顶部合成最多3张调仓提醒卡(data-mcdt);
+   现不再合成、不再展示。保留函数与原调用点(MutationObserver/初始化/loadSummary后)只做
+   防御清理:动态流里若残留旧换仓卡(旧包DOM/缓存)一律摘除,其他帖子不动。
+   members-summary数据本身不删:好友调仓标记/头像弹窗状态栏最近调仓/关注调仓通知仍用;
+   模拟仓调仓记录、调仓通知邮件、SSE推送均不受影响。服务端帖子流本无调仓条目,不改服务端。 */
 function patchDongtai(){
   var feed = $("dt-feed"); if (!feed) return;
-  if (feed.querySelector("[data-mcdt]")) return;
-  var items = Object.keys(SUMMARY).map(function(k){ return SUMMARY[k]; })
-    .filter(function(x){ return x.public && x.last && x.daysAgo != null && x.daysAgo <= 7; })
-    .sort(function(a, b){ return a.daysAgo - b.daysAgo; }).slice(0, 3);
-  if (!items.length) return;
-  var html = items.map(function(x){
-    var p = byAcct(x.acct); if (!p) return "";
-    var pr = regSym(x.last.sym);
-    var px = priceOf(x.last.sym);
-    /* 头像照帖子卡片(dongtai avHTML)标记:dt-av圆+首字+图,有图显图无图显显示名首字,底色走统一口径mcAvBg */
-    var pick = mcAvPick(p);
-    var avImg = pick.src ? '<img class="' + (pick.qq ? "qq" : "ph") + '" src="' + esc(pick.src) + '" alt="" onerror="this.style.display=\'none\'">' : "";
-    var avHTML = '<div class="dt-av" style="background:' + mcAvBg(p, pick) + '">' + esc(String(p.name || "鹰").slice(0, 1)) + avImg + '</div>';
-    return '<div class="dt-post" data-mcdt="' + esc(x.acct) + '">'
-      + '<div class="dt-ph">' + avHTML
-      + '<div><span class="dt-nm">' + esc(p.name) + '</span><span class="dt-vip">模拟仓</span>'
-      + '<div class="dt-tm">' + x.daysAgo + '天前 · 调仓提醒</div></div>'
-      + '<span class="dt-rd">' + (isFollowed(x.acct) ? "已关注" : "未关注") + '</span></div>'
-      /* 价格数量隐藏(2026-12-15用户令):正文不带价×量,卡上不显调仓价/调仓以来%/涨跌徽标(涨幅能反推调仓价),只留公开市价 */
-      + '<div class="dt-tx">' + esc(p.name) + ' ' + esc(x.last.side) + '了 ' + esc(pr.name) + '</div>'
-      + '<button class="dt-card" data-mcdtcard="' + esc(x.acct) + '"><div class="r1"><span class="dt-mkt">' + esc(pr.mkt) + '</span><span class="dt-sn">' + esc(pr.name) + '</span><span class="dt-code">' + esc(x.last.sym) + '</span></div>'
-      + '<div class="dt-pr"><span>目前 <b>' + (px > 0 ? px : "暂缺") + '</b></span></div></button>'
-      + '<div class="mc-lbl" style="margin-top:8px">点开看他的模拟仓战绩</div>'
-      + '</div>';
-  }).join("");
-  if (!html) return;
-  feed.insertAdjacentHTML("afterbegin", html);
-  feed.querySelectorAll("[data-mcdtcard]").forEach(function(b){
-    b.addEventListener("click", function(){ openFriend(b.getAttribute("data-mcdtcard")); });
-  });
-  feed.querySelectorAll("[data-mcdt]").forEach(function(post){
-    post.addEventListener("click", function(e){ if (!e.target.closest("[data-mcdtcard]")) openFriend(post.getAttribute("data-mcdt")); });
-  });
+  feed.querySelectorAll("[data-mcdt]").forEach(function(post){ post.remove(); });
 }
 /* ---------- 分享战绩(82):照 sim-share-sample v2;曲线/回撤/跑赢走真实序列(loadSeries,新浪指数日线),拉不到显暂缺不编数 ---------- */
 var MC_SHARE_WITHAMT = null; /* null=跟随隐藏金额开关 */
@@ -1744,7 +1744,7 @@ function mcSharePeriodStats(ser, period){
   nav.forEach(function(n){ if (n > peak) peak = n; var d = peak > 0 ? (peak - n) / peak * 100 : 0; if (d > dd) dd = d; });
   return { rate:rate, benchRate:benchRate, beat:rate - benchRate, dd:dd, navBase:navBase, navEnd:nav[nav.length - 1], start:dates[0], end:dates[dates.length - 1], dates:dates, nav:nav, bench:bench };
 }
-function mcSharePct(v){ return (v >= 0? "+": "") + v.toFixed(2) + "%";}
+function mcSharePct(v){ return v == null || !isFinite(v) ? "暂缺" : (v >= 0? "+": "") + v.toFixed(2) + "%"; }
 function mcShareCurve(ser, period){
 var ps = mcSharePeriodStats(ser, period || MC_SHARE_PERIOD);
 if (!ps) return null;
@@ -1766,10 +1766,10 @@ function mcShareHoldLine(p, withAmt){
 if (!p.holds ||!p.holds.length) return "暂无持仓";
 var sorted = p.holds.slice().sort(function(a, b){ return b.qty * priceOf(b.sym) - a.qty * priceOf(a.sym);});
 var hd = sorted[0], pr = PRICES[hd.sym] || {}, px = priceOf(hd.sym);
-var f = (px - hd.cost) * hd.qty, pc = hd.cost > 0? (px / hd.cost - 1) * 100: 0;
+var f = px > 0 ? (px - hd.cost) * hd.qty : null, pc = (px > 0 && hd.cost > 0) ? (px / hd.cost - 1) * 100 : null;
 var mkt = mcMktBadge(hd.sym).replace(/<[^>]+>/g, "");
 var line = "持仓：" + (pr.name || hd.sym) + "（" + mkt + "）";
-if (withAmt) line += " " + hd.qty.toLocaleString("en-US") + "股 · 浮盈 " + sgn(f) + " " + (p.ccy || "元") + "（" + mcSharePct(pc) + "）";
+if (withAmt) line += " " + hd.qty.toLocaleString("en-US") + "股 · 浮盈 " + (f == null ? "暂缺" : sgn(f) + " " + (p.ccy || "元") + "（" + mcSharePct(pc) + "）");
 else line += " · 浮盈 " + mcSharePct(pc);
 if (sorted.length > 1) line += " 等" + sorted.length + "只";
 return line;
@@ -1783,7 +1783,7 @@ var heroRate = (ps && !isFull) ? ps.rate : s.rate; /* 全部档大数字照总�
 var heroLbl = isFull ? "总收益率" : (mcSharePeriodName(period) + "收益率");
 var oldMask = MC_MASK; MC_MASK =!withAmt;
 var sub = withAmt
-? (isFull ? "总盈亏 " + sgn(s.pnl) + " " + (p.ccy || "元") + " · 总资产 " + fmt(s.total) + " " + (p.ccy || "元")
+? (isFull ? (s.pnl == null ? "总盈亏 暂缺 · 总资产 暂缺" : "总盈亏 " + sgn(s.pnl) + " " + (p.ccy || "元") + " · 总资产 " + fmt(s.total) + " " + (p.ccy || "元"))
 : "本段盈亏 " + sgn(ps ? ps.navEnd - ps.navBase : 0) + " " + (p.ccy || "元"))
 : (isFull ? "总盈亏 **** " : "本段盈亏 **** ") + (p.ccy || "元");
 var holdLine = mcShareHoldLine(p, withAmt);
@@ -1795,7 +1795,7 @@ var foot = '<div class="mc-sc-foot">模拟交易，不构成投资建议 · 来�
 if (forFeed){
 return head
 + '<div class="mc-sc-hero"><div class="mc-sc-lbl">' + heroLbl + '</div><div class="mc-sc-big ' + (heroRate >= 0? "mc-sc-up": "mc-sc-dn") + '">' + mcSharePct(heroRate) + '</div>'
-+ '<div class="mc-sc-sub">胜率 ' + s.winRate.toFixed(1) + "% · 已平仓 " + s.n + " 笔 · 最大回撤 " + ddTxt + '</div></div>'
++ '<div class="mc-sc-sub">' + (isFull ? "胜率 " : "全时胜率 ") + pctOrDash(s.winRate) + " · " + (isFull ? "已平仓 " : "全时已平仓 ") + s.n + " 笔 · 最大回撤 " + ddTxt + '</div></div>'
 + '<div class="mc-sc-hold">' + esc(holdLine) + '</div>'
 + '<div class="mc-sc-cta">看战绩 ›</div>' + foot;
 }
@@ -1808,10 +1808,10 @@ return head
 + '<div class="mc-sc-hero"><div class="mc-sc-lbl">' + heroLbl + '</div><div class="mc-sc-big ' + (heroRate >= 0? "mc-sc-up": "mc-sc-dn") + '">' + mcSharePct(heroRate) + '</div><div class="mc-sc-sub">' + esc(sub) + '</div></div>'
 + curveHTML
 + '<div class="mc-sc-grid">'
-+ '<div><div class="mc-sc-lbl">胜率</div><div class="mc-sc-val">' + s.winRate.toFixed(1) + '%</div></div>'
-+ '<div><div class="mc-sc-lbl">已平仓</div><div class="mc-sc-val">' + s.n + ' 笔</div></div>'
++ '<div><div class="mc-sc-lbl">' + (isFull ? "胜率" : "全时胜率") + '</div><div class="mc-sc-val">' + pctOrDash(s.winRate) + '</div></div>'
++ '<div><div class="mc-sc-lbl">' + (isFull ? "已平仓" : "全时已平仓") + '</div><div class="mc-sc-val">' + s.n + ' 笔</div></div>'
 + '<div><div class="mc-sc-lbl">最大回撤</div><div class="mc-sc-val mc-sc-dn">' + ddTxt + '</div></div>'
-+ '<div><div class="mc-sc-lbl">仓位</div><div class="mc-sc-val">' + ser.curPos.toFixed(1) + '%</div></div></div>'
++ '<div><div class="mc-sc-lbl">仓位</div><div class="mc-sc-val">' + pctOrDash(ser.curPos) + '</div></div></div>'
 + '<div class="mc-sc-hold">' + esc(holdLine) + '</div>' + foot;
 }
 function mcShareText(p, withAmt, period){
@@ -1821,13 +1821,13 @@ var ps = mcSharePeriodStats(ser, period);
 var isFull = !(period === "m0" || period === "h6" || period === "y1" || period === "ytd");
 var heroRate = (ps && !isFull) ? ps.rate : s.rate;
 var oldMask = MC_MASK; MC_MASK =!withAmt;
-var amt = withAmt? (isFull ? "，总盈亏 " + sgn(s.pnl) + " " + (p.ccy || "元") + "，总资产 " + fmt(s.total) + " " + (p.ccy || "元") : "，本段盈亏 " + sgn(ps ? ps.navEnd - ps.navBase : 0) + " " + (p.ccy || "元")): "";
+var amt = withAmt? (isFull ? (s.pnl == null ? "，总盈亏 暂缺，总资产 暂缺" : "，总盈亏 " + sgn(s.pnl) + " " + (p.ccy || "元") + "，总资产 " + fmt(s.total) + " " + (p.ccy || "元")) : "，本段盈亏 " + sgn(ps ? ps.navEnd - ps.navBase : 0) + " " + (p.ccy || "元")): "";
 var holdLine = mcShareHoldLine(p, withAmt);
 MC_MASK = oldMask;
 var ddTxt = ps ? "-" + ps.dd.toFixed(1) + "%" : "暂缺";
 return "\u3010\u6a21\u62df\u4ed3\u6218\u7ee9\u3011" + p.name + " " + (p.ware === "U"? "美股仓": "A股仓") + (isFull ? "" : "（" + mcSharePeriodName(period) + (ps ? " " + ps.start + "→" + ps.end : "") + "）") + " " + (isFull ? "总收益率 " : mcSharePeriodName(period) + "收益率 ") + mcSharePct(heroRate)
 + (cv? "（" + (cv.beat >= 0? "跑赢": "跑输") + bd.name + " " + Math.abs(cv.beat).toFixed(2) + "%）": "")
-+ amt + "，胜率 " + s.winRate.toFixed(1) + "%，已平仓 " + s.n + " 笔，最大回撤 " + ddTxt + "，仓位 " + ser.curPos.toFixed(1) + "%。"
++ amt + "，" + (isFull ? "胜率 " : "全时胜率 ") + pctOrDash(s.winRate) + "，" + (isFull ? "已平仓 " : "全时已平仓 ") + s.n + " 笔，最大回撤 " + ddTxt + "，仓位 " + pctOrDash(ser.curPos) + "。"
 + holdLine + "。模拟交易，不构成投资建议 · 来自红鹰联盟";
 }
 function mcShareSys(text){
@@ -1856,7 +1856,7 @@ function mcShareCardCanvas(p, withAmt, period){
   var heroLbl = isFull ? "总收益率" : (mcSharePeriodName(period) + "收益率");
   var oldMask = MC_MASK; MC_MASK = !withAmt;
   var sub = withAmt
-    ? (isFull ? "总盈亏 " + sgn(s.pnl) + " " + (p.ccy || "元") + " · 总资产 " + fmt(s.total) + " " + (p.ccy || "元") : "本段盈亏 " + sgn(ps ? ps.navEnd - ps.navBase : 0) + " " + (p.ccy || "元"))
+    ? (isFull ? (s.pnl == null ? "总盈亏 暂缺 · 总资产 暂缺" : "总盈亏 " + sgn(s.pnl) + " " + (p.ccy || "元") + " · 总资产 " + fmt(s.total) + " " + (p.ccy || "元")) : "本段盈亏 " + sgn(ps ? ps.navEnd - ps.navBase : 0) + " " + (p.ccy || "元"))
     : (isFull ? "总盈亏 **** " : "本段盈亏 **** ") + (p.ccy || "元");
   var holdLine = mcShareHoldLine(p, withAmt);
   MC_MASK = oldMask;
@@ -1939,7 +1939,7 @@ function mcShareCardCanvas(p, withAmt, period){
     }
     /* 四格 */
     var gy = 716, gw = (W - 64) / 4;
-    var cells = [["胜率", s.winRate.toFixed(1) + "%"], ["已平仓", s.n + " 笔"], ["最大回撤", ddTxt], ["仓位", (ser && ser.curPos != null ? ser.curPos.toFixed(1) : "0.0") + "%"]];
+    var cells = [[isFull ? "胜率" : "全时胜率", pctOrDash(s.winRate)], [isFull ? "已平仓" : "全时已平仓", s.n + " 笔"], ["最大回撤", ddTxt], ["仓位", pctOrDash(ser ? ser.curPos : null)]];
     x.textAlign = "center";
     cells.forEach(function(c, i){
       var ccx = 32 + gw * i + gw / 2;

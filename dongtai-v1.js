@@ -30,6 +30,14 @@ function api(path, opt){
     .then(function(r){ if (timer) clearTimeout(timer); return r.json(); })
     .catch(function(){ if (timer) clearTimeout(timer); return { ok: false, error: "网络不通，请检查网络后再试" }; });
 }
+/* 敏感词过滤(2026-12-20用户定,只限真人号,81/82/83/88发帖号不受影响,与服务端同步):真人发帖/评论提交前先查 */
+var BAD_WORDS = ["傻逼", "傻b", "操你", "草你", "干你娘", "操他妈", "他妈的", "你妈的", "尼玛", "尼妹", "草泥马", "我操", "卧槽", "窝草", "狗日的", "王八蛋", "混蛋", "畜生", "贱人", "婊子", "去死", "滚蛋", "白痴", "脑残", "智障", "蠢货", "傻帽", "装逼", "妈蛋", "屁话", "放屁", "闭嘴滚", "法轮功", "六四事件", "天安门事件", "台独", "港独", "疆独", "藏独", "反共", "推翻政府", "习近平", "共产党", "约炮", "裸聊", "博彩", "网络赌博", "赌博平台", "刷单兼职", "洗钱", "贩毒", "fuck", "shit", "bitch", "asshole", "bastard", "shabi", "nmsl", "cnm", "tmd"];
+function badWordHit(text){
+  var t = String(text || "").toLowerCase().replace(/[\s\u3000*._\-·,，。!！?？~～|/\\]+/g, "");
+  if (!t) return null;
+  for (var i = 0; i < BAD_WORDS.length; i++){ if (t.indexOf(BAD_WORDS[i]) >= 0) return BAD_WORDS[i]; }
+  return null;
+}
 function toast(msg){
   var t = $("hy58-toast");
   if (!t){ t = document.createElement("div"); t.id = "hy58-toast"; t.className = "hy58-toast"; document.body.appendChild(t); }
@@ -146,7 +154,10 @@ var VIP_NEED = [100, 800, 3000, 10000, 25000, 50000, 80000, 120000];
 function vipLevelOf(a){
   if (!a) return 0;
   var until = a.vipUntil || a.vip_until || 0;
-  if (until && until <= Date.now()) return 0;
+  if (until && until <= Date.now()) return 0; /* 与social统一:先判到期,再信服务端等级/成长值 */
+  if (typeof a.vipLevel === "number") return a.vipLevel;
+  if (typeof a.vip_level === "number") return a.vip_level;
+  if (typeof a.vip === "number") return a.vip;
   var g = Number(a.growth) || 0, lv = 0;
   for (var i = 0; i < VIP_NEED.length; i++){ if (g >= VIP_NEED[i]) lv = i + 1; }
   return lv;
@@ -204,12 +215,13 @@ function avHTML(a){
   var bg = avBgOf(a, pick);
   var ch = esc(String((a && a.name) || "鹰").slice(0, 1));
   var img = pick.src ? '<img class="' + (pick.qq ? "qq" : "ph") + '" src="' + esc(pick.src) + '" alt="" onerror="this.style.display=\'none\'">' : "";
-  return '<div class="dt-av" style="background:' + bg + '">' + ch + img + '</div>';
+  return '<div class="dt-av"' + (a && String(a.acct) === myAcct() ? ' data-self="1"' : '') + ' style="background:' + bg + '">' + ch + img + '</div>';
 }
 function fmtTime(ts){
   var d = new Date(Number(ts) || 0);
   function p2(n){ return (n < 10 ? "0" : "") + n; }
-  return p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+  var y = d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + "-" : ""; /* 非今年加年份 */
+  return y + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
 }
 function fmtPrice(v){
   v = Number(v);
@@ -261,6 +273,13 @@ var CSS = ""
 + ".dt-tm{color:var(--muted);font-size:12px;margin-top:2px}"
 + ".dt-rd{margin-left:auto;color:var(--muted);font-size:12px;flex:none}"
 + ".dt-del{margin-left:8px;background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;flex:none;padding:6px 2px}"
++ ".dt-pin{white-space:nowrap;margin-left:8px;background:none;border:none;color:#f2b33d;font-size:12px;font-weight:700;cursor:pointer;flex:none;padding:6px 2px}" /* App内管理员置顶(2026-12-20):只1号可见 */
++ ".dt-pinsheet{position:fixed;inset:0;z-index:69;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}"
++ ".dt-pinsheet[hidden]{display:none}"
++ ".dt-pinsheet-box{width:100%;max-width:480px;background:var(--panel);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));color:var(--ink)}"
++ ".dt-pinsheet-t{font-size:15px;font-weight:700;text-align:center;margin-bottom:12px}"
++ ".dt-pinsheet-box button.opt{display:block;width:100%;padding:13px 0;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px;cursor:pointer;font:inherit}"
++ ".dt-pinsheet-box button.cancel{color:var(--muted)}"
 + ".dt-tx{line-height:1.55;margin:9px 0 10px;white-space:pre-wrap;word-break:break-word}"
 + ".dt-imgs{display:grid;gap:4px;margin:0 0 10px;max-width:270px}"
 + ".dt-imgs.n1{grid-template-columns:1fr;max-width:200px}"
@@ -281,11 +300,12 @@ var CSS = ""
 + 'html[data-theme="light"]:not([data-colormode="us"]) .dt-dn{color:#078051}'
 + ".dt-pr{display:flex;gap:14px;margin-top:7px;font-size:13px;color:var(--muted);flex-wrap:wrap}"
 + ".dt-pr b{color:var(--ink);font-size:14px}"
-+ ".dt-act{display:flex;gap:6px;margin-top:10px;border-top:1px solid var(--line);padding-top:9px}"
-+ ".dt-act button{flex:1;background:none;border:none;color:var(--muted);font-size:14px;padding:8px 0;cursor:pointer}"
++ ".dt-act{display:flex;gap:8px;margin-top:10px;border-top:1px solid var(--line);padding-top:6px}"
++ ".dt-act button{flex:1 1 0;min-width:0;background:var(--chip,#182540);border:none;border-radius:999px;color:var(--muted);font-size:15px;padding:8px 0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;font-variant-numeric:tabular-nums}"
++ ".dt-act .dt-act-ico{font-size:32px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center}" /* 2026-12-20晚 用户选D档特大+胶囊底:图标32px整格胶囊,三格等宽居中 */
 + ".dt-act button.on{color:var(--up,#f2495c)}"
 + ".dt-cmts{margin-top:10px;border-top:1px solid var(--line);padding-top:9px}"
-+ ".dt-cmt{font-size:13px;line-height:1.5;margin-bottom:6px;word-break:break-word}"
++ ".dt-cmt{font-size:13px;line-height:1.5;margin-bottom:6px;word-break:break-word;display:flex;gap:8px;align-items:flex-start}.dt-cmt .dt-av{width:32px;height:32px;font-size:14px}.dt-cmt-main{flex:1;min-width:0}"
 + ".dt-cmtdel{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:6px 2px;margin-left:8px}"
 + ".dt-cmt-retry{background:none;border:none;color:#2563eb;font-size:13px;cursor:pointer;text-decoration:underline;padding:0}" /* 2026-12-07 缓存补齐:评论拉失败重试 */
 + ".dt-cmt b{font-weight:700}"
@@ -438,7 +458,8 @@ var CMT_EMOJIS = ["😀","😂","🤣","😊","😍","😘","😎","🤔","😅"
 var publishing = false;
 var editingDraftId = null; /* 正在编辑的草稿 id（发表成功后自动清该草稿） */
 var DRAFT_LS = "hongying-dt-drafts-v1"; /* 草稿箱存本机: [{id,ts,body,stock,imgs}] */
-var lastId = ""; /* 加载更多游标(2026-12-18历史帖灌入):复合格式createdAt_id,空串=无更多 */
+var lastId = ""; /* 加载更多游标:复合格式createdAt_id,空串=无更多 */
+var feedLoaded = false; /* 首拉完成才按游标判定有没有更多,缓存先显时不误判到底 */
 var FEED_CAP = 300; /* 列表封顶防深滚DOM堆积卡死WebView:到300条停加载,底部提示用搜索/个人页看更早 */
 function cursorOf(list){ if (!list || !list.length) return ""; var p = list[list.length - 1]; return (p.createdAt || 0) + "_" + p.id; }
 var dtUnread = 0; /* 与我相关未读数(红点) */
@@ -460,7 +481,7 @@ var a = p.author || {};
 return {
 acct: a.acct!= null? a.acct: p.acct,
 name: a.name || ("账号" + p.acct),
-growth: a.growth || 0, vipUntil: a.vipUntil || 0,
+growth: a.growth || 0, vipUntil: a.vipUntil || a.vip_until || 0, vipLevel: a.vipLevel, vip_level: a.vip_level, vip: a.vip,
 avatar: a.avatar || "", avatarMode: a.avatarMode || "", avatarImg: a.avatarImg || "", avatarImgAdmin: a.avatarImgAdmin || "",
 qqImg: a.qqImg || "", gender: a.gender || "", avatarPreset: a.avatarPreset
 };
@@ -602,17 +623,18 @@ tx = detail
 return '<div class="dt-post" ' + (detail? 'data-dtpostd="' + p.id + '"': 'data-dtpost="' + p.id + '"') + '>'
 + '<div class="dt-ph">' + avHTML(a)
 + '<div><span class="dt-nm">' + esc(a.name) + '</span>' + vipBadgeHTML(a)
-+ '<div class="dt-tm">' + fmtTime(p.createdAt) + '</div></div>'
++ '<div class="dt-tm">' + fmtTime(p.createdAt) + (p.adminPinned? ' <span style="color:#f2b33d;font-weight:700;white-space:nowrap">📌管理员置顶</span>': (p.pinned? ' <span style="color:#f2b33d;font-weight:700;white-space:nowrap">📌置顶</span>': "")) + '</div></div>'
 + '<span class="dt-rd">阅读 ' + (p.views || 0) + '</span>'
++ (myAcct() === "1"? '<button class="dt-pin" data-dtpin="' + p.id + '">' + (p.adminPinned? "取消置顶": "📌置顶") + '</button>': "") /* 管理员1号专属,服务端再鉴权 */
 + (canDel? '<button class="dt-del" data-dtdel="' + p.id + '">删除</button>': "")
 + '</div>'
 + tx
 + imgsHTML(p)
 + cardHTML(p)
 + '<div class="dt-act">'
-+ '<button data-dtshare="' + p.id + '">↗ 分享</button>'
-+ '<button data-dtcmt="' + p.id + '">💬 ' + (p.commentCount || 0) + '</button>'
-+ '<button data-dtlike="' + p.id + '"' + (p.liked? ' class="on"': "") + '>' + (p.liked? "♥": "♡") + " " + (p.likes || 0) + '</button>'
++ '<button data-dtshare="' + p.id + '"><span class="dt-act-ico">↗</span>分享</button>'
++ '<button data-dtcmt="' + p.id + '"><span class="dt-act-ico">💬</span>' + (p.commentCount || 0) + '</button>'
++ '<button data-dtlike="' + p.id + '"' + (p.liked? ' class="on"': "") + '><span class="dt-act-ico">' + (p.liked? "♥": "♡") + "</span>" + (p.likes || 0) + '</button>'
 + '</div>'
 + (detail? '<div class="dt-cmts" id="dt-cmts-' + p.id + '"></div>': "")
 + '</div>';
@@ -644,8 +666,8 @@ box.innerHTML = '<div class="dt-empty">暂无动态，发第一条吧</div>';
 return;
 }
 box.innerHTML = posts.map(function(p){ return postHTML(p); }).join("") /* 不能直接 map(postHTML):下标会被当 detail 参数 */
-+ (posts.length < FEED_CAP ? '<button class="dt-more" id="dt-more">加载更多</button>'
-   : '<div class="dt-empty">已显示' + FEED_CAP + '条，更早内容请用搜索或进作者主页看</div>');
++ (posts.length >= FEED_CAP ? '<div class="dt-empty">已显示' + FEED_CAP + '条，更早内容请用搜索或进作者主页看</div>'
+   : (feedLoaded && !lastId ? '<div class="dt-empty">— 已经到底了 —</div>' : '<button class="dt-more" id="dt-more">加载更多</button>')); /* 按游标判定:游标空=无更多 */
 bindFeed();
 observePosts();
 }
@@ -697,6 +719,9 @@ b.addEventListener("click", function(){ sharePost(Number(b.getAttribute("data-dt
 });
 box.querySelectorAll("[data-dtdel]").forEach(function(b){
 b.addEventListener("click", function(){ deletePost(Number(b.getAttribute("data-dtdel")));});
+});
+box.querySelectorAll("[data-dtpin]").forEach(function(b){
+b.addEventListener("click", function(){ adminPinMenu(Number(b.getAttribute("data-dtpin")));});
 });
 box.querySelectorAll("[data-dtview]").forEach(function(b){
 b.addEventListener("click", function(){ openViewer(Number(b.getAttribute("data-dtview")), Number(b.getAttribute("data-dtidx")) || 0);});
@@ -895,7 +920,7 @@ var oldInp = $("dt-cmtin-" + id);
 var keepVal = oldInp? oldInp.value: "";
 var rows = (list || []).map(function(c){
 var img = c.imageId? '<img class="dt-cmtimg" data-dtcmtimg="' + c.imageId + '" data-dtcmtview="' + c.imageId + '"' + (cmtImgCache[c.imageId]? ' src="' + cmtImgCache[c.imageId] + '"': "") + ' alt="">': "";
-return '<div class="dt-cmt"><b>' + esc(c.name) + '</b><span class="ct">' + fmtTime(c.createdAt) + '</span>' + (c.canDelete? '<button class="dt-cmtdel" data-dtcmtdel="' + c.id + '">删除</button>': "") + (c.body? '<div>' + esc(c.body) + '</div>': "") + img + '</div>';
+return '<div class="dt-cmt">' + avHTML(c.author || { acct: c.acct, name: c.name }) + '<div class="dt-cmt-main"><b>' + esc(c.name) + '</b><span class="ct">' + fmtTime(c.createdAt) + '</span>' + (c.canDelete? '<button class="dt-cmtdel" data-dtcmtdel="' + c.id + '">删除</button>': "") + (c.body? '<div>' + esc(c.body) + '</div>': "") + img + '</div></div>';
 }).join("");
 var pre = cmtImg[id]? '<div class="dt-cmtpre" id="dt-cmtpre-' + id + '"><span class="pw"><img src="' + cmtImg[id] + '" alt=""><button class="x" data-dtcmtimgx="' + id + '" aria-label="删图">✕</button></span><span class="pt">评论带这张图</span></div>'
 : '<div class="dt-cmtpre" id="dt-cmtpre-' + id + '" hidden></div>';
@@ -914,6 +939,7 @@ var body = (inp.value || "").trim();
 var image = cmtImg[id] || "";
 if (!body && !image){ toast("评论不能为空"); return;}
 if (wxCount(body) > CMT_MAX){ toast("评论最多" + CMT_MAX + "字"); return;}
+var badC = ["81","82","83","88"].indexOf(myAcct())>=0 ? null : badWordHit(body); if (badC){ toast("含不好的词汇「" + badC + "」，改一下再发"); return;}
 api("/api/posts/comment", { method: "POST", body: { postId: id, body: body, image: image}}).then(function(r){
 if (!r ||!r.ok){ toast((r && r.error) || "评论失败"); return;}
 if (r.comment && r.comment.imageId && image) cmtImgCache[r.comment.imageId] = image;
@@ -1128,6 +1154,50 @@ navigator.clipboard.writeText(text).then(function(){ toast("已复制，去粘�
 return;
 }
 toast("这个环境不支持分享");
+}
+/* App内管理员置顶(2026-12-20用户令):1号在动态帖子头点置顶选时长/取消置顶,服务端鉴权 */
+function closePinSheet(){ var m = $("dt-pinsheet"); if (m) m.hidden = true; backRemove(closePinSheet); }
+function adminPinMenu(id){
+var p = findPost(id);
+if (p && p.adminPinned){
+dtConfirm("取消这条帖子的管理员置顶？", function(){
+api("/api/posts/admin-unpin", { method: "POST", body: { id: id}}).then(function(r){
+if (!r || !r.ok){ toast((r && r.error) || "取消置顶失败"); return; }
+p.adminPinned = false; p.adminPinUntil = 0; p.pinned = (p.pinUntil || 0) > Date.now();
+toast("已取消置顶"); renderFeed(); renderPostDetail();
+});
+}, { goText: "取消置顶", goCls: "gob" });
+return;
+}
+var m = $("dt-pinsheet");
+if (!m){
+m = document.createElement("div"); m.id = "dt-pinsheet"; m.className = "dt-pinsheet"; m.hidden = true;
+m.innerHTML = '<div class="dt-pinsheet-box"><div class="dt-pinsheet-t">📌 管理员置顶多久</div>'
++ '<button class="opt" data-pindays="0">不限时</button>'
++ '<button class="opt" data-pindays="1">1天</button>'
++ '<button class="opt" data-pindays="7">7天</button>'
++ '<button class="opt" data-pindays="30">30天</button>'
++ '<button class="opt cancel" id="dt-pinsheet-cancel">取消</button></div>';
+document.body.appendChild(m);
+m.addEventListener("click", function(e){ if (e.target === m) closePinSheet(); });
+$("dt-pinsheet-cancel").addEventListener("click", closePinSheet);
+m.querySelectorAll("[data-pindays]").forEach(function(b){
+b.addEventListener("click", function(){
+var days = Number(b.getAttribute("data-pindays")) || 0;
+var pid = Number(m.getAttribute("data-pinid")) || 0;
+closePinSheet();
+api("/api/posts/admin-pin", { method: "POST", body: { id: pid, days: days}}).then(function(r){
+if (!r || !r.ok){ toast((r && r.error) || "置顶失败"); return; }
+var pp = findPost(pid);
+if (pp){ pp.adminPinned = true; pp.adminPinUntil = r.adminPinUntil || 0; pp.pinned = true; }
+toast(days? "已置顶" + days + "天": "已置顶（不限时）"); renderFeed(); renderPostDetail();
+});
+});
+});
+}
+m.setAttribute("data-pinid", id);
+m.hidden = false;
+backPush(closePinSheet);
 }
 function deletePost(id){
 dtConfirm("删除这条帖子？删了就没了。", function(){
@@ -1538,6 +1608,7 @@ function publish(){
   var body = (inp.value || "").trim();
   if (!body && !pickStock && !pickImgs.length){ toast("写点什么或带只股票再发"); return; }
   if (wxCount(body) > POST_MAX){ toast("帖子最多" + POST_MAX + "字"); return; }
+  var badP = ["81","82","83","88"].indexOf(myAcct())>=0 ? null : badWordHit(body); if (badP){ toast("含不好的词汇「" + badP + "」，改一下再发"); return; }
   publishing = true;
   var go = $("dt-pub-go"), ego = $("dt-ed-go");
   if (go){ go.disabled = true; go.textContent = "发布中…"; }
@@ -1729,6 +1800,9 @@ function renderPostDetail(){
   box.querySelectorAll("[data-dtdel]").forEach(function(b){
     b.addEventListener("click", function(){ deletePost(Number(b.getAttribute("data-dtdel"))); });
   });
+  box.querySelectorAll("[data-dtpin]").forEach(function(b){
+    b.addEventListener("click", function(){ adminPinMenu(Number(b.getAttribute("data-dtpin"))); });
+  });
   box.querySelectorAll("[data-dtview]").forEach(function(b){
     b.addEventListener("click", function(){ openViewer(Number(b.getAttribute("data-dtview")), Number(b.getAttribute("data-dtidx")) || 0); });
   });
@@ -1752,7 +1826,8 @@ function loadFeed(before){
     if (before) posts = posts.concat(list).slice(0, FEED_CAP); else posts = list;
     /* 2026-12-08 缓存优先③-1: 首页拉到新帖就落盘, 下次打开先显旧帖 */
     if (!before && list.length){ try{ localStorage.setItem(DT_FEED_LS, JSON.stringify({ at: Date.now(), posts: list.slice(0, 20) })); }catch(e){} }
-    lastId = (posts.length >= FEED_CAP) ? "" : cursorOf(list);
+    feedLoaded = true;
+    lastId = (posts.length >= FEED_CAP || list.length < 20) ? "" : cursorOf(list); /* 本页不满20=已到底,游标清空 */
     /* 搜索模式:只更新动态数据/缓存,不冲搜索结果视图;退出搜索后列表即最新动态 */
     if (!srchQ){
       renderFeed();
@@ -1789,7 +1864,7 @@ function runSearch(q){
     }
     srchPosts = r.list || [];
     srchTotal = (typeof r.total === "number") ? r.total : srchPosts.length;
-    srchLastId = cursorOf(srchPosts);
+    srchLastId = srchPosts.length < 20 ? "" : cursorOf(srchPosts);
     renderFeed();
     fetchQuotes();
     loadImages();
@@ -1815,7 +1890,7 @@ function loadMoreSearch(){
     var list = r.list || [];
     srchPosts = srchPosts.concat(list).slice(0, FEED_CAP);
     if (typeof r.total === "number") srchTotal = r.total;
-    srchLastId = (srchPosts.length >= FEED_CAP) ? "" : cursorOf(list);
+    srchLastId = (srchPosts.length >= FEED_CAP || list.length < 20) ? "" : cursorOf(list);
     renderFeed();
     fetchQuotes();
     loadImages();

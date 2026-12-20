@@ -9,7 +9,7 @@
 if (window.__HY58_SOCIAL__) return; window.__HY58_SOCIAL__ = true;
 
 var API = "https://api.wenzi520777.dpdns.org";
-var APP_VERSION = "1.0.0.97";
+var APP_VERSION = "1.0.0.103";
 var ONL_LS = "hongying-online-v1", ADM_LS = "hongying-admin-v1", MEM_LS = "hongying-member-v1", MEMBERS_LS = "hongying-profile-members-v1"; /* MEMBERS_LS 与 profile-v1.js 同一个 key：上次成功拉取的成员名单 */
 var QQ_LS = "wo-de-yang-ban-v4";
 var PENDING_LS = "hy58-msg-pending", ANN_LS = "hy58-ann-seen";
@@ -46,11 +46,11 @@ function toast(msg){
 var VIP_NEED = [100, 800, 3000, 10000, 25000, 50000, 80000, 120000];
 function vipLevel(u){
   if (!u) return 0;
+  var until = u.vipUntil || u.vip_until || 0;
+  if (until && until <= Date.now()) return 0; /* 先判到期:过期不信服务端旧等级 */
   if (typeof u.vipLevel === "number") return u.vipLevel;
   if (typeof u.vip_level === "number") return u.vip_level;
   if (typeof u.vip === "number") return u.vip;
-  var until = u.vipUntil || u.vip_until || 0;
-  if (until && until <= Date.now()) return 0;
   var g = Number(u.growth) || 0, lv = 0;
   for (var i = 0; i < VIP_NEED.length; i++){ if (g >= VIP_NEED[i]) lv = i + 1; }
   return lv;
@@ -67,6 +67,7 @@ var LVL_SVGS = {
   star: '<svg class="lvl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 6 6.6.7-4.9 4.4 1.4 6.5L12 16.9l-5.9 3.3 1.4-6.5L2.6 9.3l6.6-.7z" fill="#ffd97a" stroke="#d99a26" stroke-width="1.1" stroke-linejoin="round"/></svg>'
 };
 function lvPartsOf(activeDays){
+  /* 口径统一:首级1星占0–<10活跃天(最低1级),之后每5天升1级,10天=2级、320天=64级1皇冠;弹窗进度同此算 */
   var L = Math.max(1, Math.floor(Math.max(0, Number(activeDays) || 0) / 5));
   var crown = Math.floor(L / 64), rem = L % 64;
   var sun = Math.floor(rem / 16); rem = rem % 16;
@@ -114,7 +115,7 @@ function openLvPop(f){
       + '<div class="bar"><i style="width:' + pct + '%"></i></div>'
       + '<p>再活跃 <b>' + fmtActiveDays(need) + '</b> 天升到 ' + (p.level + 1) + ' 级</p>';
   }
-  html += '<p class="mut">满2小时=1天，半小时起=半天 · 每5天升1星</p>'
+  html += '<p class="mut">满2小时=1天，半小时起=半天 · 首级10天，之后每5天升1星</p>'
     + '<div style="margin-top:10px"><button class="hy58-bmsg" id="hy58-lvl-ok" style="width:100%">知道了</button></div></div>';
   pop.innerHTML = html;
   pop.classList.add("show");
@@ -577,7 +578,7 @@ function frAvHTML(f){
   var dot = '<span class="dot ' + (_fs === "background" ? "bg" : (_fs !== "offline" ? "on" : "off")) + '"></span>';
   var pick = avPickOf(f);
   var img = pick.src ? '<img' + (pick.qq ? ' class="qq"' : '') + ' src="' + esc(pick.src) + '" alt="" onload="this.parentNode.classList.add(\'hasimg\')" onerror="this.style.display=\'none\'" />' : "";
-  return '<span class="hy58-fav" style="background:' + esc(avBgOf(f, pick)) + '"><span class="hy58-fav-ch">' + esc(String(f.name).charAt(0)) + '</span>' + img + dot + '</span>';
+  return '<span class="hy58-fav"' + (f && String(f.acct) === myAcct() ? ' data-self="1"' : '') + ' style="background:' + esc(avBgOf(f, pick)) + '"><span class="hy58-fav-ch">' + esc(String(f.name).charAt(0)) + '</span>' + img + dot + '</span>';
 }
 function renderFriends(filter){
   var box = $("hy58-friend-list"); if (!box) return;

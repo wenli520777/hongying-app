@@ -141,8 +141,8 @@ function renderNow(){
   var firstClose, caliber, label;
   if (state.period === "day"){
     firstClose = last[1];
-    caliber = "今日开盘→最新收盘";
-    label = "今日";
+    caliber = last[0] + " 开盘→最新收盘"; /* 标签带实际日期,不冒充今日(最新K线可能非今天) */
+    label = last[0];
   } else {
     var key = periodKeyOf(last[0], state.period);
     var first = last;
@@ -151,8 +151,8 @@ function renderNow(){
       first = bars[i];
     }
     firstClose = first[4];
-    caliber = "本周期首根收盘→最新收盘";
-    label = state.period === "month" ? "本月" : "本周";
+    caliber = first[0] + " 收盘→" + last[0] + " 收盘";
+    label = state.period === "month" ? (last[0].slice(0, 7) + "月") : ("本周（" + first[0] + "起）");
   }
   if (!(firstClose > 0) || !(lastClose > 0)){ t.textContent = ""; return; }
   var pct = (lastClose / firstClose - 1) * 100;

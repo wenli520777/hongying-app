@@ -162,6 +162,7 @@ body{overflow-x:hidden}
       <button type="button" class="zbtn" id="zoomIn" aria-label="放大图表">＋</button>
       <span class="zspacer"></span>
       <span class="zhint">平移：拖动图表左右移动查看</span>
+      <span class="zhint" style="white-space:normal">数据截至 2026-12-04（冻结快照）</span>
     </div>
     <div class="chart-scroll" id="chartScroll">
     <section class="chart-shell" id="chartShell" tabindex="0" aria-label="CRCL COIN BTC 周期走势图。BTC与COIN按2021年4月14日起的真实时间绘制，CRCL按上市后天数与COIN 1比1对应绘制，已走部分为实线，之后沿COIN路径的推演段为虚线。按住图面拖动可左右平移查看不同时段，点按图面可定位十字线，按住十字线附近拖动可滑动十字线、读数实时变化，查看真实日期、CRCL对应日期与三条线价格；十字线在松手后会停留在原处。图上只有圆点标记，图下日期轴后有一行小字图注按圆点颜色说明。">
@@ -184,7 +185,7 @@ body{overflow-x:hidden}
         <circle cx="1268.1" cy="32.7" r="7.5" fill="#e11d2e" stroke="#ffffff" stroke-width="3.5"/>
         <!-- CRCL 推演高点标记：虚线段最高处（橙点，x=1209.1,y=33.2） -->
         <circle cx="1209.1" cy="33.2" r="7.5" fill="#d97706" stroke="#ffffff" stroke-width="3.5"/>
-        <!-- 现阶段点标记：第547天 CRCL 实线末端（现价 44.70，黄点） -->
+        <!-- 快照时点点标记：第547天 CRCL 实线末端（当日收盘 44.70，黄点） -->
         <circle cx="424.2" cy="439.6" r="8" fill="#f5d90a" stroke="#ffffff" stroke-width="3.5"/>
         <!-- 推演底部标记：不画箭头、不放文字。谷底价格线最低约 y=588，只在它下方的空白带放一条黄色短横线（黄点在谷底处），含义见图下图注 -->
         <circle cx="482.4" cy="587.2" r="7.5" fill="#f5d90a" stroke="#ffffff" stroke-width="3.5"/>
@@ -229,7 +230,7 @@ body{overflow-x:hidden}
       <span class="ax-tick" style="left:17.69%"></span>
       <span class="ax-lab ra opt" style="left:17.69%">2026-06-05</span>
       <span class="ax-tick long" style="left:26.51%"></span>
-      <span class="ax-lab rb now" style="left:26.51%">2026-12-04 现阶段</span>
+      <span class="ax-lab rb now" style="left:26.51%">2026-12-04 快照时点</span>
       <span class="ax-tick" style="left:30.20%"></span>
       <span class="ax-lab ra bot" style="left:30.20%">2027-02-18 推演底部</span>
       <span class="ax-tick long" style="left:53.13%"></span>
@@ -250,7 +251,7 @@ body{overflow-x:hidden}
     <span><i class="ax-dot" style="background:#d1d5db"></i>灰球：2021-04-14 三线同日起点</span>
     <span><i class="ax-dot" style="background:#e11d2e"></i>红球：BTC最高 $124,752.53</span>
     <span><i class="ax-dot" style="background:#d97706"></i>橙球：CRCL推演高点 约292美元（2029-09-08）</span>
-    <span><i class="ax-dot" style="background:#f5d90a"></i>黄球：2026年11月现阶段 44.70美元 · 2027年初推演底部 约22.6美元</span>
+    <span><i class="ax-dot" style="background:#f5d90a"></i>黄球：2026年12月快照时点 当日收盘 44.70美元 · 2027年初推演底部 约22.6美元</span>
   </div>
 
   <div class="below">
@@ -262,7 +263,7 @@ body{overflow-x:hidden}
       <span class="legend-note">同一竖线位置：BTC/COIN 是当天真实价格，CRCL 是上市后相同天数对应的价格。</span>
     </div>
 
-    <p class="hint">操作：打开页面默认是「当前局部」——放大到现阶段（CRCL 实线末端）附近看；图上方点「全局」看整张图，点「当前局部」随时回到现阶段附近。平移：拖动图表左右移动查看不同时段，局部视图下也能继续拖。缩放：滚轮或图上方「＋ / −」按钮，范围 50%–400%，缩放和平移可连着用。十字线：点按图面任意位置即可定位（桌面端鼠标移动也会跟随）；按住十字线附近拖动可以滑动十字线，拖到哪线跟到哪、读数实时跟着变，松手后十字线和读数会停留在松手的位置不消失，再点其他位置才移过去；按住图面其他位置拖动是平移，不会动十字线；聚焦图面后按键盘左右方向键也可移动。十字线会同时显示该位置的真实日期（BTC/COIN）和 CRCL 对应日期（上市后天数相同），以及三条线的价格；CRCL 超过已走完的 547 天会标为「虚线推演」。图下方另有一条 CRCL 对应日期轴：橙色实段标 CRCL 已走过的日期，灰色虚段标推演日期（推演底部 2027-02-18、推演高点 2029-09-08），黄色区间是推演底部区间（2027–2028 分批建仓阶段）。</p>
+    <p class="hint">操作：打开页面默认是「当前局部」——放大到快照时点（CRCL 实线末端）附近看；图上方点「全局」看整张图，点「当前局部」随时回到快照时点附近。平移：拖动图表左右移动查看不同时段，局部视图下也能继续拖。缩放：滚轮或图上方「＋ / −」按钮，范围 50%–400%，缩放和平移可连着用。十字线：点按图面任意位置即可定位（桌面端鼠标移动也会跟随）；按住十字线附近拖动可以滑动十字线，拖到哪线跟到哪、读数实时跟着变，松手后十字线和读数会停留在松手的位置不消失，再点其他位置才移过去；按住图面其他位置拖动是平移，不会动十字线；聚焦图面后按键盘左右方向键也可移动。十字线会同时显示该位置的真实日期（BTC/COIN）和 CRCL 对应日期（上市后天数相同），以及三条线的价格；CRCL 超过已走完的 547 天会标为「虚线推演」。图下方另有一条 CRCL 对应日期轴：橙色实段标 CRCL 已走过的日期，灰色虚段标推演日期（推演底部 2027-02-18、推演高点 2029-09-08），黄色区间是推演底部区间（2027–2028 分批建仓阶段）。</p>
 
     <div class="grid">
       <article class="card">
@@ -284,16 +285,16 @@ body{overflow-x:hidden}
       </article>
 
       <article class="card">
-        <h2>现在处在哪一段</h2>
-        <p>CRCL 自 2025 年 6 月 5 日上市至 2026 年 12 月 4 日共 <strong>547 天</strong>，现价 <strong>44.70 美元</strong>，就在上市以来的最低一带。按天数对应，它走到 COIN 上市后第 547 天的位置（2022 年 10 月 13 日）——COIN 当时已跌去大半、正进入底部区域。图上只用圆点标记关键位置（起点、现阶段、推演底部、共同底部、BTC 最高、推演高点），圆点含义写在图下日期轴后面紧跟的小字介绍里（灰球为三线同日起点、红球为 BTC 最高、橙球为推演高点、黄球为现阶段与推演底部，各带日期与价格），不压任何一条价格线；谷底正下方另有一条黄色短横线标出推演底部，十字线默认停在旁边的 BTC 见底处。</p>
+        <h2>快照时点处在哪一段</h2>
+        <p>CRCL 自 2025 年 6 月 5 日上市至 2026 年 12 月 4 日共 <strong>547 天</strong>，当日收盘 <strong>44.70 美元</strong>，就在上市以来的最低一带。按天数对应，它走到 COIN 上市后第 547 天的位置（2022 年 10 月 13 日）——COIN 当时已跌去大半、正进入底部区域。图上只用圆点标记关键位置（起点、快照时点、推演底部、共同底部、BTC 最高、推演高点），圆点含义写在图下日期轴后面紧跟的小字介绍里（灰球为三线同日起点、红球为 BTC 最高、橙球为推演高点、黄球为快照时点与推演底部，各带日期与价格），不压任何一条价格线；谷底正下方另有一条黄色短横线标出推演底部，十字线默认停在旁边的 BTC 见底处。</p>
         <div class="nums">
-          <div class="num"><label>现阶段对应</label><b>COIN 第547天</b><span>2022-10-13 的位置</span></div>
+          <div class="num"><label>快照时点对应</label><b>COIN 第547天</b><span>2022-10-13 的位置</span></div>
           <div class="num"><label>共同底部</label><b>2022年11–12月</b><span>BTC、COIN 先后见底</span></div>
         </div>
       </article>
     </div>
 
-    <p class="foot">画法与口径：数据为 Yahoo Finance 日收盘价（2026 年 12 月 7 日取数）。横轴 2021-04-14 至 2026-12-07 为真实日期，BTC（起点前历史已截去）与 COIN 按真实日期绘制；CRCL（2025-06-05 上市）按上市后天数与 COIN 1:1 对应绘制：已走完的 547 天为 CRCL 真实收盘价（实线），其后为推演段（虚线），价格 = 对应天 COIN 收盘价 × 0.696（= CRCL 上市最高价 298.99 ÷ COIN 上市最高价 429.54）。三条线各自按自身最高 / 最低收盘价作对数归一化（BTC 124,752.53 / 15,787.28；COIN 419.78 / 32.53；CRCL 292.20 / 22.64），所以顶与底在图上对齐。十字线读数按同一口径对数插值，是看图参考值；虚线推演是机械映射的结果，不是预测承诺。</p>
+    <p class="foot">画法与口径：数据为 Yahoo Finance 日收盘价（2026 年 12 月 7 日取数），CRCL 实线数据截至 2026-12-04（冻结快照）。横轴 2021-04-14 至 2026-12-07 为真实日期，BTC（起点前历史已截去）与 COIN 按真实日期绘制；CRCL（2025-06-05 上市）按上市后天数与 COIN 1:1 对应绘制：已走完的 547 天为 CRCL 真实收盘价（实线），其后为推演段（虚线），价格 = 对应天 COIN 收盘价 × 0.696（= CRCL 上市最高价 298.99 ÷ COIN 上市最高价 429.54）。三条线各自按自身最高 / 最低收盘价作对数归一化（BTC 124,752.53 / 15,787.28；COIN 419.78 / 32.53；CRCL 292.20 / 22.64），所以顶与底在图上对齐。十字线读数按同一口径对数插值，是看图参考值；虚线推演是机械映射的结果，不是预测承诺。</p>
   </div>
 
 <script>
@@ -458,7 +459,7 @@ body{overflow-x:hidden}
     render(Math.max(0, Math.min(1, lastFx + d)), lastFy, true);
   });
 
-  /* ===== 视图与缩放：全局 = 整图 100%；当前局部 = 现阶段附近放大（250%，中心对准 CRCL 实线末端第 547 天） ===== */
+  /* ===== 视图与缩放：全局 = 整图 100%；当前局部 = 快照时点附近放大（250%，中心对准 CRCL 实线末端第 547 天） ===== */
   var zoom = 1, ZMIN = 0.5, ZMAX = 4, ZSTEP = 0.5;
   var LOCAL_ZOOM = 2.5, LOCAL_FX = 547 / 2063; /* CRCL 实线末端在横轴上的位置 */
   var view = 'local';
@@ -537,7 +538,7 @@ body{overflow-x:hidden}
     }, 120);
   });
 
-  /* 打开页面默认停在「当前局部」：现阶段（CRCL 实线末端）附近的放大视图 */
+  /* 打开页面默认停在「当前局部」：快照时点（CRCL 实线末端）附近的放大视图 */
   goLocal();
 
   /* 十字线默认停在 BTC 见底处（横轴第 586 天，2022-11-21）：与共同底部谷底（第 623 天）及其线下黄色标记横向错开约 28 个单位，避免圆点压住谷底和底部黄字 */

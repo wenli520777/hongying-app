@@ -67,7 +67,7 @@ function fmtInt(n){ n = Number(n) || 0; return (n < 0 ? "-" : "") + Math.abs(Mat
 function fmtMoney(n){ n = Number(n) || 0; return (n < 0 ? "-" : "") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function sgnMoney(n){ n = Number(n) || 0; return (n >= 0 ? "+" : "-") + fmtMoney(Math.abs(n)); }
 function fmtPrice(v){ v = Number(v); if (!isFinite(v) || v <= 0) return "暂缺"; if (v >= 10000) return v.toLocaleString("en-US", { maximumFractionDigits: 0 }); return v.toFixed(2); }
-function fmtTime(ts){ var d = new Date(Number(ts) || 0); function p2(n){ return (n < 10 ? "0" : "") + n; } return p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes()); }
+function fmtTime(ts){ var d = new Date(Number(ts) || 0); function p2(n){ return (n < 10 ? "0" : "") + n; } var y = d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + "-" : ""; return y + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes()); } /* 非今年加年份 */
 function fmtDate(ts){ var d = new Date(Number(ts) || 0); function p2(n){ return (n < 10 ? "0" : "") + n; } return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); }
 
 /* ---- 四个镜像账号（样板 MIRROR_ACCOUNTS；姓名/签名与原平台同步，加入日期按本App注册日期 2026年12月展示，用户2026-12-07定） ---- */
@@ -189,7 +189,7 @@ function avHTML(f, size){
   var bg = avBgOf(f, pick);
   var ch = esc(String((f && f.name) || "鹰").slice(0, 1));
   var img = pick.src ? '<img class="' + (pick.qq ? "qq" : "ph") + '" src="' + esc(pick.src) + '" alt="" onerror="this.style.display=\'none\'">' : "";
-  return '<span class="pf-av" style="width:' + size + 'px;height:' + size + 'px;background:' + bg + ';font-size:' + Math.round(size * 0.42) + 'px">' + ch + img + "</span>";
+  return '<span class="pf-av"' + (f && String(f.acct) === myAcct() ? ' data-self="1"' : '') + ' style="width:' + size + 'px;height:' + size + 'px;background:' + bg + ';font-size:' + Math.round(size * 0.42) + 'px">' + ch + img + "</span>";
 }
 function medalImgHTML(m, size){
   if (m.img) return '<img src="' + esc(m.img) + '" alt="' + esc(m.name) + '" style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;display:block" onerror="this.outerHTML=\'<span style=&quot;font-size:15px;color:#d9a441&quot;>◆</span>\'">';
@@ -218,7 +218,7 @@ var PF_CSS = ""
 + ".pf-follow-btn{min-height:38px;padding:0 22px;border-radius:999px;font-size:15px;font-weight:600;background:#e5322d;color:#fff;border:0;cursor:pointer}\n"
 + ".pf-follow-btn.following{background:var(--panel2);color:var(--ink);border:1px solid var(--line);font-weight:500}\n"
 + ".pf-self-tag{min-height:38px;display:inline-flex;align-items:center;padding:0 16px;font-size:13px;color:var(--muted)}\n"
-+ ".pf-notify-toggle{display:inline-flex;align-items:center;gap:8px;min-height:30px;cursor:pointer}\n"
++ ".pf-notify-toggle{display:inline-flex;align-items:center;gap:8px;min-height:30px;cursor:pointer;background:transparent;border:0;padding:0;margin:0;box-shadow:none;-webkit-appearance:none;appearance:none}\n" /* 2026-12-20 用户令:去掉开关外层灰框(button默认底),只留开关本身 */
 + ".pf-notify-label{font-size:13px;font-weight:600;color:#fff;white-space:nowrap;background:#5b6470;border-radius:999px;padding:7px 13px}\n"
 + ".pf-notify-toggle[aria-checked=\"true\"] .pf-notify-label{background:#2563eb}\n"
 + ".pf-notify-switch{width:60px;height:30px;border-radius:999px;flex:none;position:relative;background:#5b6470;transition:background .2s}\n"
@@ -267,10 +267,11 @@ var PF_CSS = ""
 + ".pf-stock .sn{font-weight:800}\n"
 + ".pf-stock .cd{color:var(--muted)}\n"
 + ".pf-stock .chg{font-weight:800}\n"
-+ ".pf-post-actions{display:flex;align-items:center;margin-top:8px}\n"
-+ ".pf-act{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:13.5px;min-height:40px;font-variant-numeric:tabular-nums;background:none;border:0;cursor:pointer}\n"
++ ".pf-post-actions{display:flex;align-items:center;margin-top:8px;gap:8px}\n"
++ ".pf-act{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:15px;min-height:56px;font-variant-numeric:tabular-nums;background:var(--chip,#182540);border:0;border-radius:999px;cursor:pointer;padding:8px 0}\n"
 + ".pf-act.liked{color:#e5322d}\n"
-+ ".pf-act.pf-views{flex:1.25;cursor:default}\n"
++ ".pf-act.pf-views{cursor:default}\n"
++ ".pf-act .pf-act-ico{font-size:32px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center}\n" /* 2026-12-20晚 用户选D档特大+胶囊底:图标32px整格胶囊,三格等宽居中 */
 + ".pf-feed-end{text-align:center;color:var(--muted);font-size:12.5px;padding:20px 0 34px}\n"
 + ".pf-morebtn{width:100%;min-height:48px;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--ink);font-size:15px;font-weight:800;cursor:pointer;margin:4px 0 12px}\n"
 + ".pf-pfwrap{padding:14px 4px 34px}\n"
@@ -282,6 +283,17 @@ var PF_CSS = ""
 + ".pf-pfstat .v.red{color:var(--up-t,#e5322d)}\n"
 + ".pf-pfstat .v.grn{color:var(--down-t,#0a9e63)}\n"
 + ".pf-pfnote{margin-top:12px;font-size:12px;color:var(--muted)}\n"
++ ".pf-rate3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:4px}\n"
++ ".pf-rcell{border:1px solid var(--line);border-radius:13px;padding:11px 4px;text-align:center;min-width:0}\n"
++ ".pf-rcell .k{font-size:11.5px;color:var(--muted)}\n"
++ ".pf-rcell .v{font-size:19px;font-weight:800;margin:5px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}\n"
++ ".pf-rcell .v.red{color:var(--up-t,#e5322d)}\n"
++ ".pf-rcell .v.grn{color:var(--down-t,#0a9e63)}\n"
++ ".pf-rcell .a{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}\n"
++ ".pf-winrow{display:flex;justify-content:space-between;font-size:14px;padding:9px 2px 0}\n"
++ ".pf-bar{height:5px;border-radius:3px;background:var(--panel2);margin-top:7px;width:140px;max-width:42vw}\n"
++ ".pf-bar i{display:block;height:100%;border-radius:3px;background:#d4af37}\n"
++ ".pf-hold-sub{font-size:11.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}\n"
 + ".pf-pftitle{font-size:16px;font-weight:700;margin:22px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}\n"
 + ".pf-pftitle .pf-sub2{font-size:12px;color:var(--muted);font-weight:400}\n"
 + ".pf-pftitle-right{display:inline-flex;align-items:center;gap:8px}\n"
@@ -484,7 +496,7 @@ function openProfile(acct, authorHint, initTab){ /* initTab="pf" 时直接落在
   var hadMemberCache = membersCache.length > 0; /* 刷新失败时判断有没有旧数据可留 */
   var st = {
     acct: acct, member: resolveMember(acct, authorHint),
-    posts: [], postsBefore: 0, postsDone: false, postsShown: 0, postsCapped: false,
+    posts: [], postsBefore: 0, postsDone: false, postsShown: 0, postsCapped: false, postsTotal: null,
     postsFromCache: false, postsFailed: false, staleToastShown: false,
     medals: pickMedals(acct, (resolveMember(acct, authorHint).medals || [])),
     tab: (initTab === "pf" ? "pf" : "feed"), mask: true, simLoaded: false, simPerson: null, simAcct: null, simLabel: "",
@@ -493,7 +505,7 @@ function openProfile(acct, authorHint, initTab){ /* initTab="pf" 时直接落在
   /* 好友详情先显缓存（2026-12-07）：上次的帖子先顶上，刷新成功后再无缝换新，失败就留着旧帖子 */
   try{
     var _cp = lsGet(POSTS_LS, {}), _cached = _cp && _cp[acct];
-    if (_cached && Array.isArray(_cached.posts) && _cached.posts.length){ st.posts = _cached.posts.slice(); st.postsFromCache = true; }
+    if (_cached && Array.isArray(_cached.posts) && _cached.posts.length){ st.posts = _cached.posts.slice(); st.postsFromCache = true; if (typeof _cached.total === "number") st.postsTotal = _cached.total; }
   }catch(e){}
   st.closeFn = function(){ closeProfile(st); };
   profileStack.push(st);
@@ -563,6 +575,11 @@ document.addEventListener("click", function(e){
 window.__hyProfile = { open: openProfile, close: closeTopProfile };
 window.__hyPickMedals = pickMedals; /* 2026-12-07 好友弹窗勋章与个人主页同步用 */
 
+function postsCountTxt(st){ /* 服务端total优先(/api/posts目前无total字段,只有search有;有则用,无则90+标注已加载不冒充总数) */
+  if (typeof st.postsTotal === "number") return String(st.postsTotal);
+  if (st.postsDone && !st.postsCapped) return String(st.posts.length);
+  return st.posts.length ? st.posts.length + "+（已加载）" : "…";
+}
 /* ---------- 主渲染 ---------- */
 function renderProfile(st){
   var pg = ensurePage();
@@ -570,7 +587,7 @@ function renderProfile(st){
   $("pf-title").textContent = m.name || ("账号" + st.acct);
   var fans = "0", fol = "0";
   if (isSelf(st.acct) && st.myFollows) fol = String(st.myFollows.length);
-  var postsCount = st.postsDone ? (st.postsCapped ? String(st.posts.length) + "+" : String(st.posts.length)) : (st.posts.length ? String(st.posts.length) + "+" : "…");
+  var postsCount = postsCountTxt(st);
   var followBtn;
   if (isSelf(st.acct)) followBtn = '<span class="pf-self-tag">这是你自己</span>';
   else followBtn = '<button type="button" class="pf-follow-btn' + (isFollowed(st.acct) ? " following" : "") + '" data-pffollow="' + esc(st.acct) + '" aria-pressed="' + (isFollowed(st.acct) ? "true" : "false") + '">' + (isFollowed(st.acct) ? "已关注" : "关注") + "</button>";
@@ -736,7 +753,7 @@ function loadAuthorPosts(st){
     st.postsDone = true;
     if (anyOk && ok){
       st.posts = fresh; st.postsCapped = capped; st.postsFailed = false;
-      var all = lsGet(POSTS_LS, {}); all[st.acct] = { at: Date.now(), posts: fresh }; lsSet(POSTS_LS, all);
+      var all = lsGet(POSTS_LS, {}); all[st.acct] = { at: Date.now(), posts: fresh, total: (typeof st.postsTotal === "number" ? st.postsTotal : null) }; lsSet(POSTS_LS, all);
     } else if (anyOk && !st.postsFromCache){
       st.posts = fresh; st.postsFailed = false; /* 没缓存时：有几页新数据先显示几页，不留空白 */
     } else {
@@ -753,6 +770,8 @@ function loadAuthorPosts(st){
     api(url).then(function(r){
       if (!r || !r.ok){ finish(false); return; }
       anyOk = true;
+      if (typeof r.total === "number") st.postsTotal = r.total;
+      else if (typeof r.totalCount === "number") st.postsTotal = r.totalCount;
       var list = r.list || [];
       list.forEach(function(p){ if (!isPaidPost(p)) fresh.push(p); });
       if (!list.length){ finish(true); return; }
@@ -821,9 +840,9 @@ function postCardHTML(st, p, detail){
     + '<span style="font-size:12px;color:var(--muted);white-space:nowrap">阅读 ' + (p.views || 0) + "</span></div>"
     + tx + imgs + card
     + '<div class="pf-post-actions">'
-    + '<button type="button" class="pf-act' + (p.liked ? " liked" : "") + '" data-pflike="' + p.id + '">' + (p.liked ? "♥" : "♡") + " " + (p.likes || 0) + "</button>"
-    + '<button type="button" class="pf-act" data-pfcmt="' + p.id + '">💬 ' + (p.commentCount || 0) + "</button>"
-    + '<span class="pf-act pf-views">👁 ' + (p.views || 0) + "</span>"
+    + '<button type="button" class="pf-act' + (p.liked ? " liked" : "") + '" data-pflike="' + p.id + '"><span class="pf-act-ico">' + (p.liked ? "♥" : "♡") + "</span>" + (p.likes || 0) + "</button>"
+    + '<button type="button" class="pf-act" data-pfcmt="' + p.id + '"><span class="pf-act-ico">💬</span>' + (p.commentCount || 0) + "</button>"
+    + '<span class="pf-act pf-views"><span class="pf-act-ico">👁</span>' + (p.views || 0) + "</span>"
     + "</div></div>";
 }
 function renderFeedPanel(st){
@@ -831,9 +850,9 @@ function renderFeedPanel(st){
   if (!box) return;
   // 分页加载完成后动态数也要同步（头部三数由 renderProfile 只在打开/切换时渲染）
   var pn = $("pf-stat-posts-n");
-  if (pn) pn.textContent = st.postsDone ? (st.postsCapped ? st.posts.length + "+" : String(st.posts.length)) : (st.posts.length ? st.posts.length + "+" : "…");
+  if (pn) pn.textContent = postsCountTxt(st);
   if (st.tab !== "feed") return;
-  var head = '<div class="pf-feed-head"><span>全部动态（' + (st.postsDone ? (st.postsCapped ? st.posts.length + "+" : st.posts.length) : st.posts.length + "+") + "）</span><span>" + (st.postsDone ? "" : "加载中…") + "</span></div>";
+  var head = '<div class="pf-feed-head"><span>全部动态（' + postsCountTxt(st) + "）</span><span>" + (st.postsDone ? "" : "加载中…") + "</span></div>";
   if (!st.posts.length){
     box.innerHTML = head + (st.postsDone ? (st.postsFailed ? '<div class="pf-feed-end">— 加载失败，稍后再试 —</div>' : '<div class="pf-feed-end">— 暂无动态 —</div>') : '<div class="pf-feed-end">加载中…</div>');
     return;
@@ -1025,11 +1044,11 @@ function statsOfView(v){
   var m = mc();
   if (m && m.statsOf) return m.statsOf(v);
   var prices = (m && m.PRICES) || {};
-  var hv = 0;
-  v.holds.forEach(function(h){ var pr = prices[h.sym]; hv += h.qty * (pr ? pr.px : 0); });
-  var total = v.cash + hv, pnl = total - v.start;
+  var hv = 0, pxMissing = 0;
+  v.holds.forEach(function(h){ var pr = prices[h.sym]; if (pr && pr.px > 0) hv += h.qty * pr.px; else pxMissing++; });
+  var total = pxMissing ? null : v.cash + hv, pnl = pxMissing ? null : total - v.start;
   var wins = v.closed.filter(function(c){ return c.pnl > 0; }).length;
-  return { total: total, pnl: pnl, rate: pnl / v.start * 100, wins: wins, n: v.closed.length, winRate: v.closed.length ? wins / v.closed.length * 100 : 0 };
+  return { total: total, pnl: pnl, rate: pxMissing ? null : pnl / v.start * 100, hv: pxMissing ? null : hv, pxMissing: pxMissing, wins: wins, n: v.closed.length, winRate: v.closed.length ? wins / v.closed.length * 100 : null };
 }
 function priceOfSym(sym){
   var m = mc();
@@ -1046,6 +1065,7 @@ function hasSimActivity(p){
   function act(v){ return v && ((v.holds && v.holds.length) || (v.recs && v.recs.length) || (v.closed && v.closed.length) || (v.divs && v.divs.length) || (Number(v.cash) !== Number(v.principal))); }
   return !!(act(p.A) || act(p.U));
 }
+function simLabelOf(st){ return isSelf(st.acct) ? "本人仓 · 只读展示" : "只读展示"; } /* 本人也标只读,免得以为能在此买卖 */
 function loadSim(st){
   if (!mc()){
     st.simLoaded = true; st.simPerson = null; st.simError = "模拟仓模块未加载，稍后再试";
@@ -1065,10 +1085,10 @@ function loadSim(st){
       [p.A, p.U].forEach(function(_v){ ((_v && _v.holds) || []).forEach(function(_h){ var _px = priceOfSym(_h.sym); if (_px > 0) _prs[_h.sym] = { px: _px, name: nameOfSym(_h.sym) }; }); });
       _sc[st.acct] = { at: Date.now(), person: p, prices: _prs }; lsSet(SIM_LS, _sc);
     }catch(e){}
-    if (!p.pub && !isSelf(st.acct)){ st.simLoaded = true; st.simPerson = p; st.simAcct = st.acct; st.simLabel = "只读展示"; renderPfPanel(st); return; }
-    if (hasSimActivity(p)){ st.simPerson = p; st.simAcct = st.acct; st.simLabel = "只读展示"; st.simLoaded = true; renderPfPanel(st); return; }
+    if (!p.pub && !isSelf(st.acct)){ st.simLoaded = true; st.simPerson = p; st.simAcct = st.acct; st.simLabel = simLabelOf(st); renderPfPanel(st); return; }
+    if (hasSimActivity(p)){ st.simPerson = p; st.simAcct = st.acct; st.simLabel = simLabelOf(st); st.simLoaded = true; renderPfPanel(st); return; }
     /* 本人无模拟仓流水：显示他自己的空仓状态，不拉 1 号仓顶替（用户 2026-12-07 定） */
-    st.simLoaded = true; st.simPerson = p; st.simAcct = st.acct; st.simLabel = "只读展示";
+    st.simLoaded = true; st.simPerson = p; st.simAcct = st.acct; st.simLabel = simLabelOf(st);
     renderPfPanel(st);
   }).catch(function(){
     if (curState() !== st) return;
@@ -1078,8 +1098,8 @@ function loadSim(st){
   });
 }
 function secretHTML(st, realText){
-  if (st.mask) return '<span class="pf-secret" data-secret="' + esc(realText) + '">****</span>';
-  return '<span class="pf-secret" data-secret="' + esc(realText) + '">' + esc(realText) + "</span>";
+  if (st.mask) return '<span class="pf-secret">****</span>';
+  return '<span class="pf-secret">' + esc(realText) + "</span>";
 }
 function renderPfPanel(st){
   var box = $("pf-panel-pf");
@@ -1090,9 +1110,9 @@ function renderPfPanel(st){
     try{
       var _sc = lsGet(SIM_LS, {}), _cp2 = _sc && _sc[st.acct];
       if (_cp2 && _cp2.person){
-        st.simPerson = _cp2.person; st.simAcct = st.acct; st.simLabel = "只读展示"; st.simLoaded = true; st.simFromCache = true;
+        st.simPerson = _cp2.person; st.simAcct = st.acct; st.simLabel = simLabelOf(st); st.simLoaded = true; st.simFromCache = true;
         /* 缓存的价格快照先顶上，首屏现价/名字不闪 0.00 与代码；后台刷新到 live 价后再覆盖 */
-        if (_cp2.prices){ var _m = mc(); if (_m && _m.PRICES){ for (var _s in _cp2.prices){ var _old = _m.PRICES[_s]; if (!_old || !_old.px) _m.PRICES[_s] = { name: _cp2.prices[_s].name || _s, mkt: (/^\d{6}$/.test(_s) ? "A股" : "美股"), px: _cp2.prices[_s].px, ind: "其它", dchg: 0, prev: 0 }; } } }
+        if (_cp2.prices){ var _m = mc(); if (_m && _m.PRICES){ for (var _s in _cp2.prices){ var _old = _m.PRICES[_s]; if (!_old || !_old.px) _m.PRICES[_s] = { name: _cp2.prices[_s].name || _s, mkt: (/^\d{6}$/.test(_s) ? "A股" : "美股"), px: _cp2.prices[_s].px, ind: "未分类", dchg: 0, prev: 0 }; } } }
       }
     }catch(e){}
     if (st.simLoaded){ loadSim(st); /* 后台刷新，成功换新、失败留缓存 */ }
@@ -1108,79 +1128,96 @@ function renderPfPanel(st){
     return;
   }
   var eye = st.mask ? "🙈" : "👁";
-  var h = '<div class="pf-pfwrap">';
-  /* A股仓 */
-  var vA = viewOf(p, "A");
-  var sA = statsOfView(vA);
-  var pnlCls = sA.pnl >= 0 ? "red" : "grn";
-  h += '<div class="pf-pftitle" style="margin-top:0">A股仓<span class="pf-pftitle-right"><span class="pf-sub2">' + esc(st.simLabel) + '</span>'
-    + (isSelf(st.acct) ? '<button type="button" class="pf-eye" id="pf-eye" aria-pressed="' + (!st.mask) + '" aria-label="' + (st.mask ? "显示金额和仓位" : "隐藏金额和仓位") + '">' + eye + "</button>" : "") + "</span></div>" /* 2026-12-07 别人版不给眼睛,金额恒**** */
-    + '<div class="pf-pfcard"><div class="pf-pfstats">'
-    + '<div class="pf-pfstat"><div class="k">A股仓总盈亏（元）</div><div class="v ' + pnlCls + '">' + secretHTML(st, sgnMoney(sA.pnl)) + "</div></div>"
-    + '<div class="pf-pfstat"><div class="k">A股仓胜率</div><div class="v">' + sA.winRate.toFixed(1) + "%</div></div>"
-    + '</div><div class="pf-pfnote">以上战绩只计A股仓，与美股仓分开统计</div></div>';
-  /* 当前持仓（A股仓） */
-  h += '<div class="pf-pftitle">当前持仓（A股仓）<span class="pf-sub2">点行不展开，只看摘要</span></div>';
-  if (!vA.holds.length) h += '<div class="pf-pfcard"><div class="pf-pfempty">暂无持仓</div></div>';
-  else {
-    h += vA.holds.map(function(hd){
-      var px = priceOfSym(hd.sym);
-      var nm = nameOfSym(hd.sym);
-      var pc = (hd.cost > 0 && px > 0) ? (px / hd.cost - 1) * 100 : 0;
-      var fl = (px - hd.cost) * hd.qty;
-      return '<div class="pf-hold"><div class="pf-hold-top"><span class="pf-hold-name">' + esc(nm) + '<small>' + esc(hd.sym) + " · A股</small></span>"
-        + '<span class="pf-hold-pct ' + (pc >= 0 ? "up" : "dn") + '">' + (pc >= 0 ? "+" : "") + pc.toFixed(2) + "%</span></div>"
-        + '<div class="pf-hold-grid">'
+  var self = isSelf(st.acct);
+  function pctTxt(v, dec){ return (v == null || !isFinite(v)) ? "—" : (v >= 0 ? "+" : "") + v.toFixed(dec == null ? 2 : dec) + "%"; }
+  function pctCls(v){ return v == null || !isFinite(v) || v === 0 ? "" : (v > 0 ? "red" : "grn"); }
+  function wareRates(v){
+    var sv = statsOfView(v), m = mc(), monRate = null, monPnl = null, dayRate = null, dayPnl = null;
+    if (m && m.monthlyNavOf){ try{ var nav = m.monthlyNavOf(v), now = new Date(), ym = now.getFullYear() + "-" + (now.getMonth() + 1 < 10 ? "0" : "") + (now.getMonth() + 1), cell = nav[ym]; if (cell){ monRate = cell.rate; monPnl = cell.pnl; } }catch(e){} }
+    if (m && m.dayPnlOf){ try{ dayPnl = m.dayPnlOf(v); }catch(e){} }
+    if (dayPnl != null && sv.total != null && (sv.total - dayPnl)) dayRate = dayPnl / (sv.total - dayPnl) * 100;
+    /* 月收益净值序列没拉到先显—,后台拉到重渲染(每号每仓只拉一次,失败不循环) */
+    if (monRate == null && m && m.loadSeries && (v.recs || []).length){
+      st._pfSer = st._pfSer || {};
+      var k = st.acct + v.ware;
+      if (!st._pfSer[k]){ st._pfSer[k] = 1; m.loadSeries(v).then(function(){ if (curState() === st && st.tab === "pf") renderPfPanel(st); }).catch(function(){}); }
+    }
+    var pos = (sv.total != null && sv.total && sv.hv != null) ? sv.hv / sv.total * 100 : (v.holds.length ? null : 0);
+    return { s: sv, monRate: monRate, monPnl: monPnl, dayRate: dayRate, dayPnl: dayPnl, pos: pos };
+  }
+  function wareCard(v, label){
+    var r = wareRates(v), sv = r.s;
+    function cell(k, rate, pnl){
+      return '<div class="pf-rcell"><div class="k">' + k + '</div><div class="v ' + pctCls(rate) + '">' + pctTxt(rate) + '</div><div class="a">' + secretHTML(st, pnl == null ? "暂缺" : sgnMoney(pnl)) + " " + esc(v.ccy) + "</div></div>";
+    }
+    return '<div class="pf-pfcard"><div class="pf-rate3">'
+      + cell("总收益率", sv.rate, sv.pnl)
+      + cell("月收益率", r.monRate, r.monPnl)
+      + cell("日收益率", r.dayRate, r.dayPnl)
+      + '</div>'
+      + '<div class="pf-winrow"><span>胜率（已平仓）</span><b>' + (sv.winRate == null ? "—" : sv.winRate.toFixed(1) + "%") + "</b></div>"
+      + '<div class="pf-winrow"><span>仓位</span><b>' + (r.pos == null ? "暂缺" : r.pos.toFixed(1) + "%") + "</b></div>"
+      + '<div class="pf-pfnote">' + label + '战绩只计' + label + '，与另一仓分开统计；百分比公开，金额' + (self ? "点眼睛显示" : "一律 ****") + "。</div></div>";
+  }
+  function holdRows(v, mkt){
+    var sv = statsOfView(v);
+    return v.holds.map(function(hd){
+      var px = priceOfSym(hd.sym), nm = nameOfSym(hd.sym);
+      var pc = (hd.cost > 0 && px > 0) ? (px / hd.cost - 1) * 100 : null;
+      var fl = px > 0 ? (px - hd.cost) * hd.qty : null;
+      var share = (px > 0 && sv.total) ? hd.qty * px / sv.total * 100 : null;
+      var head = '<div class="pf-hold"><div class="pf-hold-top"><span class="pf-hold-name">' + esc(nm) + "<small>" + esc(hd.sym) + " · " + mkt + "</small>"
+        + '<div class="pf-bar"><i style="width:' + (share == null ? 0 : Math.min(100, share).toFixed(1)) + '%"></i></div>'
+        + '<div class="pf-hold-sub">浮盈 ' + pctTxt(pc) + "</div></span>"
+        + '<span style="text-align:right"><span class="pf-hold-pct">' + (share == null ? "暂缺" : share.toFixed(1) + "%") + '</span>'
+        + '<div class="pf-hold-sub">市值 ' + secretHTML(st, px > 0 ? fmtMoney(hd.qty * px) : "暂缺") + "</div></span></div>";
+      if (!self) return head + "</div>"; /* 别人版:股名/仓位%/浮盈%全露,市值金额藏,不显股数成本现价 */
+      return head + '<div class="pf-hold-grid">'
         + '<div class="pf-hcell"><span class="k">持仓</span><span class="v">' + secretHTML(st, fmtInt(hd.qty)) + "股</span></div>"
         + '<div class="pf-hcell"><span class="k">成本</span><span class="v">' + secretHTML(st, fmtMoney(hd.cost)) + "</span></div>"
-        + '<div class="pf-hcell"><span class="k">现价</span><span class="v">' + secretHTML(st, fmtMoney(px)) + "</span></div>"
-        + '<div class="pf-hcell"><span class="k">浮盈</span><span class="v ' + (fl >= 0 ? "up" : "dn") + '">' + secretHTML(st, sgnMoney(fl)) + "</span></div>"
+        + '<div class="pf-hcell"><span class="k">现价</span><span class="v">' + secretHTML(st, px > 0 ? fmtMoney(px) : "暂缺") + "</span></div>"
+        + '<div class="pf-hcell"><span class="k">浮盈</span><span class="v ' + (fl >= 0 ? "up" : "dn") + '">' + secretHTML(st, fl == null ? "暂缺" : sgnMoney(fl)) + "</span></div>"
         + "</div></div>";
     }).join("");
   }
-  /* 美股仓 */
+  var h = '<div class="pf-pfwrap">';
+  /* A股仓:2026-12-20按样板,别人版收益率/胜率/仓位全露金额藏,与自己版同口径 */
+  var vA = viewOf(p, "A");
+  h += '<div class="pf-pftitle" style="margin-top:0">A股仓<span class="pf-pftitle-right"><span class="pf-sub2">' + esc(st.simLabel) + (self ? "" : " · 收益率公开，金额隐藏") + "</span>"
+    + (self ? '<button type="button" class="pf-eye" id="pf-eye" aria-pressed="' + (!st.mask) + '" aria-label="' + (st.mask ? "显示金额和仓位" : "隐藏金额和仓位") + '">' + eye + "</button>" : "") + "</span></div>"
+    + wareCard(vA, "A股仓");
+  h += '<div class="pf-pftitle">当前持仓（A股仓）<span class="pf-sub2">点行不展开，只看摘要</span></div>';
+  if (!vA.holds.length) h += '<div class="pf-pfcard"><div class="pf-pfempty">暂无持仓</div></div>';
+  else h += holdRows(vA, "A股");
+  /* 美股仓同口径 */
   var vU = viewOf(p, "U");
   h += '<div class="pf-pftitle">美股仓</div>';
-  if (!vU.holds.length && !vU.recs.length && !vU.closed.length) h += '<div class="pf-pfcard"><div class="pf-pfempty">美股仓已清空，暂无持仓。</div></div>';
+  if (!vU.holds.length && !vU.recs.length && !vU.closed.length && !(vU.divs || []).length) h += '<div class="pf-pfcard"><div class="pf-pfempty">美股仓暂无持仓，也没有交易记录。</div></div>';
   else {
-    var sU = statsOfView(vU);
-    h += '<div class="pf-pfcard"><div class="pf-pfstats">'
-      + '<div class="pf-pfstat"><div class="k">美股仓总盈亏（美元）</div><div class="v ' + (sU.pnl >= 0 ? "red" : "grn") + '">' + secretHTML(st, sgnMoney(sU.pnl)) + "</div></div>"
-      + '<div class="pf-pfstat"><div class="k">美股仓胜率</div><div class="v">' + sU.winRate.toFixed(1) + "%</div></div>"
-      + "</div></div>"
-      + (vU.holds.length ? vU.holds.map(function(hd){
-          var px = priceOfSym(hd.sym);
-          var nm = nameOfSym(hd.sym);
-          var pc = (hd.cost > 0 && px > 0) ? (px / hd.cost - 1) * 100 : 0;
-          var fl = (px - hd.cost) * hd.qty;
-          return '<div class="pf-hold"><div class="pf-hold-top"><span class="pf-hold-name">' + esc(nm) + '<small>' + esc(hd.sym) + " · 美股</small></span>"
-            + '<span class="pf-hold-pct ' + (pc >= 0 ? "up" : "dn") + '">' + (pc >= 0 ? "+" : "") + pc.toFixed(2) + "%</span></div>"
-            + '<div class="pf-hold-grid">'
-            + '<div class="pf-hcell"><span class="k">持仓</span><span class="v">' + secretHTML(st, fmtInt(hd.qty)) + "股</span></div>"
-            + '<div class="pf-hcell"><span class="k">成本</span><span class="v">' + secretHTML(st, fmtMoney(hd.cost)) + "</span></div>"
-            + '<div class="pf-hcell"><span class="k">现价</span><span class="v">' + secretHTML(st, fmtMoney(px)) + "</span></div>"
-            + '<div class="pf-hcell"><span class="k">浮盈</span><span class="v ' + (fl >= 0 ? "up" : "dn") + '">' + secretHTML(st, sgnMoney(fl)) + "</span></div>"
-            + "</div></div>";
-        }).join("") : "");
+    h += wareCard(vU, "美股仓");
+    if (!vU.holds.length) h += '<div class="pf-pfcard" style="margin-top:9px"><div class="pf-pfempty">美股仓已清空，暂无持仓。</div></div>';
+    else h += '<div style="margin-top:9px">' + holdRows(vU, "美股") + "</div>";
   }
-  /* 调仓记录（A股仓 · 最近4笔：成交+分红合并倒序） */
+  /* 调仓记录（A股仓最近4笔:别人版只显方向+仓位变化,不显价格数量金额） */
   var items = [];
   (vA.recs || []).forEach(function(r){ items.push({ r: r, date: r.date, time: r.time || "" }); });
   (vA.divs || []).forEach(function(dv){ items.push({ div: dv, date: dv.date, time: "" }); });
   items.sort(function(a, b){ var ka = a.date + " " + a.time, kb = b.date + " " + b.time; return ka < kb ? 1 : (ka > kb ? -1 : 0); });
   var recent = items.slice(0, 4);
-  h += '<div class="pf-pftitle">调仓记录<span class="pf-sub2">A股仓 · 最近4笔</span></div><div class="pf-pfcard" style="padding:4px 16px">';
+  var totA = statsOfView(vA).total;
+  h += '<div class="pf-pftitle">调仓记录<span class="pf-sub2">A股仓' + (recent.length ? " · 最近" + recent.length + "笔" : "") + '</span></div><div class="pf-pfcard" style="padding:4px 16px">';
   if (!recent.length) h += '<div class="pf-pfempty">暂无调仓记录</div>';
   else {
     h += recent.map(function(d){
       if (d.div){
         var dv = d.div;
-        return '<div class="pf-trade"><span class="pf-tbadge div">分红</span><div class="pf-tmain"><div class="t1">' + esc(nameOfSym(dv.sym)) + '</div><div class="t2">' + esc(dv.date) + " · 毛额" + secretHTML(st, fmtMoney(dv.gross)) + " · 税" + secretHTML(st, fmtMoney(dv.tax)) + '</div></div><span class="pf-tprice">' + secretHTML(st, sgnMoney(dv.net)) + "</span></div>";
+        var dchg = totA ? dv.net / totA * 100 : null;
+        return '<div class="pf-trade"><span class="pf-tbadge div">分红</span><div class="pf-tmain"><div class="t1">' + esc(nameOfSym(dv.sym)) + '</div><div class="t2">' + esc(dv.date) + (self ? " · 毛额" + secretHTML(st, fmtMoney(dv.gross)) + " · 税" + secretHTML(st, fmtMoney(dv.tax)) : "") + '</div></div><span class="pf-tprice">' + (self ? secretHTML(st, sgnMoney(dv.net)) : "仓位 " + pctTxt(dchg, 1)) + "</span></div>";
       }
-      var r = d.r;
-      var tm = (r.time || "").slice(0, 5);
-      return '<div class="pf-trade"><span class="pf-tbadge ' + (r.side === "买入" ? "buy" : "sell") + '">' + esc(r.side) + '</span><div class="pf-tmain"><div class="t1">' + esc(nameOfSym(r.sym)) + '</div><div class="t2">' + esc(r.date) + (tm ? " " + tm : "") + " · " + secretHTML(st, fmtInt(r.qty)) + "股</div></div>"
-        + '<span class="pf-tprice">' + secretHTML(st, fmtMoney(r.px * r.qty)) + "</span></div>";
+      var r = d.r, tm = (r.time || "").slice(0, 5);
+      var chg = totA ? (r.side === "买入" ? 1 : -1) * r.px * r.qty / totA * 100 : null;
+      return '<div class="pf-trade"><span class="pf-tbadge ' + (r.side === "买入" ? "buy" : "sell") + '">' + esc(r.side) + '</span><div class="pf-tmain"><div class="t1">' + esc(nameOfSym(r.sym)) + '</div><div class="t2">' + esc(r.date) + (tm ? " " + tm : "") + (self ? " · " + secretHTML(st, fmtInt(r.qty)) + "股" : "") + '</div></div>'
+        + '<span class="pf-tprice">' + (self ? secretHTML(st, fmtMoney(r.px * r.qty)) : "仓位 " + pctTxt(chg, 1)) + "</span></div>";
     }).join("");
   }
   h += "</div></div>";
