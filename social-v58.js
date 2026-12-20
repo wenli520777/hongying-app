@@ -9,7 +9,7 @@
 if (window.__HY58_SOCIAL__) return; window.__HY58_SOCIAL__ = true;
 
 var API = "https://api.wenzi520777.dpdns.org";
-var APP_VERSION = "1.0.0.103";
+var APP_VERSION = "1.0.0.105";
 var ONL_LS = "hongying-online-v1", ADM_LS = "hongying-admin-v1", MEM_LS = "hongying-member-v1", MEMBERS_LS = "hongying-profile-members-v1"; /* MEMBERS_LS 与 profile-v1.js 同一个 key：上次成功拉取的成员名单 */
 var QQ_LS = "wo-de-yang-ban-v4";
 var PENDING_LS = "hy58-msg-pending", ANN_LS = "hy58-ann-seen";

@@ -48,6 +48,15 @@ function api(path, opt){
     .then(function(r){ if (timer) clearTimeout(timer); return r.json(); })
     .catch(function(){ if (timer) clearTimeout(timer); return { ok: false, error: "网络不通，请检查网络后再试" }; });
 }
+
+/* 操作栏图标(104修复):样板为SVG同线宽同高,103误留unicode字形(↗细长/💬大/♥小,安卓渲染不一致) */
+function pfActIco(kind, liked){
+  var c = 'width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  if (kind === "share") return '<svg ' + c + '><path d="M7 22c0-6.5 4.8-10 13-10"/><path d="M15 7l5 5-5 5"/></svg>';
+  if (kind === "cmt") return '<svg ' + c + '><path d="M8 6h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H13l-6 5v-5H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>';
+  if (kind === "eye") return '<svg ' + c + '><path d="M4 16s4-7 12-7 12 7 12 7-4 7-12 7S4 16 4 16z"/><circle cx="16" cy="16" r="3.2"/></svg>';
+  return '<svg ' + c + '><path d="M16 25S6 19.3 6 12.8C6 9.3 8.4 7 11.2 7c1.9 0 3.7 1 4.8 2.6C17.1 8 18.9 7 20.8 7 23.6 7 26 9.3 26 12.8 26 19.3 16 25 16 25z"' + (liked ? ' fill="currentColor"' : '') + '/></svg>';
+}
 function toast(msg){
   var t = $("hy58-toast");
   if (!t){ t = document.createElement("div"); t.id = "pf-toast"; t.className = "pf-toast"; document.body.appendChild(t); }
@@ -271,7 +280,7 @@ var PF_CSS = ""
 + ".pf-act{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:15px;min-height:56px;font-variant-numeric:tabular-nums;background:var(--chip,#182540);border:0;border-radius:999px;cursor:pointer;padding:8px 0}\n"
 + ".pf-act.liked{color:#e5322d}\n"
 + ".pf-act.pf-views{cursor:default}\n"
-+ ".pf-act .pf-act-ico{font-size:32px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center}\n" /* 2026-12-20晚 用户选D档特大+胶囊底:图标32px整格胶囊,三格等宽居中 */
++ ".pf-act .pf-act-ico{width:32px;height:32px;flex:none;display:inline-flex;align-items:center;justify-content:center}.pf-act .pf-act-ico svg{display:block}\n" /* 2026-12-20晚 用户选D档特大+胶囊底:图标32px整格胶囊,三格等宽居中 */
 + ".pf-feed-end{text-align:center;color:var(--muted);font-size:12.5px;padding:20px 0 34px}\n"
 + ".pf-morebtn{width:100%;min-height:48px;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--ink);font-size:15px;font-weight:800;cursor:pointer;margin:4px 0 12px}\n"
 + ".pf-pfwrap{padding:14px 4px 34px}\n"
@@ -840,9 +849,9 @@ function postCardHTML(st, p, detail){
     + '<span style="font-size:12px;color:var(--muted);white-space:nowrap">阅读 ' + (p.views || 0) + "</span></div>"
     + tx + imgs + card
     + '<div class="pf-post-actions">'
-    + '<button type="button" class="pf-act' + (p.liked ? " liked" : "") + '" data-pflike="' + p.id + '"><span class="pf-act-ico">' + (p.liked ? "♥" : "♡") + "</span>" + (p.likes || 0) + "</button>"
-    + '<button type="button" class="pf-act" data-pfcmt="' + p.id + '"><span class="pf-act-ico">💬</span>' + (p.commentCount || 0) + "</button>"
-    + '<span class="pf-act pf-views"><span class="pf-act-ico">👁</span>' + (p.views || 0) + "</span>"
+    + '<button type="button" class="pf-act' + (p.liked ? " liked" : "") + '" data-pflike="' + p.id + '"><span class="pf-act-ico">' + pfActIco("like", p.liked) + "</span>" + (p.likes || 0) + "</button>"
+    + '<button type="button" class="pf-act" data-pfcmt="' + p.id + '"><span class="pf-act-ico">' + pfActIco("cmt") + '</span>' + (p.commentCount || 0) + "</button>"
+    + '<span class="pf-act pf-views"><span class="pf-act-ico">' + pfActIco("eye") + '</span>' + (p.views || 0) + "</span>"
     + "</div></div>";
 }
 function renderFeedPanel(st){
@@ -890,7 +899,7 @@ function bindFeedPanel(st, box){
         if (!r || !r.ok){ toast((r && r.error) || "点赞失败"); return; }
         p.liked = !!r.liked; p.likes = r.likes;
         b.classList.toggle("liked", p.liked);
-        b.textContent = (p.liked ? "♥" : "♡") + " " + (p.likes || 0);
+        b.innerHTML = '<span class="pf-act-ico">' + pfActIco("like", p.liked) + '</span>' + (p.likes || 0);
       });
     });
   });

@@ -38,6 +38,14 @@ function badWordHit(text){
   for (var i = 0; i < BAD_WORDS.length; i++){ if (t.indexOf(BAD_WORDS[i]) >= 0) return BAD_WORDS[i]; }
   return null;
 }
+
+/* 操作栏图标(104修复):样板为SVG同线宽同高,103误留unicode字形(↗细长/💬大/♥小,安卓渲染不一致) */
+function actIco(kind, liked){
+  var c = 'width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  if (kind === "share") return '<svg ' + c + '><path d="M7 22c0-6.5 4.8-10 13-10"/><path d="M15 7l5 5-5 5"/></svg>';
+  if (kind === "cmt") return '<svg ' + c + '><path d="M8 6h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H13l-6 5v-5H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>';
+  return '<svg ' + c + '><path d="M16 25S6 19.3 6 12.8C6 9.3 8.4 7 11.2 7c1.9 0 3.7 1 4.8 2.6C17.1 8 18.9 7 20.8 7 23.6 7 26 9.3 26 12.8 26 19.3 16 25 16 25z"' + (liked ? ' fill="currentColor"' : '') + '/></svg>';
+}
 function toast(msg){
   var t = $("hy58-toast");
   if (!t){ t = document.createElement("div"); t.id = "hy58-toast"; t.className = "hy58-toast"; document.body.appendChild(t); }
@@ -302,7 +310,7 @@ var CSS = ""
 + ".dt-pr b{color:var(--ink);font-size:14px}"
 + ".dt-act{display:flex;gap:8px;margin-top:10px;border-top:1px solid var(--line);padding-top:6px}"
 + ".dt-act button{flex:1 1 0;min-width:0;background:var(--chip,#182540);border:none;border-radius:999px;color:var(--muted);font-size:15px;padding:8px 0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;font-variant-numeric:tabular-nums}"
-+ ".dt-act .dt-act-ico{font-size:32px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center}" /* 2026-12-20晚 用户选D档特大+胶囊底:图标32px整格胶囊,三格等宽居中 */
++ ".dt-act .dt-act-ico{width:32px;height:32px;flex:none;display:inline-flex;align-items:center;justify-content:center}.dt-act .dt-act-ico svg{display:block}" /* 2026-12-20晚 用户选D档特大+胶囊底:图标32px整格胶囊,三格等宽居中 */
 + ".dt-act button.on{color:var(--up,#f2495c)}"
 + ".dt-cmts{margin-top:10px;border-top:1px solid var(--line);padding-top:9px}"
 + ".dt-cmt{font-size:13px;line-height:1.5;margin-bottom:6px;word-break:break-word;display:flex;gap:8px;align-items:flex-start}.dt-cmt .dt-av{width:32px;height:32px;font-size:14px}.dt-cmt-main{flex:1;min-width:0}"
@@ -632,9 +640,9 @@ return '<div class="dt-post" ' + (detail? 'data-dtpostd="' + p.id + '"': 'data-d
 + imgsHTML(p)
 + cardHTML(p)
 + '<div class="dt-act">'
-+ '<button data-dtshare="' + p.id + '"><span class="dt-act-ico">↗</span>分享</button>'
-+ '<button data-dtcmt="' + p.id + '"><span class="dt-act-ico">💬</span>' + (p.commentCount || 0) + '</button>'
-+ '<button data-dtlike="' + p.id + '"' + (p.liked? ' class="on"': "") + '><span class="dt-act-ico">' + (p.liked? "♥": "♡") + "</span>" + (p.likes || 0) + '</button>'
++ '<button data-dtshare="' + p.id + '"><span class="dt-act-ico">' + actIco("share") + '</span>分享</button>'
++ '<button data-dtcmt="' + p.id + '"><span class="dt-act-ico">' + actIco("cmt") + '</span>' + (p.commentCount || 0) + '</button>'
++ '<button data-dtlike="' + p.id + '"' + (p.liked? ' class="on"': "") + '><span class="dt-act-ico">' + actIco("like", p.liked) + "</span>" + (p.likes || 0) + '</button>'
 + '</div>'
 + (detail? '<div class="dt-cmts" id="dt-cmts-' + p.id + '"></div>': "")
 + '</div>';
@@ -835,10 +843,10 @@ function syncPostBtns(p){
 if (!p) return;
 document.querySelectorAll('[data-dtlike="' + p.id + '"]').forEach(function(b){
 b.className = p.liked? "on": "";
-b.textContent = (p.liked? "♥ ": "♡ ") + (p.likes || 0);
+b.innerHTML = '<span class="dt-act-ico">' + actIco("like", p.liked) + '</span>' + (p.likes || 0);
 });
 document.querySelectorAll('[data-dtcmt="' + p.id + '"]').forEach(function(b){
-b.textContent = "💬 " + (p.commentCount || 0);
+b.innerHTML = '<span class="dt-act-ico">' + actIco("cmt") + '</span>' + (p.commentCount || 0);
 });
 }
 function toggleLike(id, btn){
