@@ -29,11 +29,37 @@
 if (window.__HY_PROFILE__) return; window.__HY_PROFILE__ = true;
 
 var API = "https://api.wenzi520777.dpdns.org";
-var ONL_LS = "hongying-online-v1", NOTIFY_LS = "hongying-profile-notify-v1", MEMBERS_LS = "hongying-profile-members-v1", POSTS_LS = "hongying-profile-posts-v1", SIM_LS = "hongying-profile-sim-v1";
+var ONL_LS = "hongying-online-v1", NOTIFY_LS = "hongying-profile-notify-v1", MEMBERS_LS = "hongying-profile-members-v1", POSTS_LS = "hongying-profile-posts-v1", SIM_LS = "hongying-profile-sim-v1", POSTCNT_LS = "hongying-profile-postcounts-v1"; /* 动态真实总数单独小缓存(2026-12-21),帖子大缓存写失败也不丢总数 */
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function lsGet(k, d){ try{ var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; }catch(e){ return d; } }
-function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+/* 缓存瘦身(2026-12-21):成员头像dataURL/帖子全文整包存localStorage超限静默失败,
+   动态数每次重进回落旧缓存19条再拉到90。缓存只存骨架+首屏20条,总数另存小键。 */
+function slimMemberForCache(u){
+  if (!u || typeof u !== "object") return u;
+  var o = {};
+  Object.keys(u).forEach(function(k){
+    var v = u[k];
+    if (typeof v === "string" && (v.indexOf("data:") === 0 || v.length > 2048)) return;
+    if (k === "raw" || k === "sync_data" || k === "syncData") return;
+    o[k] = v;
+  });
+  return o;
+}
+function saveMembersCache(list){
+  if (lsSet(MEMBERS_LS, { at: membersLoadedAt, list: (list || []).map(slimMemberForCache) })) return true;
+  var mini = (list || []).map(function(u){ var o = {}; ["acct","name","display_name","signature","postCount","post_count"].forEach(function(k){ if (u[k] !== undefined) o[k] = u[k]; }); return o; });
+  return lsSet(MEMBERS_LS, { at: membersLoadedAt, list: mini });
+}
+function cachedPostTotal(acct){
+  var m = lsGet(POSTCNT_LS, {});
+  return (m && typeof m[String(acct)] === "number") ? m[String(acct)] : null;
+}
+function savePostTotal(acct, total){
+  if (typeof total !== "number") return;
+  var m = lsGet(POSTCNT_LS, {}); m[String(acct)] = total; lsSet(POSTCNT_LS, m);
+}
 function myToken(){ var o = lsGet(ONL_LS, {}); return o.token || ""; }
 function myAcct(){ var o = lsGet(ONL_LS, {}); if (o.acct != null) return String(o.acct); if (o.user && o.user.acct != null) return String(o.user.acct); return ""; }
 function api(path, opt){
@@ -279,7 +305,6 @@ var PF_CSS = ""
 + ".pf-post-actions{display:flex;align-items:center;margin-top:8px;gap:8px}\n"
 + ".pf-act{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:15px;min-height:56px;font-variant-numeric:tabular-nums;background:var(--chip,#182540);border:0;border-radius:999px;cursor:pointer;padding:8px 0}\n"
 + ".pf-act.liked{color:#e5322d}\n"
-+ ".pf-act.pf-views{cursor:default}\n"
 + ".pf-act .pf-act-ico{width:32px;height:32px;flex:none;display:inline-flex;align-items:center;justify-content:center}.pf-act .pf-act-ico svg{display:block}\n" /* 2026-12-20晚 用户选D档特大+胶囊底:图标32px整格胶囊,三格等宽居中 */
 + ".pf-feed-end{text-align:center;color:var(--muted);font-size:12.5px;padding:20px 0 34px}\n"
 + ".pf-morebtn{width:100%;min-height:48px;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--ink);font-size:15px;font-weight:800;cursor:pointer;margin:4px 0 12px}\n"
@@ -391,18 +416,23 @@ function ensurePage(){
   $("pf-back").addEventListener("click", function(){ backPop(); });
   return p;
 }
+var membersInflight = null;
 function loadMembers(force){
-  if (!force && membersLoadedAt && Date.now() - membersLoadedAt < 300000 && membersCache.length){ membersLastOk = true; return Promise.resolve(membersCache); }
-  return api("/api/members").then(function(d){
+  /* 缓存优先后台刷新(2026-12-21):进页先显缓存,每进必后台拉新(旧5分钟口径会把旧动态数留住),并发只发一轮 */
+  if (membersInflight) return membersInflight;
+  membersInflight = api("/api/members").then(function(d){
+    membersInflight = null;
     var list = (d && (d.members || d.list || d.users)) || null;
     if (Array.isArray(list)){
       membersCache = list; membersLoadedAt = Date.now(); membersLastOk = true;
-      lsSet(MEMBERS_LS, { at: membersLoadedAt, list: membersCache });
+      saveMembersCache(list);
+      list.forEach(function(u){ var pc = (typeof u.postCount === "number" ? u.postCount : u.post_count); if (typeof pc === "number") savePostTotal(u.acct, pc); });
     } else {
-      membersLastOk = false; /* 刷新失败：留着旧缓存，不清空（失败也不把 membersLoadedAt 写新，5 分钟后可再试） */
+      membersLastOk = false; /* 刷新失败：留着旧缓存，不清空 */
     }
     return membersCache;
-  }).catch(function(){ membersLastOk = false; return membersCache; });
+  }).catch(function(){ membersInflight = null; membersLastOk = false; return membersCache; });
+  return membersInflight;
 }
 function memberOf(acct){
   for (var i = 0; i < membersCache.length; i++) if (String(membersCache[i].acct) === String(acct)) return membersCache[i];
@@ -418,6 +448,7 @@ function normMemberLite(u){
     avatarImgAdmin: u.avatarImgAdmin || "", qqImg: u.qqImg || u.charImg || u.qq_img || "",
     avatarPreset: (typeof u.avatarPreset === "number" ? u.avatarPreset : (typeof u.avatar === "number" ? u.avatar : -1)),
     gender: u.gender || "",
+    postCount: (typeof u.postCount === "number" ? u.postCount : (typeof u.post_count === "number" ? u.post_count : null)),
     medals: Array.isArray(u.medals) ? u.medals.map(function(m){ if (typeof m === "string") return { id: "", name: m }; return { id: m.id || "", name: m.name || m.id || "", img: m.img || "" }; }).filter(function(m){ return m.name; }) : []
   };
 }
@@ -515,6 +546,10 @@ function openProfile(acct, authorHint, initTab){ /* initTab="pf" 时直接落在
   try{
     var _cp = lsGet(POSTS_LS, {}), _cached = _cp && _cp[acct];
     if (_cached && Array.isArray(_cached.posts) && _cached.posts.length){ st.posts = _cached.posts.slice(); st.postsFromCache = true; if (typeof _cached.total === "number") st.postsTotal = _cached.total; }
+    /* 动态数秒显真实总数(2026-12-21):成员postCount/总数小缓存优先,不再先显缓存条数19再跳90 */
+    var _ct = cachedPostTotal(acct);
+    if (typeof _ct === "number") st.postsTotal = _ct;
+    if (st.member && typeof st.member.postCount === "number") st.postsTotal = st.member.postCount;
   }catch(e){}
   st.closeFn = function(){ closeProfile(st); };
   profileStack.push(st);
@@ -525,7 +560,7 @@ function openProfile(acct, authorHint, initTab){ /* initTab="pf" 时直接落在
   syncNotifyFromServer(acct); /* 2026-12-07 服务端推送:进个人页以服务端开关为准同步一次 */
   loadMembers().then(function(){
     var m2 = resolveMember(acct, authorHint);
-    if (curState() === st){ st.member = m2; st.medals = pickMedals(acct, m2.medals || []); renderProfile(st); }
+    if (curState() === st){ st.member = m2; st.medals = pickMedals(acct, m2.medals || []); if (typeof m2.postCount === "number") st.postsTotal = m2.postCount; renderProfile(st); }
     if (!membersLastOk && curState() === st) failToast(st, hadMemberCache || st.postsFromCache);
   });
   loadAuthorPosts(st);
@@ -584,7 +619,7 @@ document.addEventListener("click", function(e){
 window.__hyProfile = { open: openProfile, close: closeTopProfile };
 window.__hyPickMedals = pickMedals; /* 2026-12-07 好友弹窗勋章与个人主页同步用 */
 
-function postsCountTxt(st){ /* 服务端total优先(/api/posts目前无total字段,只有search有;有则用,无则90+标注已加载不冒充总数) */
+function postsCountTxt(st){ /* 服务端真实total优先(/api/posts acct首屏+/api/members postCount,缓存小键秒显);无total才显已加载数并标注,不冒充总数 */
   if (typeof st.postsTotal === "number") return String(st.postsTotal);
   if (st.postsDone && !st.postsCapped) return String(st.posts.length);
   return st.posts.length ? st.posts.length + "+（已加载）" : "…";
@@ -762,7 +797,16 @@ function loadAuthorPosts(st){
     st.postsDone = true;
     if (anyOk && ok){
       st.posts = fresh; st.postsCapped = capped; st.postsFailed = false;
-      var all = lsGet(POSTS_LS, {}); all[st.acct] = { at: Date.now(), posts: fresh, total: (typeof st.postsTotal === "number" ? st.postsTotal : null) }; lsSet(POSTS_LS, all);
+      savePostTotal(st.acct, st.postsTotal);
+      /* 只缓存首屏20条骨架(正文截1000字,作者大图剥掉):90条全文必超localStorage限额静默失败,旧19条缓存永远顶着 */
+      var slimPosts = fresh.slice(0, 20).map(function(x){
+        var o = {}; Object.keys(x).forEach(function(k){ if (k !== "author") o[k] = x[k]; });
+        if (typeof o.body === "string" && o.body.length > 1000) o.body = o.body.slice(0, 1000);
+        if (x.author) o.author = slimMemberForCache(x.author);
+        return o;
+      });
+      var all = lsGet(POSTS_LS, {}); all[st.acct] = { at: Date.now(), posts: slimPosts, total: (typeof st.postsTotal === "number" ? st.postsTotal : null) };
+      if (!lsSet(POSTS_LS, all)){ var only = {}; only[st.acct] = all[st.acct]; lsSet(POSTS_LS, only); } /* 超限只留当前号,下次进页至少秒显 */
     } else if (anyOk && !st.postsFromCache){
       st.posts = fresh; st.postsFailed = false; /* 没缓存时：有几页新数据先显示几页，不留空白 */
     } else {
@@ -781,6 +825,7 @@ function loadAuthorPosts(st){
       anyOk = true;
       if (typeof r.total === "number") st.postsTotal = r.total;
       else if (typeof r.totalCount === "number") st.postsTotal = r.totalCount;
+      if (typeof st.postsTotal === "number"){ savePostTotal(st.acct, st.postsTotal); var _pn = $("pf-stat-posts-n"); if (_pn && curState() === st) _pn.textContent = postsCountTxt(st); }
       var list = r.list || [];
       list.forEach(function(p){ if (!isPaidPost(p)) fresh.push(p); });
       if (!list.length){ finish(true); return; }
@@ -846,12 +891,11 @@ function postCardHTML(st, p, detail){
   return '<div class="pf-post" data-pfpost="' + p.id + '">'
     + '<div class="pf-post-head">' + avHTML(au, 40)
     + '<div class="pf-post-who"><div class="pf-post-name">' + esc(au.name || ("账号" + p.acct)) + '</div><div class="pf-post-time">' + fmtTime(p.createdAt) + "</div></div>"
-    + '<span style="font-size:12px;color:var(--muted);white-space:nowrap">阅读 ' + (p.views || 0) + "</span></div>"
+    + "</div>"
     + tx + imgs + card
     + '<div class="pf-post-actions">'
     + '<button type="button" class="pf-act' + (p.liked ? " liked" : "") + '" data-pflike="' + p.id + '"><span class="pf-act-ico">' + pfActIco("like", p.liked) + "</span>" + (p.likes || 0) + "</button>"
     + '<button type="button" class="pf-act" data-pfcmt="' + p.id + '"><span class="pf-act-ico">' + pfActIco("cmt") + '</span>' + (p.commentCount || 0) + "</button>"
-    + '<span class="pf-act pf-views"><span class="pf-act-ico">' + pfActIco("eye") + '</span>' + (p.views || 0) + "</span>"
     + "</div></div>";
 }
 function renderFeedPanel(st){

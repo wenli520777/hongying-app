@@ -9,13 +9,33 @@
 if (window.__HY58_SOCIAL__) return; window.__HY58_SOCIAL__ = true;
 
 var API = "https://api.wenzi520777.dpdns.org";
-var APP_VERSION = "1.0.0.105";
+var APP_VERSION = "1.0.0.108";
 var ONL_LS = "hongying-online-v1", ADM_LS = "hongying-admin-v1", MEM_LS = "hongying-member-v1", MEMBERS_LS = "hongying-profile-members-v1"; /* MEMBERS_LS 与 profile-v1.js 同一个 key：上次成功拉取的成员名单 */
 var QQ_LS = "wo-de-yang-ban-v4";
 var PENDING_LS = "hy58-msg-pending", ANN_LS = "hy58-ann-seen";
 
 function lsGet(k, d){ try{ var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; }catch(e){ return d; } }
-function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+/* 好友缓存瘦身(2026-12-21):成员含头像dataURL(单张可达300KB)整表存localStorage必超限静默失败,
+   缓存永远停在旧名单/空白。缓存只存渲染必需字段,大图字段(data:/超长)不进缓存,刷新回来再补真图。 */
+function slimMemberForCache(u){
+  if (!u || typeof u !== "object") return u;
+  var o = {};
+  Object.keys(u).forEach(function(k){
+    var v = u[k];
+    if (typeof v === "string" && (v.indexOf("data:") === 0 || v.length > 2048)) return;
+    if (k === "raw" || k === "sync_data" || k === "syncData") return;
+    o[k] = v;
+  });
+  return o;
+}
+function saveMembersCache(list){
+  var slim = (list || []).map(slimMemberForCache);
+  if (lsSet(MEMBERS_LS, { at: membersLoadedAt, list: slim })) return true;
+  /* 还超限:再剥勋章图/头像字段,只留名单骨架也比空白强 */
+  var mini = slim.map(function(u){ var o = {}; ["acct","name","display_name","signature","points","growth","vipUntil","vip_until","online","status","lastSeen","activeDays","todayOnlineSecs","onlineSecs","founder","postCount","post_count","isBot"].forEach(function(k){ if (u[k] !== undefined) o[k] = u[k]; }); return o; });
+  return lsSet(MEMBERS_LS, { at: membersLoadedAt, list: mini });
+}
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function fmt(n){ n = Number(n) || 0; return n.toLocaleString("en-US"); }
@@ -157,6 +177,7 @@ function agoText(ts){
   var h = Math.floor(m / 60);
   if (h < 24) return h + "小时前在线";
   var d = Math.floor(h / 24);
+  if (d > 7) return "离线"; /* 2026-12-21用户定:超过7天只显离线,7天内显几天前 */
   return d + "天前在线";
 }
 function isOnline(u){
@@ -570,6 +591,7 @@ function normMember(u){
     gender: u.gender, qqImg: u.qqImg || u.charImg || u.qq_img || "", founder: !!u.founder,
     avatar: u.avatar || "", avatarMode: u.avatarMode || "", avatarImg: u.avatarImg || "", avatarImgAdmin: u.avatarImgAdmin || "", avatarPreset: (typeof u.avatarPreset === "number" ? u.avatarPreset : (typeof u.avatar === "number" ? u.avatar : -1)),
     activeDays: Number(u.activeDays) || 0, todayOnlineSecs: Number(u.todayOnlineSecs) || 0, onlineSecs: Number(u.onlineSecs) || 0,
+    postCount: (typeof u.postCount === "number" ? u.postCount : (typeof u.post_count === "number" ? u.post_count : null)),
     raw: u
   };
 }
@@ -619,23 +641,21 @@ function renderFriends(filter){
 var membersLoadedAt = 0, membersLastOk = true;
 /* 好友列表先显缓存（2026-12-07）：members 上次成功拉取后存本地，冷启动进列表先显旧名单 */
 try{ var _sm = lsGet(MEMBERS_LS, null); if (_sm && Array.isArray(_sm.list) && _sm.list.length){ membersCache = _sm.list.map(normMember); membersLoadedAt = _sm.at || 0; } }catch(e){}
+var membersInflight = null;
 function loadMembers(force){
-  /* 省流量(2026-12-03):members 5 分钟缓存,好友页反复开不重复拉;force=true 强制刷新 */
-  if (!force && membersLoadedAt && Date.now() - membersLoadedAt < 300000 && membersCache.length){
-    renderFriends(($("hy58-fr-q") || {}).value || "");
-    membersLastOk = true;
-    return Promise.resolve(true);
-  }
-  membersLoading = true; /* 2026-12-08: 拉取中标记, 期间 renderFriends 空名单显"加载中…" */
-  return api("/api/members").then(function(d){
-    membersLoading = false;
+  /* 好友页缓存优先(2026-12-21用户定):秒显上次列表,后台刷新换新,不空白;
+     不再5分钟内直接返回不刷新(旧口径重进看到的还是旧数),并发只发一轮。 */
+  if (membersInflight) return membersInflight;
+  membersLoading = true; /* 拉取中标记,期间 renderFriends 空名单显"加载中…"而非"暂无成员" */
+  membersInflight = api("/api/members").then(function(d){
+    membersLoading = false; membersInflight = null;
     var list = (d && (d.members || d.list || d.users)) || null;
     if (Array.isArray(list)){
       frOffline = false;
       membersLoadedAt = Date.now();
       membersLastOk = true;
       membersCache = list.map(normMember);
-      lsSet(MEMBERS_LS, { at: membersLoadedAt, list: list });
+      saveMembersCache(list);
     } else {
       /* 刷新失败：留着旧名单，不清空（frOffline 只在完全没缓存时才影响空状态文案） */
       membersLastOk = false;
@@ -644,12 +664,13 @@ function loadMembers(force){
     renderFriends(($("hy58-fr-q") || {}).value || "");
     return membersLastOk;
   }).catch(function(){
-    membersLoading = false;
+    membersLoading = false; membersInflight = null;
     membersLastOk = false;
     if (!membersCache.length) frOffline = true;
     renderFriends(($("hy58-fr-q") || {}).value || "");
     return false;
   });
+  return membersInflight;
 }
 var lastCardAcct = "";
 function openFriendCard(acct){

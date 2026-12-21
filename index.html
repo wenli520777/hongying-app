@@ -223,6 +223,11 @@ footer.page{margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6}
 #splash .splash-quote{font-size:clamp(24px,6.2vw,34px);font-weight:800;line-height:1.55;max-width:640px;margin:0;color:var(--c2)}
 #splash .splash-icon{width:118px;height:118px;border-radius:26px;object-fit:cover}
 #splash .splash-hint{font-size:12px;color:var(--muted)}
+/* 特别日开屏(照春节样板4定版):节日图272x196圆角26+标签+送礼药丸,5秒 */
+#splash .festival-img{width:272px;height:196px;border-radius:26px;object-fit:cover;object-position:center 20%;display:block;flex:none;max-width:100%}
+#splash .festival-tag{font-size:12px;font-weight:800;letter-spacing:.3em;color:var(--red);border:1.5px solid var(--red);border-radius:999px;padding:5px 14px 5px 17px;line-height:1}
+#splash .gift-tip{font-size:13px;font-weight:700;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;line-height:1;box-shadow:var(--shadow)}
+#splash .gift-tip b{font-weight:900}
 /* ===== 观察名单 ===== */
 .modframe{width:100%;height:calc(100dvh - 170px);min-height:480px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:block}
 .tab .grip{flex:0 0 auto;font-size:15px;opacity:.45;cursor:grab;touch-action:none;padding:4px 2px}
@@ -1154,11 +1159,14 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
 </head>
 <body>
 <div id="splash" role="dialog" aria-label="开屏语录">
-  <img class="splash-icon" src="icon-v50.png" alt="" />
+  <img class="splash-icon" id="splash-img" src="icon-v50.png" alt="" />
   <div class="splash-brand">红鹰联盟</div>
+  <div class="festival-tag" id="festival-tag" hidden></div>
   <p class="splash-quote" id="splash-quote"></p>
+  <div class="gift-tip" id="festival-gift" hidden>送会员 + <b>红钻</b> 1 周</div>
   <div class="splash-hint">正在同步数据…</div>
 </div>
+<script src="festival-v1.js"></script>
 <div id="login-gate" hidden>
   <div class="lg-card">
     <img class="lg-eagle" src="eagle-logo-v50.webp" alt="" />
@@ -1353,6 +1361,22 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
   if (QUOTES.length > 1 && idx === last) idx = (idx + 1) % QUOTES.length;
   try { localStorage.setItem("hongying-splash-last", String(idx)); } catch(e){}
   qEl.textContent = QUOTES[idx];
+  /* 特别日(节日/节气):换节日图+标签+语录+送礼药丸(照样板4);?fdate=YYYY-MM-DD仅自测 */
+  try{
+    var fdate = new URLSearchParams(location.search).get("fdate");
+    if(!fdate || !/^\d{4}-\d{2}-\d{2}$/.test(fdate))
+      fdate = new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Shanghai"});
+    var fest = window.__HY_FESTIVAL && window.__HY_FESTIVAL.hitFor(fdate);
+    window.__HY_FEST_TODAY = fest;
+    if(fest){
+      var img=document.getElementById("splash-img");
+      img.src=fest.img; img.className="festival-img";
+      var tag=document.getElementById("festival-tag"); tag.textContent=fest.name; tag.hidden=false;
+      qEl.textContent=fest.quote;
+      document.getElementById("festival-gift").hidden=false;
+      el.setAttribute("aria-label",fest.name+"特别日开屏");
+    }
+  }catch(e){}
   var closed = false;
   function close(){
     if (closed) return; closed = true;
@@ -7363,7 +7387,7 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
                   &lt;div class=&quot;entry vercard&quot; id=&quot;verCard&quot;&gt;
             &lt;span class=&quot;entry-main&quot;&gt;
               &lt;span class=&quot;entry-title&quot;&gt;🔄 版本更新 &lt;span class=&quot;ver-badge&quot; id=&quot;verBadge&quot; hidden&gt;有新版&lt;/span&gt;&lt;/span&gt;
-              &lt;span class=&quot;entry-sub&quot; id=&quot;verCur&quot;&gt;当前版本 v1.0.0.105&lt;/span&gt;
+              &lt;span class=&quot;entry-sub&quot; id=&quot;verCur&quot;&gt;当前版本 v1.0.0.108&lt;/span&gt;
               &lt;span class=&quot;entry-sub&quot; id=&quot;verLatest&quot;&gt;点开检查更新&lt;/span&gt;
               &lt;span class=&quot;entry-sub&quot; id=&quot;verNotes&quot; hidden&gt;&lt;/span&gt;
             &lt;/span&gt;
@@ -9815,7 +9839,7 @@ select.al-sound-sel,#al-set-popupsec,#wl-act-sec,#wl-kp-unit{background:var(--pa
 &lt;/script&gt;
 &lt;script&gt;
 (function(){
-  var CUR_CODE=105;
+  var CUR_CODE=108;
   var VER_URL=&quot;https://wenzi520777.dpdns.org/hongying/version.json&quot;;
   var APK_URL=&quot;https://wenzi520777.dpdns.org/hongying/hongying.apk&quot;;
   var LS_LAST=&quot;hongying-ver-lastcheck&quot;;
@@ -22935,7 +22959,49 @@ window.__wlAlert = { check: wlAlertCheckAll, list: function(){ return WL_ALERTS;
     if (!vipExpired() && typeof showTab === "function" && typeof curModule !== "undefined") showTab(curModule);
     hyToast("联盟周年礼已到账：会员+红钻各+1个月");
   }
+
+  /* ---- 特别日送礼(2026-12-21用户令35个一次全做完):节日/节气当天打开,会员+红钻各+7天
+     (到期顺延、每人每特别日一次,同日多节只送一次)。联网以服务端 /api/festival-claim 为准,
+     离线本地先记+待补(festivalPendingDate),联网补发不双发。判定与服务端同源 festival-v1.js。 ---- */
+  function festivalToday(){
+    try{ var q=new URLSearchParams(location.search).get("fdate"); if(q&&/^\d{4}-\d{2}-\d{2}$/.test(q)) return q; }catch(e){}
+    return todayStr();
+  }
+  function festivalMark(date,pending){
+    if(!member.festivalDays||typeof member.festivalDays!=="object") member.festivalDays={};
+    member.festivalDays[date]=1;
+    member.festivalPendingDate=pending?date:"";
+    saveMember();
+  }
+  function festivalLocalGrant(hit){
+    member.vipUntil=Math.max(Date.now(),member.vipUntil||0)+7*86400000;
+    member.redUntil=Math.max(Date.now(),member.redUntil||0)+7*86400000;
+    festivalMark(hit.date,true);
+    refreshTopbar(); syncToMine(); applyVipLock();
+    hyToast(hit.name+"礼已到账：会员+红钻各+1周");
+  }
+  function claimFestival(){
+    var hit=null;
+    try{ hit=window.__HY_FESTIVAL&&window.__HY_FESTIVAL.hitFor(festivalToday()); }catch(e){}
+    if(!hit) return Promise.resolve();
+    var days=(member.festivalDays&&typeof member.festivalDays==="object")?member.festivalDays:{};
+    var marked=!!days[hit.date], pending=member.festivalPendingDate===hit.date;
+    if(marked&&!pending) return Promise.resolve();
+    var o=onlGet();
+    if(!o.token){ if(!marked) festivalLocalGrant(hit); return Promise.resolve(); }
+    return api("/api/festival-claim",{method:"POST"}).then(function(d){
+      if(d&&d.ok&&d.isFestival){
+        var wasPending=pending;
+        festivalMark(hit.date,false);
+        applyServerUser(d.user); refreshTopbar(); syncToMine(); applyVipLock();
+        if(d.granted&&!wasPending) hyToast(hit.name+"礼已到账：会员+红钻各+1周");
+      }else if(!marked) festivalLocalGrant(hit); /* 服务端未就绪/判定不一致:本地先发待补,不让开屏承诺落空 */
+    }).catch(function(){ if(!marked) festivalLocalGrant(hit); });
+  }
+  window.__hyFestival={claim:claimFestival,hit:function(){try{return window.__HY_FESTIVAL.hitFor(festivalToday());}catch(e){return null;}}};
+
   function claimAnniversary(){
+    claimFestival();
     var hit = anniversaryHitFor(anniversaryToday());
     if (!hit){
       /* 日期表外（2035 农历年之后或表未覆盖）：也调服务端判定，每天最多问一次，服务端为准 */

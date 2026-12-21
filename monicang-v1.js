@@ -409,7 +409,7 @@ function statsOf(p, st){
     maxLoss: p.closed.length ? Math.min.apply(null, p.closed.map(function(c){return c.pnl;})) : null,
     avgDays: p.closed.length ? days / p.closed.length : null, mk:mk }; /* 无平仓胜率/均值/极值/天数=null显—,不编0;maxWin/maxLoss按真实极值不钳0 */
 }
-/* ---------- 好友状态栏最近调仓（2026-12-07）：最新一次不限天数，点进个人主页模拟仓栏看完整记录 ----------
+/* ---------- 好友状态栏最近调仓（2026-12-07；2026-12-21用户定超过7天不显）：最新一次7天内才显，点进个人主页模拟仓栏看完整记录 ----------
    数据口径：服务端 members-summary 的 last（各号自己的真实流水）。看谁的显示谁自己的，没流水不显示，
    不许拿 1 号仓顶替（2026-12-07 用户定：两处都删，状态栏这处 1 号仓兜底已删，和模拟仓栏空仓一致）。 */
 var MC_MIRROR_ACCTS = ["81", "82", "83", "88"];
@@ -427,7 +427,7 @@ function lastTradeOf(p){
   return null;
 }
 function tradeTimeWord(daysAgo){
-  if (daysAgo == null) return "";
+  if (daysAgo == null || daysAgo > 7) return ""; /* 2026-12-21用户定:调仓红点超过7天不显,7天内显 */
   if (daysAgo <= 0) return "今天调仓";
   if (daysAgo === 1) return "昨天调仓";
   return daysAgo + "天前调仓";
@@ -446,7 +446,8 @@ function openProfilePf(acct){
 }
 function recentHTML(p){
   var t = lastTradeOf(p); if (!t || !t.last) return "";
-  return '<span class="mc-recent" data-mcrecent="' + esc(p.acct) + '" role="button" tabindex="0"><i></i>' + esc(tradeStatusText(p)) + '</span>';
+  var tx = tradeStatusText(p); if (!tx) return ""; /* 超过7天不显红点 */
+  return '<span class="mc-recent" data-mcrecent="' + esc(p.acct) + '" role="button" tabindex="0"><i></i>' + esc(tx) + '</span>';
 }
 /* 关注(服务端 sim_follows;关注的人换仓走通知栏,没关注的只显示标记不推送) */
 function followed(){ return FOLLOWS.slice(); }
@@ -1569,7 +1570,7 @@ function renderFriend(p){
   $("mc-friend-title").textContent = p.name + " 的模拟仓";
   var view = wareView(p, MC_WARE_FRIEND);
   box.innerHTML = '<div class="mc-card"><div class="mc-fhead">' + mcAvHTML(p)
-    + '<div><div style="font-weight:800;font-size:16px">' + esc(p.name) + '</div><div class="mc-lbl">账号 ' + esc(p.acct) + (p.last ? ' · ' + tradeTimeWord(daysAgoOf(p.last.date, p.last.daysAgo)) : '') + '</div></div>'
+    + '<div><div style="font-weight:800;font-size:16px">' + esc(p.name) + '</div><div class="mc-lbl">账号 ' + esc(p.acct) + (p.last && tradeTimeWord(daysAgoOf(p.last.date, p.last.daysAgo)) ? ' · ' + tradeTimeWord(daysAgoOf(p.last.date, p.last.daysAgo)) : '') + '</div></div>'
     + followBtnHTML(p) + '</div>'
     + (isSelfAcct(p.acct) ? '' : '<div class="mc-lbl" style="margin-top:8px" data-mcfolnote="' + esc(p.acct) + '">' + folNoteText(p.acct) + '</div>') + '</div>'
     + wareSwitchHTML(MC_WARE_FRIEND)
@@ -1675,17 +1676,23 @@ function patchCard(){
   var acctEl = sheet.querySelector(".acct");
   var m = acctEl ? /账号\s*(\S+)/.exec(acctEl.textContent || "") : null;
   if (!m) return;
-  var p = byAcct(m[1]); if (!p || !p.pub) return;
-  /* 入口行：个人主页（2026-12-07定，不叫模拟仓战绩） */
+  var acct = String(m[1]);
+  var p = byAcct(acct);
+  /* 入口行：个人主页（2026-12-07定，不叫模拟仓战绩）。
+     2026-12-21用户指出有些有有些没有：旧口径入口被模拟仓公开状态卡住——
+     byAcct只认members-summary（只有建过模拟仓的号才在名单里）且须A/U双仓都公开，
+     没建仓/未公开的号（如8007）就没有入口，建过且公开的（如8008）才有。
+     个人主页本身全员可看（动态照常、模拟仓栏未公开显「对方未公开战绩」），
+     故入口全员一致无条件显，不再依赖summary拉取时机与公开状态。 */
   if (!sheet.querySelector(".mc-cardrow")){
     var acts = sheet.querySelector(".hy58-acts");
     var wrap = document.createElement("div");
-    wrap.innerHTML = '<button type="button" class="mc-cardrow" data-mcopen="' + esc(p.acct) + '"><span class="t">个人主页 · 点开看动态和模拟仓</span><span class="go">进入 ›</span></button>';
+    wrap.innerHTML = '<button type="button" class="mc-cardrow" data-mcopen="' + esc(acct) + '"><span class="t">个人主页 · 点开看动态和模拟仓</span><span class="go">进入 ›</span></button>';
     if (acts) sheet.insertBefore(wrap, acts); else sheet.appendChild(wrap);
-    wrap.querySelector(".mc-cardrow").addEventListener("click", function(){ openProfilePf(p.acct); });
+    wrap.querySelector(".mc-cardrow").addEventListener("click", function(){ openProfilePf(acct); });
   }
-  /* 状态栏最近调仓：只显示最近一次，点进个人主页模拟仓栏看完整记录；无调仓不显示 */
-  if (!sheet.querySelector(".mc-tradeline")){
+  /* 状态栏最近调仓：只显示最近一次，点进个人主页模拟仓栏看完整记录；无调仓/未公开不显示 */
+  if (p && p.pub && !sheet.querySelector(".mc-tradeline")){
     var tx = tradeStatusText(p);
     if (tx){
       var row = document.createElement("button");

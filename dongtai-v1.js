@@ -279,9 +279,9 @@ var CSS = ""
 + ".dt-vip{background:#f3d9a4;color:#6b4e12;font-size:11px;border-radius:9px;padding:1px 7px;margin-left:5px;font-weight:700}"
 + ".dt-vip.off{background:var(--chip,#22345c);color:var(--muted)}"
 + ".dt-tm{color:var(--muted);font-size:12px;margin-top:2px}"
-+ ".dt-rd{margin-left:auto;color:var(--muted);font-size:12px;flex:none}"
-+ ".dt-del{margin-left:8px;background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;flex:none;padding:6px 2px}"
-+ ".dt-pin{white-space:nowrap;margin-left:8px;background:none;border:none;color:#f2b33d;font-size:12px;font-weight:700;cursor:pointer;flex:none;padding:6px 2px}" /* App内管理员置顶(2026-12-20):只1号可见 */
++ ".dt-del{margin-left:auto;background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;flex:none;padding:6px 2px}"
++ ".dt-pin{white-space:nowrap;margin-left:auto;background:none;border:none;color:#f2b33d;font-size:12px;font-weight:700;cursor:pointer;flex:none;padding:6px 2px}" /* App内管理员置顶(2026-12-20):只1号可见 */
++ ".dt-pin+.dt-del{margin-left:8px}"
 + ".dt-pinsheet{position:fixed;inset:0;z-index:69;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}"
 + ".dt-pinsheet[hidden]{display:none}"
 + ".dt-pinsheet-box{width:100%;max-width:480px;background:var(--panel);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));color:var(--ink)}"
@@ -549,10 +549,6 @@ if (typeof nv !== "number") return;
 var p = findPost(id);
 if (p && p.views !== nv){
 p.views = nv;
-var el = document.querySelector('[data-dtpost="' + id + '"] .dt-rd');
-if (el) el.textContent = "阅读 " + nv;
-var eld = document.querySelector('[data-dtpostd="' + id + '"] .dt-rd');
-if (eld) eld.textContent = "阅读 " + nv;
 }
 });
 }
@@ -562,10 +558,6 @@ function markViewed(p, el){
 if (!p || viewedSet[p.id]) return;
 viewedSet[p.id] = true;
 p.views = (p.views || 0) + 1;
-if (el){
-var rd = el.querySelector(".dt-rd");
-if (rd) rd.textContent = "阅读 " + p.views;
-}
 viewQueue.push(p.id);
 if (viewFlushTimer) clearTimeout(viewFlushTimer);
 viewFlushTimer = setTimeout(flushViews, 800);
@@ -632,7 +624,6 @@ return '<div class="dt-post" ' + (detail? 'data-dtpostd="' + p.id + '"': 'data-d
 + '<div class="dt-ph">' + avHTML(a)
 + '<div><span class="dt-nm">' + esc(a.name) + '</span>' + vipBadgeHTML(a)
 + '<div class="dt-tm">' + fmtTime(p.createdAt) + (p.adminPinned? ' <span style="color:#f2b33d;font-weight:700;white-space:nowrap">📌管理员置顶</span>': (p.pinned? ' <span style="color:#f2b33d;font-weight:700;white-space:nowrap">📌置顶</span>': "")) + '</div></div>'
-+ '<span class="dt-rd">阅读 ' + (p.views || 0) + '</span>'
 + (myAcct() === "1"? '<button class="dt-pin" data-dtpin="' + p.id + '">' + (p.adminPinned? "取消置顶": "📌置顶") + '</button>': "") /* 管理员1号专属,服务端再鉴权 */
 + (canDel? '<button class="dt-del" data-dtdel="' + p.id + '">删除</button>': "")
 + '</div>'
